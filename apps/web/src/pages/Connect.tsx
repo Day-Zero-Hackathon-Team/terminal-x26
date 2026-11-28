@@ -1,16 +1,16 @@
 import { useState, type FormEvent } from "react";
 import { PageHeader } from "../components/Layout";
-import { SERVER_URL } from "../lib/api";
-import { normalizeCode, pairLink, setUserCode, userCode, voiceosUrl } from "../lib/user";
+import { VoiceOSSetup } from "../components/VoiceOSSetup";
+import { normalizeCode, pairLink, setUserCode, userCode } from "../lib/user";
 
 /** Shows this browser's pairing code for VoiceOS and other devices, and lets you switch to another code. */
 export function Connect() {
   const code = userCode();
-  const [copied, setCopied] = useState<"code" | "link" | "mcp" | null>(null);
+  const [copied, setCopied] = useState<"code" | "link" | null>(null);
   const [other, setOther] = useState("");
   const [error, setError] = useState("");
 
-  const copy = async (what: "code" | "link" | "mcp", text: string) => {
+  const copy = async (what: "code" | "link", text: string) => {
     try {
       await navigator.clipboard.writeText(text);
       setCopied(what);
@@ -44,20 +44,13 @@ export function Connect() {
             <button type="button" className="btn-ghost" onClick={() => copy("code", code)}>
               {copied === "code" ? "Copied" : "Copy code"}
             </button>
-            <p role="status" className="sr-only">{copied === "code" ? "Code copied" : copied === "mcp" ? "VoiceOS link copied" : copied === "link" ? "Phone link copied" : ""}</p>
+            <p role="status" className="sr-only">{copied === "code" ? "Code copied" : copied === "link" ? "Phone link copied" : ""}</p>
           </section>
 
-          <section className="card space-y-3" aria-labelledby="voiceos-h">
+          <section className="card space-y-4" aria-labelledby="voiceos-h">
             <h2 id="voiceos-h" className="h-display text-2xl">In VoiceOS</h2>
-            <p className="select-all rounded-2xl bg-paper p-3 font-mono text-base [overflow-wrap:anywhere]">{voiceosUrl(SERVER_URL, code)}</p>
-            <button type="button" className="btn-ink" onClick={() => copy("mcp", voiceosUrl(SERVER_URL, code))}>
-              {copied === "mcp" ? "Copied" : "Copy VoiceOS link"}
-            </button>
-            <ol className="list-decimal space-y-2 pl-6 font-body text-lg">
-              <li>In VoiceOS, open <span className="font-semibold">Tell VoiceOS what to build</span>.</li>
-              <li>Paste this link and choose <span className="font-semibold">Generate</span>.</li>
-              <li>Ask “What’s furosemide for?” The answer comes from these papers.</li>
-            </ol>
+            {/* Same steps as the connect popup (components/VoiceOSSetup). */}
+            <VoiceOSSetup />
           </section>
 
           <section className="card space-y-3" aria-labelledby="phone-h">

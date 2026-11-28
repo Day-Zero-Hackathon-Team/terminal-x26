@@ -5,6 +5,7 @@ import { Header } from "./Header";
 import { OriginalSheet } from "./OriginalSheet";
 import { VoiceRail, VoiceSheet } from "./VoiceRail";
 import { Footer } from "./Footer";
+import { ConnectPrompt } from "./ConnectPrompt";
 
 /** Turns store navigation requests (ui.navigate, job finished, ask) into router navigation. */
 export function NavBridge() {
@@ -106,6 +107,7 @@ export function AppLayout() {
         <div className={`hidden lg:block ${panel}`}><VoiceRail /></div>
       </div>
       <VoiceSheet />
+      <ConnectPrompt />
     </div>
   );
 }
