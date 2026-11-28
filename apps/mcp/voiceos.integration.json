@@ -8,7 +8,7 @@
   "categories": ["health"],
   "publisher": { "id": "dayzero", "name": "Day Zero" },
   "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
-  "permissions": [{ "kind": "network", "domains": ["localhost"] }],
+  "permissions": [{ "kind": "network", "domains": ["localhost", "halo-production-6a8a0409.up.railway.app"] }],
   "preferences": [
     {
       "name": "HALO_SERVER_URL",
@@ -16,6 +16,13 @@
       "description": "Where the Halo app's server runs.",
       "type": "text",
       "default": "http://localhost:8787"
+    },
+    {
+      "name": "HALO_USER_CODE",
+      "title": "Your Halo code",
+      "description": "From the Connect page in the Halo app (like K7QM-3XPA-9D2F). Answers then come from your own papers. Leave empty for the shared sample.",
+      "type": "text",
+      "default": ""
     },
     {
       "name": "HALO_DEMO_KEY",

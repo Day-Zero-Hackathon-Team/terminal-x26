@@ -23,6 +23,10 @@ export function Header() {
 
         <div className="ml-auto flex items-center gap-3 sm:order-last">
           <ConnectionStatus live={live} demo={demo} offline={offline} />
+          <NavLink to="/connect"
+            className={({ isActive }) => `inline-flex min-h-11 items-center rounded-full border border-sky-300 px-3 text-sm font-semibold ${isActive ? "bg-sky-100 text-ink" : "text-ink hover:bg-sky-100"}`}>
+            Connect
+          </NavLink>
           <TextSizeMenu />
         </div>
 

@@ -44,15 +44,24 @@ class HttpStatusError extends Error {
 }
 
 export class HttpBackend implements Backend {
-  /** `key`: the server's HALO_DEMO_KEY, sent as `x-halo-key` (the VoiceOS-only routes require it when set). */
-  constructor(private base: string, private key = "") {}
+  /**
+   * `key`: the server's HALO_DEMO_KEY, sent as `x-halo-key` (the VoiceOS-only routes require it when set).
+   * `user`: the pairing code from the Halo web app (Connect page), sent as `x-halo-user` so answers come from
+   * that user's papers. Empty = the server's shared demo record.
+   */
+  constructor(private base: string, private key = "", private user = "") {}
 
   private async call<T>(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<T> {
     let res: Response;
     try {
       res = await fetch(this.base.replace(/\/$/, "") + path, {
         ...init,
-        headers: { "content-type": "application/json", ...(this.key ? { "x-halo-key": this.key } : {}), ...(init.headers ?? {}) },
+        headers: {
+          "content-type": "application/json",
+          ...(this.key ? { "x-halo-key": this.key } : {}),
+          ...(this.user ? { "x-halo-user": this.user } : {}),
+          ...(init.headers ?? {}),
+        },
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err: any) {
@@ -155,7 +164,7 @@ class AutoBackend implements Backend {
 export function makeBackend(env = process.env): Backend {
   const base = env.HALO_SERVER_URL || "http://localhost:8787";
   const mode = (env.HALO_DATA_SOURCE || "auto").toLowerCase();
-  const http = new HttpBackend(base, env.HALO_DEMO_KEY ?? "");
+  const http = new HttpBackend(base, env.HALO_DEMO_KEY ?? "", (env.HALO_USER_CODE ?? "").trim());
   if (mode === "server") return http;
   const fixture = new FixtureBackend();
   if (mode === "fixture") return fixture;
