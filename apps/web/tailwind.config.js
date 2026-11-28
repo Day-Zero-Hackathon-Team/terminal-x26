@@ -36,6 +36,7 @@ export default {
         drift: { "0%": { transform: "translate(0, 0) rotate(0deg)" }, "100%": { transform: "translate(-1.5rem, 1rem) rotate(-4deg)" } },
         fadeup: { "0%": { opacity: 0, transform: "translateY(8px)" }, "100%": { opacity: 1, transform: "none" } },
         pop: { "0%": { opacity: 0, transform: "scale(.5)" }, "60%": { opacity: 1, transform: "scale(1.12)" }, "100%": { transform: "scale(1)" } },
+        float: { "0%, 100%": { transform: "rotate(3deg) translateY(0)" }, "50%": { transform: "rotate(3deg) translateY(-12px)" } },
       },
       animation: {
         glow: "glow 1.2s ease-out 3",
@@ -44,6 +45,7 @@ export default {
         fadeup: "fadeup .32s cubic-bezier(.22,.61,.36,1) both",
         pop: "pop .36s cubic-bezier(.22,.61,.36,1) both",
         arrive: "slidein .35s ease-out, glow 1.2s ease-out .2s 1",
+        float: "float 7s ease-in-out infinite",
       },
     },
   },

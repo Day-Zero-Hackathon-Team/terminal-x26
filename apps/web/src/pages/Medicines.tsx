@@ -5,6 +5,7 @@ import { SourceToggle } from "../components/Sources";
 import { ConflictTag, StatusTag } from "../components/Tags";
 import { SLOTS } from "../lib/schedule";
 import { AlertIcon, PillIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import { cap } from "./Home";
 import type { Med } from "../types";
 
@@ -35,9 +36,7 @@ export function Medicines() {
   const conflicts = meds.filter((m) => m.conflict);
   return (
     <div>
-      <PageHeader title="Your medicines" eyebrow={`${meds.filter((m) => m.status !== "stopped").length} to take`}>
-        <p className="mt-3 font-body text-xl text-ink/75">What each one is for, and how it compares with your hospital record.</p>
-      </PageHeader>
+      <PageHeader title="Your medicines" eyebrow={`${meds.filter((m) => m.status !== "stopped").length} to take`} art={ART.pills} />
 
       {conflicts.length > 0 && (
         <p role="note" className="mb-8 flex items-start gap-3 rounded-2xl border-2 border-ink bg-lime p-5 font-body text-lg">

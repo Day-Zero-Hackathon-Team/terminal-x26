@@ -7,7 +7,8 @@ import { PageHeader } from "../components/Layout";
 import { Glow } from "../components/Glow";
 import { SourceToggle } from "../components/Sources";
 import { SpokenText, canSpeak, useReadAloud } from "../components/Speak";
-import { AlertIcon, CalendarIcon, CheckIcon, PhoneIcon, SpeakerIcon } from "../components/icons";
+import { AlertIcon, CalendarIcon, CheckIcon, SpeakerIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import type { Bullet, DatedFollowUp, Fallback, Section, SectionKey } from "../types";
 
 const ORDER: SectionKey[] = ["stay", "meds", "home", "followups"];
@@ -64,41 +65,43 @@ export function Summary() {
         </p>
       </PageHeader>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3">
-        {partial ? (
-          <p className="inline-flex items-start gap-2 rounded-2xl bg-lime px-4 py-3">
-            <AlertIcon className="mt-0.5 shrink-0" />
-            <span>
-              <strong>Partly checked.</strong>{" "}
-              {fallbacks.length > 0
-                ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} couldn’t be simplified safely, so ${fallbacks.length > 1 ? "they are" : "it is"} shown exactly as written.`
-                : check.issues.some((i) => i.type === "review_skipped")
-                  ? "The second safety review couldn’t run, so check anything that seems unclear with your care team."
-                  : "Some bullets didn’t pass the safety check."}
+      {/* One banner: safety status, reading level, read aloud and the way to get help. */}
+      <div className="relative mb-10 overflow-hidden rounded-[2rem] bg-sky-700 bg-cover bg-center p-6 text-white shadow-lift @3xl:p-8"
+        style={{ backgroundImage: `linear-gradient(100deg, rgba(10,53,184,.9), rgba(10,53,184,.25)), url(${ART.sky})` }}>
+        <div className="flex flex-wrap items-center gap-3">
+          {partial ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-semibold text-ink">
+              <AlertIcon /> Partly checked
             </span>
-          </p>
-        ) : (
-          <p className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 font-semibold text-sky-900">
-            <CheckIcon /> Every bullet checked against your papers
+          ) : (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 font-semibold backdrop-blur">
+              <CheckIcon /> Every line checked against your papers
+            </span>
+          )}
+          {check.readingGrade > 0 && <span className="rounded-full bg-white/20 px-4 py-2 font-semibold backdrop-blur">Grade {Math.round(check.readingGrade)} reading</span>}
+        </div>
+        {partial && (
+          <p className="mt-3 max-w-2xl font-body text-white/95">
+            {fallbacks.length > 0
+              ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} ${fallbacks.length > 1 ? "are" : "is"} shown exactly as written.`
+              : check.issues.some((i) => i.type === "review_skipped")
+                ? "The second safety review couldn’t run, so check anything that seems unclear with your care team."
+                : "Some lines didn’t pass the safety check."}
           </p>
         )}
-        {check.readingGrade > 0 && <span className="rounded-full border border-sky-300 px-4 py-2 font-semibold">Reading level: grade {Math.round(check.readingGrade)}</span>}
-        {canSpeak() && (
-          <button type="button" onClick={speech.speaking ? speech.stop : speech.start} aria-pressed={speech.speaking}
-            className={speech.speaking ? "btn-ink" : "btn-primary"}>
-            <SpeakerIcon /> {speech.speaking ? "Stop" : "Read aloud"}
-          </button>
-        )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {canSpeak() && (
+            <button type="button" onClick={speech.speaking ? speech.stop : speech.start} aria-pressed={speech.speaking}
+              className="btn min-h-12 bg-white px-6 text-ink hover:bg-lime">
+              <SpeakerIcon /> {speech.speaking ? "Stop" : "Read it to me"}
+            </button>
+          )}
+          <Link to="/help" className="btn min-h-12 bg-ink px-6 text-white hover:bg-sky-900">
+            <AlertIcon className="text-lime" /> When to get help
+            <span className="rounded-full bg-lime px-2 text-sm text-ink">{record.warnings.filter((w) => w.action !== "call_doctor").length}</span>
+          </Link>
+        </div>
       </div>
-
-      <Link to="/help" className="card mb-6 flex flex-wrap items-center gap-4 p-5 hover:bg-sky-100">
-        <span className="bubble h-12 w-12 bg-lime text-ink"><AlertIcon /></span>
-        <span className="min-w-[12rem] flex-1">
-          <span className="block text-xl font-semibold">When to get help</span>
-          <span className="block text-ink/75">{record.warnings.filter((w) => w.action !== "call_doctor").length} signs that mean call 911 or go to the ER</span>
-        </span>
-        <span className="btn-ink"><PhoneIcon /> See them</span>
-      </Link>
 
       {/* Wide: a two-column card dashboard. Narrow: one column in reading order. */}
       <div className="flex flex-col gap-6 @5xl:grid @5xl:grid-cols-2 @5xl:items-start">

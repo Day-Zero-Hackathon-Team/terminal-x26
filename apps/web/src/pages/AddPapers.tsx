@@ -4,7 +4,8 @@ import { useStore } from "../store";
 import { api } from "../lib/api";
 import { PageHeader } from "../components/Layout";
 import { StatusPills } from "../components/StatusPills";
-import { AlertIcon, CloseIcon, DocIcon, UploadIcon, VoiceOSMark } from "../components/icons";
+import { AlertIcon, CloseIcon, DocIcon, UploadIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import type { Sample } from "../types";
 
 type Tab = "photo" | "text";
@@ -82,10 +83,8 @@ export function AddPapers() {
 
   return (
     <div>
-      <PageHeader title="Add your papers" eyebrow="Step 1 of 2">
-        <p className="mt-3 flex flex-wrap items-center gap-1.5 font-body text-xl text-ink/75">
-          Photograph each page or paste the text. After that, just ask <VoiceOSMark className="text-xl text-ink" />
-        </p>
+      <PageHeader title="Add your papers" eyebrow="Step 1 of 2" art={ART.scan}>
+        <p className="mt-3 font-body text-xl text-ink/75">Snap each page, or paste the text.</p>
       </PageHeader>
 
       <div className="mb-6"><StatusPills /></div>
@@ -129,7 +128,11 @@ export function AddPapers() {
                 <li>
                   <button type="button" onClick={() => input.current?.click()}
                     className="flex aspect-[3/4] w-full flex-col items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-sky-300 bg-paper p-3 text-center hover:bg-sky-100">
-                    <span className="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700"><UploadIcon /></span>
+                    {photos.length ? (
+                      <span className="grid h-12 w-12 place-items-center rounded-full bg-sky-100 text-sky-700"><UploadIcon /></span>
+                    ) : (
+                      <img src={ART.scan} alt="" aria-hidden="true" className="w-3/4 rounded-xl mix-blend-multiply" />
+                    )}
                     <span className="text-lg font-semibold">{photos.length ? `Add page ${photos.length + 1}` : "Take a photo"}</span>
                     <span className="text-sm text-ink/75">One page per photo</span>
                   </button>
@@ -138,7 +141,7 @@ export function AddPapers() {
             </ol>
             <input ref={input} type="file" accept="image/*" capture="environment" multiple className="sr-only" aria-label="Add photos of your papers" tabIndex={-1}
               onChange={(e) => { addFiles(e.target.files); e.target.value = ""; }} />
-            <p className="text-sm text-ink/75">Up to {MAX_PAGES} pages, in order. Good light, whole page in the frame.</p>
+            <p className="text-sm text-ink/75">Up to {MAX_PAGES} pages · good light · whole page in frame</p>
           </div>
         ) : (
           <div className="space-y-4">
@@ -173,7 +176,7 @@ export function AddPapers() {
           </button>
           {record && <Link to="/summary" className="font-semibold text-sky-700 underline underline-offset-4">Back to your summary</Link>}
         </div>
-        {offline && <p className="text-sm text-ink/75">The Halo server isn’t reachable, so this will walk through the steps and show the built-in sample.</p>}
+        {offline && <p className="text-sm text-ink/75">Server offline: you’ll see the built-in sample.</p>}
       </form>
     </div>
   );

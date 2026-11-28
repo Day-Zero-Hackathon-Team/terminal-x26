@@ -6,6 +6,7 @@ import { StreamText, isFresh } from "./StreamText";
 import { ReadAloud } from "./Speak";
 import { AlertIcon, ChevronIcon, DocIcon, MicIcon, VoiceOSMark } from "./icons";
 import type { VoiceEvent } from "../types";
+import { ART } from "../lib/art";
 
 const TRY = ["Why was I in the hospital?", "What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
 
@@ -86,10 +87,11 @@ function Announcer() {
 
 function TrySaying() {
   return (
-    <div className="card p-5">
-      <p className="mb-3 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
-      <ul className="space-y-2">
-        {TRY.map((t) => <li key={t} className="rounded-xl bg-paper px-3 py-2 text-ink/80">“{t}”</li>)}
+    <div>
+      <img src={ART.orbit} alt="" aria-hidden="true" className="mb-5 aspect-square w-full rounded-3xl object-cover shadow-glass" />
+      <p className="mb-2 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
+      <ul className="flex flex-wrap gap-2">
+        {TRY.map((t) => <li key={t} className="rounded-full border border-sky-300 bg-white px-3 py-1.5 font-body text-lg leading-snug">“{t}”</li>)}
       </ul>
     </div>
   );
