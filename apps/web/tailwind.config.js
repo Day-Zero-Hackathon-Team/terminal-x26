@@ -5,6 +5,8 @@ const require = createRequire(import.meta.url);
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
+    // The built-in width breakpoints are replaced by textScaledScreens (bottom of this file).
+    screens: {},
     extend: {
       colors: {
         sky: { 900: "#0A35B8", 700: "#2457DB", 500: "#5B83EA", 300: "#A8BFF5", 100: "#E3EBFD" },
@@ -49,5 +51,28 @@ export default {
       },
     },
   },
-  plugins: [require("@tailwindcss/container-queries")],
+  plugins: [require("@tailwindcss/container-queries"), textScaledScreens],
 };
+
+/**
+ * sm / md / lg / xl / 2xl that respect the Larger-text setting.
+ *
+ * The whole app is rem-based and the text-size menu scales the root font (index.css, --text-scale),
+ * but media queries only see the window's pixel width. So at 150% text on a 1024px window, `lg:` used
+ * to switch on the three-column desktop layout that only fits at 100%, and the voice rail and header
+ * overflowed off-screen with no way to scroll to them. Here each breakpoint is multiplied by the text
+ * scale: at 150%, `lg:` starts at 1536px. `:where()` keeps the specificity of a plain media query.
+ */
+function textScaledScreens({ addVariant }) {
+  const BREAKPOINTS = [["sm", 640], ["md", 768], ["lg", 1024], ["xl", 1280], ["2xl", 1536]];
+  const SCALES = [
+    [':root:not([data-text]), :root[data-text="100"]', 1],
+    [':root[data-text="125"]', 1.25],
+    [':root[data-text="150"]', 1.5],
+    [':root[data-text="200"]', 2],
+  ];
+  // Registered smallest first, so a wider breakpoint wins over a narrower one, as with the built-ins.
+  for (const [name, px] of BREAKPOINTS) {
+    addVariant(name, SCALES.map(([root, scale]) => `@media (min-width: ${px * scale}px) { :where(${root}) & }`));
+  }
+}
