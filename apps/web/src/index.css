@@ -18,7 +18,8 @@
 
 @layer base {
   html, body, #root { min-height: 100%; }
-  body { @apply bg-paper font-sans text-[1.0625rem] text-ink antialiased; }
+  /* break-word: at Larger text on a phone, one long word ("Nitroglycerin") could push the page sideways. */
+  body { @apply bg-paper font-sans text-[1.0625rem] text-ink antialiased; overflow-wrap: break-word; }
   /* Visible focus everywhere: Deep Sky ring with a white gap (9.5:1 on white). */
   :focus-visible { outline: 3px solid #0A35B8; outline-offset: 2px; border-radius: 0.5rem; }
 }

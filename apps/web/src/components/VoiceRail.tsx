@@ -69,11 +69,16 @@ function RailHeader({ compact = false }: { compact?: boolean }) {
   const { live, demo } = useStore();
   const listening = demo || live;
   return (
-    <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? "flex-1" : "w-full"}`}>
+    <div className={`flex min-w-0 flex-wrap items-center justify-between gap-2 ${compact ? "flex-1" : "w-full"}`}>
       <h2 className="h-display text-xl">Voice</h2>
-      <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${listening ? "bg-ink text-white" : "bg-white text-ink/75 ring-1 ring-sky-100"}`}>
+      {/* Compact (phone bar): "Listening through" is for screen readers only, so the pill fits at Larger text sizes. */}
+      <span className={`inline-flex min-w-0 max-w-full flex-wrap items-center gap-x-2 gap-y-1 rounded-full px-3 py-1.5 text-sm font-medium ${listening ? "bg-ink text-white" : "bg-white text-ink/75 ring-1 ring-sky-100"}`}>
         <Wave active={listening} />
-        {listening ? <>Listening through <VoiceOSMark className="text-sm" /></> : <><VoiceOSMark className="text-sm" /> not connected</>}
+        {listening ? (
+          <><span className={compact ? "sr-only" : undefined}>Listening through</span> <VoiceOSMark className="text-sm" /></>
+        ) : (
+          <><VoiceOSMark className="text-sm" /> not connected</>
+        )}
       </span>
     </div>
   );

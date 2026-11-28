@@ -21,7 +21,8 @@ export function Header() {
           <span className="font-brand text-3xl leading-none">halo</span>
         </Link>
 
-        <div className="ml-auto flex items-center gap-3 sm:order-last">
+        {/* Controls share the logo row; only on wide screens (where everything fits one row) do they move after the nav. */}
+        <div className="ml-auto flex min-w-0 max-w-full flex-wrap items-center justify-end gap-x-3 gap-y-2 xl:order-last">
           <ConnectionStatus live={live} demo={demo} offline={offline} />
           <NavLink to="/connect"
             className={({ isActive }) => `inline-flex min-h-11 items-center rounded-full border border-sky-300 px-3 text-sm font-semibold ${isActive ? "bg-sky-100 text-ink" : "text-ink hover:bg-sky-100"}`}>

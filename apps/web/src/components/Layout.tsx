@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, type ReactNode } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { Navigate, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useStore } from "../store";
 import { Header } from "./Header";
@@ -24,6 +24,7 @@ export function AppLayout() {
   const { pathname } = useLocation();
   const hdr = useRef<HTMLDivElement>(null);
   const mainRef = useRef<HTMLElement>(null);
+  const [hdrHidden, setHdrHidden] = useState(false);
 
   // Side panels stick below the header; its height changes with text size, so measure it.
   useLayoutEffect(() => {
@@ -39,7 +40,37 @@ export function AppLayout() {
   useEffect(() => {
     window.scrollTo({ top: 0 });
     mainRef.current?.focus({ preventScroll: true });
+    setHdrHidden(false);
   }, [pathname]);
+
+  // A tall header (phone, or Larger text) slides away while scrolling down and comes back on any
+  // scroll up; at 200% text on a phone it would otherwise cover over half the screen. A short header
+  // (desktop at normal size) never moves.
+  useEffect(() => {
+    let last = window.scrollY;
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const y = window.scrollY;
+      const h = hdr.current?.offsetHeight ?? 0;
+      const tall = h > window.innerHeight * 0.12;
+      const focusInside = !!hdr.current?.contains(document.activeElement);
+      if (!tall || focusInside || y < h) setHdrHidden(false);
+      else if (y - last > 6) setHdrHidden(true);
+      else if (last - y > 6) setHdrHidden(false);
+      last = y;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
 
   const showSheet = !!record && sheetOpen;
   const panel = "lg:sticky lg:top-[var(--hdr,4.5rem)] lg:h-[calc(100vh-var(--hdr,4.5rem))]";
@@ -49,7 +80,10 @@ export function AppLayout() {
       <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-full focus:bg-ink focus:px-5 focus:py-3 focus:text-white">
         Skip to content
       </a>
-      <div ref={hdr} className="sticky top-0 z-30"><Header /></div>
+      <div ref={hdr} onFocusCapture={() => setHdrHidden(false)}
+        className={`sticky top-0 z-30 transition-transform duration-300 ease-out motion-reduce:transition-none ${hdrHidden ? "-translate-y-full" : ""}`}>
+        <Header />
+      </div>
 
       <div className={`lg:grid ${showSheet ? "lg:grid-cols-[minmax(0,1fr)_min(26rem,30vw)_min(22rem,24vw)]" : "lg:grid-cols-[minmax(0,1fr)_min(22rem,26vw)]"}`}>
         <main id="main" ref={mainRef} tabIndex={-1} className="@container min-w-0 pb-28 focus:outline-none lg:pb-0">

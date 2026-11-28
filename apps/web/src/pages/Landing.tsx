@@ -51,10 +51,11 @@ export function Landing() {
 
         <div className="relative z-10 grid flex-1 items-center gap-10 px-6 pb-12 sm:px-10 lg:grid-cols-[1.3fr_1fr]">
           <div>
-            <p data-reveal style={revealDelay(0, 0, 100)} className="inline-flex w-fit items-center gap-2 rounded-full border border-white/70 bg-white/10 px-4 py-2 font-medium backdrop-blur">
+            <p data-reveal style={revealDelay(0, 0, 100)} className="inline-flex w-fit max-w-full flex-wrap items-center gap-2 rounded-full border border-white/70 bg-white/10 px-4 py-2 font-medium backdrop-blur">
               <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Works with <VoiceOSMark className="text-lg" />
             </p>
-            <h1 className="h-display mt-6 text-[clamp(3rem,8vw,7rem)] leading-[0.95] text-white">
+            {/* The floor is capped by the screen width too, so Larger text on a phone can't push the headline off-screen. */}
+            <h1 className="h-display mt-6 text-[clamp(min(3rem,13vw),8vw,7rem)] leading-[0.95] text-white">
               <span data-reveal className="block" style={revealDelay(0, 0, 200)}>Going home,</span>
               <span data-reveal className="block text-lime" style={revealDelay(0, 0, 340)}>made clear.</span>
             </h1>
