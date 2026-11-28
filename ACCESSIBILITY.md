@@ -1,4 +1,6 @@
-# HALO — Accessibility Spec (paste into your agent with PLAN.md)
+# Halo — Accessibility Spec (paste into your agent with BUILD_PLAN.md)
+
+> **Applies to Halo, the discharge-papers voice app** ([`BUILD_PLAN.md`](BUILD_PLAN.md)). It was first written for the HALO concept, so read it with these swaps: *circling* → selecting a section or a line of the original sheet; `circle_element` → not needed (VoiceOS answers already highlight their source lines); `ui.circle` → `ui.highlight`. Everything else (tokens, Comfort settings, reading mode, read aloud, contrast, colour vision, keyboard access, health-safe content, QA) applies as written. **Colour rule:** we use the HALO palette only. Warnings and dose conflicts get **no red**; they use Ink and Lime plus an alert icon and words ("Check dose", "Call 911"), which also satisfies "never colour alone".
 
 > HALO grew out of Day One, a **healthcare app**. Our users include older adults, people with low vision, colour-blind people, people with tremors or limited hand movement, and people who are tired, sick or stressed. Accessibility is **part of the product, not polish**, and it makes a strong demo moment ("Hey, make the text bigger").
 >
@@ -49,12 +51,13 @@ AA needs **4.5:1** for body text, **3:1** for large text (≥24px, or ≥18.66px
   --ink: #0D1747;  --ink-2: rgb(13 23 71 / .75);   /* secondary text, never below .75 */
   --sky-900: #0A35B8; --sky-700: #2457DB; --sky-500: #5B83EA; --sky-300: #A8BFF5; --sky-100: #E3EBFD;
   --lime: #EEF8B4; --paper: #F5F7FE; --white: #FFFFFF;
-  /* status: Okabe-Ito based, colour-blind safe, always paired with an icon */
-  --ok: #1A7F4B; --warn: #B45309; --danger: #B91C1C; --info: #0072B2;
+  /* status: HALO palette only, always paired with an icon + words */
+  --alert-bg: var(--lime); --alert-fg: var(--ink);        /* "Check dose", warnings */
+  --urgent-bg: var(--ink); --urgent-fg: var(--white);     /* "Call 911" screens; lime button */
   /* hero gradient: re-stopped so white large text stays ≥3:1 down to 68% */
   --hero: linear-gradient(180deg, #0A35B8 0%, #2F62E0 45%, #5579E6 68%, #C9D7FA 100%);
   --focus: 0 0 0 2px var(--white), 0 0 0 5px var(--sky-900);
-  --chart-1: var(--sky-900); --chart-2: var(--sky-500); --chart-3: #E69F00; /* orange: distinct for every CVD type */
+  --chart-1: var(--sky-900); --chart-2: var(--sky-500); --chart-3: var(--lime); /* plus stripes + value labels, never colour alone */
   --text-scale: 1; --leading: 1.5; --measure: 72ch;
   font-size: calc(100% * var(--text-scale));   /* everything below uses rem */
 }
