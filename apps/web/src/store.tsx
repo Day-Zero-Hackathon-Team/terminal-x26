@@ -192,7 +192,9 @@ export function StoreProvider({ children }: { children: ReactNode }) {
       case "ui.highlight":
         return dispatch({ type: "highlight", sources: e.sources });
       case "ui.navigate": {
-        const to = { summary: "/summary", meds: "/medicines", today: "/home", sheet: "/ask" }[e.view];
+        // "sheet" opens the papers panel where you are, instead of a separate page.
+        if (e.view === "sheet") return dispatch({ type: "sheet", open: true });
+        const to = { summary: "/summary", meds: "/medicines", today: "/home" }[e.view];
         return dispatch({ type: "navigate", to });
       }
       case "ui.readAloud":

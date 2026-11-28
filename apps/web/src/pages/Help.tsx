@@ -23,7 +23,7 @@ export function Help() {
         <p className="mt-3 font-body text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
       </PageHeader>
 
-      <a href="tel:911" className="btn-ink mb-8 min-h-20 w-full rounded-[1.5rem] text-2xl shadow-lift">
+      <a href="tel:911" className="btn-ink hover-911 mb-8 min-h-20 w-full rounded-[1.5rem] text-2xl shadow-lift">
         <PhoneIcon className="h-8 w-8" /> Call 911
       </a>
 

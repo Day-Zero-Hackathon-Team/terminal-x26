@@ -62,6 +62,8 @@ Figma: **[Halo — Brand & Screens](https://www.figma.com/design/5gJBBjoJluc1W2n
 
 **Colours: the HALO palette only. Don't add other hues, including red or green.**
 
+**One exception:** Alarm red `#B42318` (ring `#E5484D`) appears only as the hover/focus flash on 911 targets (the `.hover-911` class in `apps/web/src/index.css`). Nothing else uses red.
+
 | Token | Hex | Use |
 |---|---|---|
 | Deep Sky | `#0A35B8` | Gradients, emphasis, warning rows on the Get help screen |
