@@ -19,6 +19,11 @@ export const PhoneIcon = base(<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 
 export const PillIcon = base(<><path d="M10.5 3.5a5 5 0 017 7l-7 7a5 5 0 01-7-7l7-7z" /><path d="M7 7l7 7" /></>);
 export const SpeakerIcon = base(<><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 010 7" /></>);
 export const ChatIcon = base(<><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V17H6.5A2.5 2.5 0 014 14.5v-8z" /><path d="M8.5 9h7M8.5 12.5h4.5" /></>);
+export const HeartIcon = base(<path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0112 7.2a4.3 4.3 0 017.5 2.6C19.5 15.4 12 20 12 20z" />);
+export const ScaleIcon = base(<><rect x="3.5" y="3.5" width="17" height="17" rx="4" /><path d="M8.5 10.5a3.5 3.5 0 017 0" /><path d="M12 10.5l1.6-1.8" /></>);
+export const BowlIcon = base(<><path d="M3.5 11.5h17a8.5 8.5 0 01-17 0z" /><path d="M9 8c0-1.2 1.2-1.6 1.2-2.8M13.5 8c0-1.2 1.2-1.6 1.2-2.8" /></>);
+export const WalkIcon = base(<><circle cx="13.5" cy="4.5" r="1.6" /><path d="M13 8l-2.2 5.2 3.2 3V21M10.8 13.2L8.5 21M12.5 8.4L9 10v3M13 8l2.3 3.3 2.7.7" /></>);
+export const DropIcon = base(<path d="M12 3.2s6.2 6.6 6.2 11.1a6.2 6.2 0 01-12.4 0C5.8 9.8 12 3.2 12 3.2z" />);
 export const CloseIcon = base(<path d="M6 6l12 12M18 6L6 18" />);
 export const ChevronIcon = base(<path d="M9 6l6 6-6 6" />);
 export const StopIcon = base(<><circle cx="12" cy="12" r="9" /><path d="M6 18L18 6" /></>);

@@ -54,7 +54,7 @@ export function AppLayout() {
 
       <div className={`lg:grid ${showSheet ? "lg:grid-cols-[minmax(0,1fr)_min(26rem,30vw)_min(22rem,24vw)]" : "lg:grid-cols-[minmax(0,1fr)_min(22rem,26vw)]"}`}>
         <main id="main" ref={mainRef} tabIndex={-1} className="@container min-w-0 pb-28 focus:outline-none lg:pb-0">
-          <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10">
+          <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
             <div key={pathname} className="motion-safe:animate-fadeup"><Outlet /></div>
             <Footer />
           </div>
@@ -91,10 +91,10 @@ export function PageHeader({ title, eyebrow, children, art }: { title: string; e
     document.title = `${title} · Halo`;
   }, [title]);
   return (
-    <header className={`mb-8 ${art ? "flex items-center gap-6" : ""}`}>
+    <header className={`mb-5 ${art ? "flex items-center gap-6" : ""}`}>
       <div className="min-w-0 flex-1">
         {eyebrow && <p className="label">{eyebrow}</p>}
-        <h1 className="h-display text-4xl leading-tight @3xl:text-5xl">{title}</h1>
+        <h1 className="h-display text-3xl leading-tight @3xl:text-4xl">{title}</h1>
         {children}
       </div>
       {art && (

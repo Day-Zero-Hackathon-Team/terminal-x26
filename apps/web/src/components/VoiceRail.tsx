@@ -88,7 +88,7 @@ function Announcer() {
 function TrySaying() {
   return (
     <div>
-      <img src={ART.orbit} alt="" aria-hidden="true" className="mb-5 aspect-square w-full rounded-3xl object-cover shadow-glass" />
+      <img src={ART.orbit} alt="" aria-hidden="true" className="mb-4 aspect-[16/9] w-full rounded-3xl object-cover shadow-glass" />
       <p className="mb-2 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
       <ul className="flex flex-wrap gap-2">
         {TRY.map((t) => <li key={t} className="rounded-full border border-sky-300 bg-white px-3 py-1.5 font-body text-lg leading-snug">“{t}”</li>)}

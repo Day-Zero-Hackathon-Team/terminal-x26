@@ -67,9 +67,11 @@ export function useReadAloud(texts: string[]) {
 }
 
 /** Renders text with the word currently being spoken marked. */
-export function SpokenText({ text, word }: { text: string; word: [number, number] | null }) {
-  if (!word) return <>{text}</>;
-  const [a, b] = word;
+/** `from` hides the start of the text (e.g. a medicine name already shown as a heading); word offsets stay those of the full text. */
+export function SpokenText({ text: full, word, from = 0 }: { text: string; word: [number, number] | null; from?: number }) {
+  const text = full.slice(from);
+  if (!word || word[1] <= from) return <>{text}</>;
+  const [a, b] = [Math.max(0, word[0] - from), word[1] - from];
   return (
     <>
       {text.slice(0, a)}
