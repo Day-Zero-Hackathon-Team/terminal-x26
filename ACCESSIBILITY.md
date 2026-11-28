@@ -1,4 +1,6 @@
-# HALO — Accessibility Spec (paste into your agent with PLAN.md)
+# Day One Voice — Accessibility Spec (paste into your agent with BUILD_PLAN.md)
+
+> **Applies to Day One Voice** ([`BUILD_PLAN.md`](BUILD_PLAN.md)). It was first written for the HALO concept, so read it with these swaps: *circling* → selecting a section or a line of the original sheet; `circle_element` → not needed (VoiceOS answers already highlight their source lines); `ui.circle` → `ui.highlight`. Everything else (tokens, Comfort settings, reading mode, read aloud, contrast, colour vision, keyboard access, health-safe content, QA) applies as written. The Figma frame **07 · Accessibility** shows it with discharge content.
 
 > HALO grew out of Day One, a **healthcare app**. Our users include older adults, people with low vision, colour-blind people, people with tremors or limited hand movement, and people who are tired, sick or stressed. Accessibility is **part of the product, not polish**, and it makes a strong demo moment ("Hey, make the text bigger").
 >

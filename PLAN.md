@@ -1,5 +1,7 @@
 # HALO — Team Plan & Agent Brief (Terminal X26, Day Zero)
 
+> ⚠️ **SUPERSEDED.** The team is building **Day One Voice**: see [`BUILD_PLAN.md`](BUILD_PLAN.md) and [`README.md`](README.md). This HALO concept is kept for reference only. Don't give this file to your agent.
+
 > **Working name: HALO** (you *circle* things). Alternatives if we hate it: Lasso, Orbit, Ringo. Decide in the first 5 minutes, then search-and-replace.
 >
 > **How to use this file:** paste the **Agent Brief** section below into your coding agent (Claude Code, Cursor, etc.) as its first message, then tell it which **Workstream** (A/B/C/D) is yours. Everything an agent needs to build its piece without stepping on others is in here: the contracts in section 4 are the source of truth.
