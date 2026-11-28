@@ -13,6 +13,15 @@ export function StatusPills() {
   if (!status) return null;
   const db = status.dbs ?? {};
   const names = { drugs: "Drug labels", terms: "Medical terms", hospital: "Hospital records" } as const;
+  // All good: one calm pill instead of five. Anything not ready: list each so it's clear what's waiting.
+  const allReady = !!status.claude && !!status.vision && (Object.keys(names) as (keyof typeof names)[]).every((k) => db[k]?.ready);
+  if (allReady) {
+    return (
+      <ul className="flex flex-wrap gap-2" aria-label="Server status">
+        <Pill ok label="Ready: AI, drug labels, medical terms, hospital records and photo reading" />
+      </ul>
+    );
+  }
   return (
     <ul className="flex flex-wrap gap-2" aria-label="Server status">
       <Pill ok={!!status.claude} label={status.claude ? "AI ready" : "AI unavailable"} />

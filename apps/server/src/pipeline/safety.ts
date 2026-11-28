@@ -23,7 +23,8 @@ function syllables(word: string): number {
 }
 
 export function readingGrade(texts: string[], skip: Set<string> = new Set()): number {
-  const text = texts.join(" ");
+  // Each bullet ends a sentence, even without a full stop; otherwise bullets merge into one huge "sentence".
+  const text = texts.map((t) => (/[.!?]\s*$/.test(t.trim()) ? t.trim() : `${t.trim()}.`)).join(" ");
   const sentences = Math.max(1, text.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim()).length);
   const words = text.split(/\s+/).map((w) => w.replace(/[^A-Za-z'-]/g, "")).filter((w) => w && !skip.has(w.toLowerCase()));
   if (!words.length) return 0;
@@ -59,9 +60,10 @@ export function codeChecks(
     if (!b.sources.some((id) => byLine.has(id)))
       issues.push({ part: partOf(b.id), bullet: b.id, type: "no_source", fix: "Cite the paper line(s) this comes from." });
     // No number appears that isn't in its sources (catches changed doses, times and limits).
-    const src = sourceText(b, byLine, lookups);
+    // Whole numbers only: "4" must not pass because the source says "40 mg".
+    const srcNums = new Set(sourceText(b, byLine, lookups).match(NUM) ?? []);
     for (const n of b.text.match(NUM) ?? [])
-      if (!src.includes(n))
+      if (!srcNums.has(n))
         issues.push({ part: partOf(b.id), bullet: b.id, type: "new_number", fix: `"${n}" is not in the cited lines. Copy numbers exactly from the papers.` });
   }
 

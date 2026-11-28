@@ -154,6 +154,25 @@ export type DoseResult = { log: DoseLog; adherence: Adherence };
 
 export type MedNotFound = { error: "not_found"; closeMatches: string[] };
 
+/** `GET /api/followups`. Calendar files: `/api/followups.ics` (all) and `/api/followups/:id.ics` (one). */
+export type DatedFollowUp = {
+  id: string;
+  who: string;
+  when: string;
+  text: string;
+  /** YYYY-MM-DD */
+  date: string;
+  /** exact = date on the papers; estimated = counted from discharge ("in 7 days"); book_by = deadline ("within 2 weeks") */
+  kind: "exact" | "estimated" | "book_by";
+  paperText: string;
+  sources: SourceId[];
+};
+
+export type FollowUpCalendar = {
+  visits: DatedFollowUp[];
+  undated: { id: string; who: string; when: string; text: string }[];
+};
+
 // ---- WebSocket, server -> every connected browser (section 5.3) ----
 
 export type View = "summary" | "meds" | "today" | "sheet";

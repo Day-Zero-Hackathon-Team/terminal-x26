@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useReducer, useRef, type ReactNode } from "react";
 import fixtureJson from "./fixtures/record.json";
 import partialJson from "./fixtures/record.partial.json";
-import { api, type JobInput } from "./lib/api";
+import { api, HttpError, type JobInput } from "./lib/api";
 import { connectWs, type WsStatus } from "./lib/ws";
 import { normalizeRecord } from "./lib/normalize";
 import { adherence as computeAdherence } from "./lib/schedule";
@@ -42,6 +42,8 @@ type State = {
   sheetOpen: boolean;
   voice: VoiceEvent[];
   doses: DoseLog[];
+  /** The server refused a dose (e.g. the medicine isn't active on these papers). */
+  doseError: string | null;
   reading: Reading | null;
   lastAsk: LastAsk | null;
   textSize: TextSize;
@@ -60,6 +62,7 @@ type Action =
   | { type: "sheet"; open: boolean }
   | { type: "voice"; event: VoiceEvent }
   | { type: "dose"; log: DoseLog }
+  | { type: "doseError"; error: string | null }
   | { type: "ws"; status: WsStatus }
   | { type: "status"; status: ServerStatus | null }
   | { type: "reading"; reading: Reading | null }
@@ -94,6 +97,7 @@ const initial: State = {
   sheetOpen: false,
   voice: [],
   doses: [],
+  doseError: null,
   reading: null,
   lastAsk: null,
   textSize: savedSize(),
@@ -123,7 +127,7 @@ function reducer(s: State, a: Action): State {
     case "jobError":
       return s.job ? { ...s, job: { ...s.job, error: a.error } } : s;
     case "ready":
-      return { ...s, record: a.record, highlight: [], job: s.job && { ...s.job, steps: markAllDone(s.job.steps) } };
+      return { ...s, record: a.record, doses: [], doseError: null, highlight: [], job: s.job && { ...s.job, steps: markAllDone(s.job.steps) } };
     case "highlight":
       return { ...s, highlight: a.sources, highlightAt: Date.now(), sheetOpen: a.sources.some((x) => /^p\d+:L/.test(x)) ? true : s.sheetOpen };
     case "sheet":
@@ -132,7 +136,9 @@ function reducer(s: State, a: Action): State {
       if (s.voice.some((v) => v.id === a.event.id)) return s;
       return { ...s, voice: [a.event, ...s.voice].slice(0, 30) };
     case "dose":
-      return { ...s, doses: [...s.doses.filter((d) => !(d.generic === a.log.generic && d.slot === a.log.slot)), a.log] };
+      return { ...s, doseError: null, doses: [...s.doses.filter((d) => !(d.generic === a.log.generic && d.slot === a.log.slot)), a.log] };
+    case "doseError":
+      return { ...s, doseError: a.error };
     case "ws":
       return { ...s, ws: a.status };
     case "status":
@@ -284,8 +290,13 @@ export function StoreProvider({ children }: { children: ReactNode }) {
     try {
       const { log } = await api.logDose(generic, slot);
       dispatch({ type: "dose", log });
-    } catch {
-      dispatch({ type: "dose", log: local });
+    } catch (err) {
+      // Only a lost connection is kept locally. A refusal from the server is shown, never marked as taken.
+      if (err instanceof HttpError) {
+        dispatch({ type: "doseError", error: `Not logged: ${err.detail ?? "the server refused this dose"}. Please check with your care team.` });
+      } else {
+        dispatch({ type: "dose", log: local });
+      }
     }
   }, []);
 

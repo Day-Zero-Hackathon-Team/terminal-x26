@@ -63,7 +63,7 @@ export function Working() {
         </section>
 
         <section aria-label="What the agents are saying" className="card p-5 @3xl:p-6">
-          <h2 className="h-display text-3xl">Activity</h2>
+          <h2 className="h-display text-2xl">Activity</h2>
           {job.messages.length === 0 ? (
             <p className="mt-3 font-body text-ink/75">Handoffs, critiques and rewrites show up here.</p>
           ) : (

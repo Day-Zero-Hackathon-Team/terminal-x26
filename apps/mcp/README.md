@@ -35,6 +35,8 @@ Never write to stdout in this folder. stdout is the MCP channel.
 | `server` | Server only; if it's down, tools say "Halo isn't running on this computer…" |
 | `fixture` | Fixture only (used by `verify.ts`) |
 
+If the server sets `HALO_DEMO_KEY`, set the same value in the `HALO_DEMO_KEY` preference: it is sent as `x-halo-key`, which the server requires on `/api/warnings/check`, `/api/voice-event` and `/api/summary`.
+
 **Set it to `server` before rehearsals**, so a dead server can't hide behind fixture answers.
 
 The fixture is `../../fixtures/record.json` (Dilan's) when it exists, else `fixtures/record.dev.json`

@@ -7,7 +7,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import type { Backend } from "./backend.ts";
 import type {
-  AskResult, DischargeRecord, DoseLog, DoseResult, Med, MedLookup, NextDose, Slot, Term, VoiceEvent, WarningCheck,
+  AskResult, DischargeRecord, DoseLog, DoseResult, Med, MedLookup, NextDose, Slot, Term, VoiceEvent, Warning, WarningCheck,
 } from "./types.ts";
 import { SLOT_HOURS } from "./format.ts";
 
@@ -123,17 +123,22 @@ export class FixtureBackend implements Backend {
     const s = symptom.toLowerCase();
     const rules: [RegExp, RegExp][] = [
       [/(gain|gained|weigh|pound|lb|heavier)/, /weight|lb/],
-      [/(breath|breathe|breathing|winded)/, /breath/],
+      [/(breath|breathe|breathing|winded|lie flat)/, /breath|lie flat/],
       [/chest/, /chest/],
-      [/(faint|pass(ed)? out|dizz|lighthead)/, /faint|dizz/],
-      [/(swell|swollen|puffy)/, /swell/],
+      [/(faint|pass(ed)? out|dizz|lighthead)/, /faint|pass\w* out|dizz/],
+      [/(swell|swollen|puffy|ankle)/, /swell|ankle/],
     ];
-    const hits = new Set<number>();
-    rules.forEach(([user, paper]) => {
-      if (!user.test(s)) return;
-      this.rec.warningSigns.forEach((w, i) => paper.test(w.text.toLowerCase()) && hits.add(i));
-    });
-    const matched = [...hits].map((i) => this.rec.warningSigns[i]);
+    // Match on the paper wording (source lines), like the server does.
+    const byId = new Map(this.rec.lines.map((l) => [l.id, l.text]));
+    const paper = (w: Warning) => (w.sources.map((id) => byId.get(id)).filter(Boolean).join(" ") || w.text).toLowerCase();
+    let matched = this.rec.warnings.filter((w) => rules.some(([user, p]) => user.test(s) && p.test(paper(w))));
+    // Per-day and per-week weight limits: keep the one matching the time frame the user gave.
+    const weight = matched.filter((w) => /weight|lb/.test(paper(w)));
+    const frame = /(today|yesterday|overnight|this morning|one day|a day)/.test(s) ? /\bday\b/ : /week/.test(s) ? /\bweek\b/ : null;
+    if (weight.length > 1 && frame) {
+      const keep = weight.filter((w) => frame.test(paper(w)));
+      if (keep.length) matched = matched.filter((w) => !weight.includes(w) || keep.includes(w));
+    }
     const order = ["call_911", "go_to_er", "call_doctor"] as const;
     const action = order.find((a) => matched.some((m) => m.action === a));
     return { matched, action };

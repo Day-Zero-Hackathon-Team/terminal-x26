@@ -1,7 +1,7 @@
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 /** @type {import('tailwindcss').Config} */
-// HALO palette only. Semantic roles (med / flag / done) map onto it in src/index.css.
+// HALO palette only, matching the Figma "Halo" page variables (04 · Colour). Semantic roles map onto it in src/index.css.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
@@ -13,22 +13,30 @@ export default {
         paper: "#F5F7FE",
       },
       fontFamily: {
-        display: ['"Instrument Serif"', "Georgia", "serif"],
-        sans: ['"Geist Sans"', "system-ui", "sans-serif"],
+        // Inter for headings and UI chrome.
+        display: ['"Inter"', "system-ui", "sans-serif"],
+        sans: ['"Inter"', "system-ui", "sans-serif"],
+        // Patient reading text (bullets, warnings, answers): Atkinson Hyperlegible, ACCESSIBILITY.md §3.
         body: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
+        // Instrument Serif only for the "halo" wordmark.
+        brand: ['"Instrument Serif"', "Georgia", "serif"],
+        // ACCESSIBILITY.md §3: Atkinson Hyperlegible is for reading mode.
+        reading: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
-      borderRadius: { card: "1.5rem" },
+      // Figma: cards 24px, glass widgets 32px, list rows 20px, buttons fully rounded.
+      borderRadius: { card: "1.5rem", glass: "2rem", row: "1.25rem" },
       boxShadow: {
-        glass: "0 20px 50px -20px rgba(10, 53, 184, 0.25)",
+        glass: "0 20px 50px 0 rgba(10, 53, 184, 0.12)",
         lift: "0 30px 80px -30px rgba(10, 53, 184, 0.45)",
       },
       keyframes: {
+        float: { "0%, 100%": { transform: "rotate(3deg) translateY(0)" }, "50%": { transform: "rotate(3deg) translateY(-12px)" } },
         glow: { "0%": { boxShadow: "0 0 0 0 rgba(36,87,219,.55)" }, "100%": { boxShadow: "0 0 0 10px rgba(36,87,219,0)" } },
         slidein: { "0%": { opacity: 0, transform: "translateY(-8px)" }, "100%": { opacity: 1, transform: "none" } },
-        float: { "0%, 100%": { transform: "rotate(3deg) translateY(0)" }, "50%": { transform: "rotate(3deg) translateY(-12px)" } },
+        drift: { "0%": { transform: "translate(0, 0) rotate(0deg)" }, "100%": { transform: "translate(-1.5rem, 1rem) rotate(-4deg)" } },
       },
-      animation: { glow: "glow 1.2s ease-out 3", slidein: "slidein .35s ease-out", float: "float 7s ease-in-out infinite" },
+      animation: { glow: "glow 1.2s ease-out 3", slidein: "slidein .35s ease-out", drift: "drift 14s ease-in-out infinite alternate", float: "float 7s ease-in-out infinite" },
     },
   },
   plugins: [require("@tailwindcss/container-queries")],

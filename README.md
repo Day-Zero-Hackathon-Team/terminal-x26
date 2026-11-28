@@ -74,7 +74,9 @@ Figma: **[Halo — Brand & Screens](https://www.figma.com/design/5gJBBjoJluc1W2n
 | Paper | `#F5F7FE` | App background |
 | White | `#FFFFFF` | Cards (glass cards = white at 68% with background blur) |
 
-Background gradient: Mist → Cloud → Haze → Sky. **Type:** Instrument Serif for display and questions, Geist for everything else (both free on Google Fonts). Corners: cards 24–32px, buttons fully rounded.
+**Web app layout (it's a web app, not a phone app):** a dashboard of white cards on the Paper canvas. Each card gets a title, at most one short muted line, then soft Paper rows. Aim for roughly **40% Paper canvas / 40% white cards / 20% accent**: Sky for buttons, active tab and icons; Ink for Call 911 and the listening pill; Lime only for warnings, the dose conflict and source highlights. The Mist → Sky gradient is for one hero moment at most (the Today "Up next" card), not whole panels.
+
+**Type:** Inter for headings and UI (semibold, bundled via `@fontsource/inter`); Atkinson Hyperlegible (`font-body`) for the text patients read: bullets, warnings and answers (ACCESSIBILITY.md). Instrument Serif only for the "halo" wordmark. Corners: cards 24px, rows 16–20px, buttons fully rounded.
 
 ## Team
 

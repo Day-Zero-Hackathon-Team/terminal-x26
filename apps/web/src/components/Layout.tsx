@@ -85,7 +85,7 @@ export function RequireRecord({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Page title + h1 in one place. `art` adds an illustration on the right on wider screens. */
+/** Page title + h1 in one place. */
 export function PageHeader({ title, eyebrow, children, art }: { title: string; eyebrow?: string; children?: ReactNode; art?: string }) {
   useEffect(() => {
     document.title = `${title} · Halo`;
@@ -94,12 +94,12 @@ export function PageHeader({ title, eyebrow, children, art }: { title: string; e
     <header className={`mb-8 ${art ? "flex items-center gap-6" : ""}`}>
       <div className="min-w-0 flex-1">
         {eyebrow && <p className="label">{eyebrow}</p>}
-        <h1 className="h-display text-5xl leading-none @3xl:text-6xl">{title}</h1>
+        <h1 className="h-display text-4xl leading-tight @3xl:text-5xl">{title}</h1>
         {children}
       </div>
       {art && (
         <img src={art} alt="" aria-hidden="true"
-          className="hidden h-36 w-48 shrink-0 rounded-3xl object-cover shadow-glass @2xl:block @4xl:h-44 @4xl:w-60" />
+          className="hidden h-32 w-44 shrink-0 rounded-card object-cover shadow-glass @2xl:block @4xl:h-40 @4xl:w-56" />
       )}
     </header>
   );

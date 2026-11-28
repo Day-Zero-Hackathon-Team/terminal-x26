@@ -1,4 +1,4 @@
-import type { Adherence, AskResult, DischargeRecord, DoseLog, Sample, ServerStatus, Slot } from "../types";
+import type { Adherence, AskResult, DischargeRecord, DoseLog, FollowUpCalendar, Sample, ServerStatus, Slot } from "../types";
 import { normalizeRecord } from "./normalize";
 
 // Same origin in production (Railway serves apps/web/dist). In dev, VITE_SERVER_URL or localhost:8787.
@@ -7,7 +7,8 @@ export const SERVER_URL: string =
 export const WS_URL: string = SERVER_URL.replace(/^http/, "ws") + "/ws";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  /** `detail`: the server's own `{ error }` text, when it sent one. */
+  constructor(public status: number, message: string, public detail?: string) {
     super(message);
   }
 }
@@ -18,7 +19,10 @@ async function call<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Pr
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new HttpError(res.status, `${init?.method ?? "GET"} ${path} → ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    throw new HttpError(res.status, `${init?.method ?? "GET"} ${path} → ${res.status}`, typeof body?.error === "string" ? body.error : undefined);
+  }
   if (res.status === 204) return null as T;
   return (await res.json()) as T;
 }
@@ -68,4 +72,7 @@ export const api = {
       body: JSON.stringify({ generic, slot, takenAt: new Date().toISOString() }),
     }),
   ask: (question: string) => call<AskResult>("/api/ask", { method: "POST", body: JSON.stringify({ question }) }, 12_000),
+  followups: () => call<FollowUpCalendar>("/api/followups", undefined, 4_000),
+  /** Calendar file (.ics) for one visit, or every visit when `id` is left out. */
+  calendarUrl: (id?: string) => SERVER_URL + (id ? `/api/followups/${encodeURIComponent(id)}.ics` : "/api/followups.ics"),
 };
