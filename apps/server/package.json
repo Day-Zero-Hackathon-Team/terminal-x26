@@ -8,7 +8,8 @@
     "start": "tsx src/index.ts",
     "typecheck": "tsc -p .",
     "smoke": "tsx src/smoke.ts",
-    "try:extract": "tsx src/try-extract.ts"
+    "try:extract": "tsx src/try-extract.ts",
+    "try:pipeline": "tsx src/try-pipeline.ts"
   },
   "dependencies": {
     "@halo/shared": "*",
