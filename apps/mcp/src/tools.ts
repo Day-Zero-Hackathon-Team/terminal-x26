@@ -7,7 +7,7 @@
 import { z } from "zod";
 import type { Backend } from "./backend.ts";
 import { TimeoutError } from "./backend.ts";
-import type { Med, SourceId, WarningAction, WarningSign } from "./types.ts";
+import type { DischargeRecord, Med, SourceId, Warning, WarningAction } from "./types.ts";
 import { badge, badges, countdown, header, keyValue, list, progressRing, stats, type Block, type ListRow } from "./glance.ts";
 import {
   ASK_CARE_TEAM, STATUS_LABEL, clockTime, conflictSentence, doseNote, joinAnd, joinOr, medLabel, spokenDate, titleCase, whenWords,
@@ -65,7 +65,10 @@ const getDischargeOverview: ToolDef = {
     const r = await api.record();
     const counts = { total: r.meds.filter((m) => m.status !== "stopped").length, new: 0, changed: 0, stopped: 0 };
     for (const m of r.meds) if (m.status in counts) (counts as any)[m.status]++;
-    const reason = r.diagnoses[0]?.plain ?? "Your papers don't give a reason.";
+    // "Why" comes from the plain "stay" section. If it failed the safety check, it's a fallback: say so.
+    const stay = r.sections.find((s) => s.key === "stay")?.bullets ?? [];
+    const stayFellBack = r.fallbacks.some((f) => f.key === "stay");
+    const reason = stay[0]?.text ?? (stayFellBack ? ASK_CARE_TEAM : "Your papers don't give a reason.");
     const next = r.followUps[0];
     const say =
       `${reason} You went home on ${spokenDate(r.discharged) ?? "the date on your papers"}.` +
@@ -79,8 +82,8 @@ const getDischargeOverview: ToolDef = {
         hospital: r.hospital,
         admitted: spokenDate(r.admitted),
         discharged: spokenDate(r.discharged),
-        diagnoses: r.diagnoses.map((d) => d.plain),
-        followUps: r.followUps.map((f) => ({ who: f.who, when: f.when, date: spokenDate(f.dueDate), details: f.plain })),
+        whyInHospital: stay.map((b) => b.text),
+        followUps: r.followUps.map((f) => ({ who: f.who, when: f.when, date: spokenDate(f.dueDate), details: f.text })),
         medicines: counts,
       },
       blocks: [
@@ -93,7 +96,7 @@ const getDischargeOverview: ToolDef = {
           ["Then", r.followUps[1] && `${r.followUps[1].who}, ${r.followUps[1].when}`],
         ]),
       ],
-      event: { answer: say, sources: uniq([...(r.diagnoses[0]?.sources ?? []), ...(next?.sources ?? [])]) },
+      event: { answer: say, sources: uniq([...(stay[0]?.sources ?? []), ...(next?.sources ?? [])]) },
     };
   },
 };
@@ -281,6 +284,13 @@ const ACTION_TITLE: Record<WarningAction, string> = {
 };
 const SEVERITY: WarningAction[] = ["call_911", "go_to_er", "call_doctor"];
 
+/** A warning's wording as printed on the papers (its p-source lines), falling back to the plain text. */
+export function paperWording(r: DischargeRecord) {
+  const byId = new Map(r.lines.map((l) => [l.id, l.text]));
+  return (w: Warning) =>
+    w.sources.map((s) => byId.get(s)).filter(Boolean).join(" ").replace(/\.$/, "") || w.text.replace(/\.$/, "");
+}
+
 const checkSymptom: ToolDef = {
   name: "check_symptom",
   title: "Check a symptom",
@@ -290,7 +300,7 @@ const checkSymptom: ToolDef = {
   input: { symptom: z.string().min(1).describe("The symptom in the user's words, e.g. 'gained 3 pounds since yesterday'") },
   async run({ symptom }, api) {
     const res = await api.checkWarnings(symptom);
-    const matched: WarningSign[] = res.matched ?? [];
+    const matched: Warning[] = res.matched ?? [];
     if (!matched.length) {
       const say = "Your papers don't list that. If you're worried, call your care team, or 911 in an emergency.";
       return {
@@ -302,20 +312,24 @@ const checkSymptom: ToolDef = {
     // Most urgent first; the lead sentence uses the most urgent action.
     const sorted = [...matched].sort((a, b) => SEVERITY.indexOf(a.action) - SEVERITY.indexOf(b.action));
     const action = sorted[0].action;
+    // Quote the paper wording (the warning's source lines), not the plain rewrite, so it's word for word.
+    const paper = paperWording(await api.record());
+    const quote = (ws: Warning[]) => ws.map((w) => paper(w)).join('", or "');
+    const others = sorted.filter((m) => m.action !== action);
     const say =
-      `${ACTION_LEAD[action]}: "${sorted.filter((m) => m.action === action).map((m) => m.text).join('", or "')}".` +
-      (sorted.some((m) => m.action !== action) ? ` They also say to ${ACTION_TITLE[sorted.find((m) => m.action !== action)!.action].toLowerCase()} for: "${sorted.filter((m) => m.action !== action).map((m) => m.text).join('", "')}".` : "");
+      `${ACTION_LEAD[action]}: "${quote(sorted.filter((m) => m.action === action))}".` +
+      (others.length ? ` They also say to ${ACTION_TITLE[others[0].action].toLowerCase()} for: "${quote(others)}".` : "");
     return {
       facts: {
         say,
         matched: true,
         symptom,
         action,
-        paperSays: sorted.map((m) => ({ text: m.text, action: m.action, sources: m.sources })),
+        paperSays: sorted.map((m) => ({ paper: paper(m), plain: m.text, action: m.action, sources: m.sources })),
       },
       blocks: [
         header(ACTION_TITLE[action], { icon: action === "call_doctor" ? "phone" : "bolt", trailing: "From your papers" }),
-        list(sorted.map((m) => ({ title: m.plain, subtitle: `Papers: ${m.text}`, badge: badge(ACTION_TITLE[m.action], m.action === "call_doctor" ? "neutral" : "bad") }))),
+        list(sorted.map((m) => ({ title: m.text, subtitle: `Papers: ${paper(m)}`, badge: badge(ACTION_TITLE[m.action], m.action === "call_doctor" ? "neutral" : "bad") }))),
       ],
       event: { question: symptom, answer: say, sources: uniq(sorted.flatMap((m) => m.sources)) },
     };
