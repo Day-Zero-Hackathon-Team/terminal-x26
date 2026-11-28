@@ -17,7 +17,7 @@ A patient gets home from hospital with a dense discharge sheet. They load it onc
 | Keep (rebuild today on the new stack) | Drop |
 |---|---|
 | Discharge sheet in: paste text, sample picker, photo (stretch) | **Zetaris**: JDBC, USL, `zetaris/`, `scripts/*zetaris*`, `ZETARIS_*` env, Java in the Dockerfile, every mention |
-| Structured extraction with **source line ids** (`p1:L14`) | **Meterless Nightshift** (the old hackathon's required AI provider). Use the Anthropic API instead |
+| Structured extraction with **source line ids** (`p1:L14`) | **Meterless Nightshift** (the old hackathon's required AI provider). Use NVIDIA Nemotron (hosted API) instead |
 | Plain-language summary: why you were in hospital, medicines, home care, follow-ups, call-911 list | **H-MEM** engine (`engines/hmem`). One discharge sheet fits in a single prompt, so no memory engine is needed |
 | Medicine schedule (morning / midday / evening / bedtime / as needed) | The 6-agent pipeline with retry loops (3–6 min per run). Replace it with 1 extraction call plus code checks, under 20 s |
 | Medicine labels **new / changed / stopped / continued**, and the carvedilol dose-conflict story | The agent-conversation feed, signed receipts, the "How we made this" panel |
@@ -31,7 +31,7 @@ Zetaris did three lookups. Each becomes a local file loaded into memory when the
 
 | Was (Zetaris table) | Now | Built how |
 |---|---|---|
-| `drug_reference` (openFDA labels) | `data/drugs.json` | `scripts/fetch-drugs.ts` (written today) calls `api.fda.gov/drug/label.json` for the ~20 generics in our demo sheets and keeps purpose, warnings and side effects. Claude condenses each one to a plain sentence at ingest, and the result is cached in the file |
+| `drug_reference` (openFDA labels) | `data/drugs.json` | `scripts/fetch-drugs.ts` (written today) calls `api.fda.gov/drug/label.json` for the ~20 generics in our demo sheets and keeps purpose, warnings and side effects. Nemotron condenses each one to a plain sentence at ingest, and the result is cached in the file |
 | `medical_terms` | `data/terms.csv` (~60 rows) | Written today. Covers every abbreviation in the demo sheets |
 | `hospital_records` (Synthea) | `data/hospital_record.json` | One hand-written synthetic prior med list for the demo patient. It holds **carvedilol 25 mg** where the paper says 12.5 mg, so the conflict demo still works |
 
@@ -50,7 +50,7 @@ Zetaris did three lookups. Each becomes a local file loaded into memory when the
                        ▼
                  apps/server  (Node 20+, Express + ws)
                   • holds the ONE current discharge record (memory + data.json)
-                  • Claude: extraction at ingest, grounded Q&A
+                  • Nemotron: extraction at ingest, grounded Q&A
                   • code: schedule, glossary, drug lookup, record diff, safety checks
                        │  WebSocket push
                        ▼
@@ -60,7 +60,7 @@ Zetaris did three lookups. Each becomes a local file loaded into memory when the
 ```
 
 - **The browser never talks to VoiceOS.** VoiceOS → MCP tool → server → WebSocket → browser.
-- **Do the slow work once, at ingest.** Extraction runs when the sheet is loaded (10–20 s, with a progress screen). Voice tools then read precomputed data and return in under 1 s. The only voice tool that calls Claude is `ask_discharge_papers`. It uses a fast model with an 8 s cap.
+- **Do the slow work once, at ingest.** Extraction runs when the sheet is loaded (10–20 s, with a progress screen). Voice tools then read precomputed data and return in under 1 s. The only voice tool that calls Nemotron is `ask_discharge_papers`. It uses a fast model with an 8 s cap.
 - Everything runs on the demo laptop. Deploying the web UI is optional and comes last.
 
 ### Stack
@@ -68,11 +68,11 @@ Zetaris did three lookups. Each becomes a local file loaded into memory when the
 | Piece | Choice | Why |
 |---|---|---|
 | Monorepo | npm workspaces, TypeScript everywhere | Same as the HALO plan, so nobody re-decides |
-| `apps/server` | Express + `ws`, port 8787, `@anthropic-ai/sdk` | |
-| Models | `claude-sonnet-5-5` for extraction at ingest, `claude-haiku-5-5` for voice Q&A | Q&A sits inside a voice turn, so it has to be fast |
+| `apps/server` | Express + `ws`, port 8787, `openai` client pointed at `https://integrate.api.nvidia.com/v1` | NVIDIA's hosted API is OpenAI-compatible |
+| Models | `nvidia/nemotron-3-ultra-550b-a55b` for extraction at ingest (text; the photo stretch needs `nvidia/nemotron-3.5-super-vl-120b-a12b`), `nvidia/nemotron-3.5-lightning-30b-a3b` for voice Q&A. Both set in `.env` | Q&A sits inside a voice turn, so it has to be fast |
 | `apps/mcp` | **bun**, scaffolded with `bunx @voiceos/integration-sdk init "Day One" --template fetch-and-show-list`, plus `@modelcontextprotocol/sdk` + `zod` | Every VoiceOS doc example uses bun. The scaffold gives us `verify.ts` and the manifest |
 | `apps/web` | Vite + React + TS + Tailwind | |
-| Secrets | `ANTHROPIC_API_KEY` in `apps/server/.env` (gitignored, first commit) | The MCP process never needs it |
+| Secrets | `NVIDIA_API_KEY` in `apps/server/.env` (gitignored, first commit) | The MCP process never needs it |
 
 ---
 
@@ -134,7 +134,7 @@ type VoiceEvent = { id: string; at: number; tool: string; question?: string; ans
 | GET | `/api/schedule/next?now=ISO` | → `{ slot, at: ISO, meds: Med[], overdue: Med[] }` | mcp, web |
 | GET | `/api/schedule/today` | → slots with meds and taken/not-taken | web |
 | GET | `/api/terms/:term` | → `{ term, meaning, plain }` or 404 | mcp |
-| POST | `/api/ask` | `{ question }` → `{ answered, answer, sources }` (Claude, grounded, 8 s) | mcp |
+| POST | `/api/ask` | `{ question }` → `{ answered, answer, sources }` (Nemotron, grounded, 8 s) | mcp |
 | POST | `/api/warnings/check` | `{ symptom }` → `{ matched: Item[], action, says }` | mcp |
 | POST | `/api/doses` | `{ generic, takenAt?, slot? }` → `{ log: DoseLog, adherence: { taken, due } }` | mcp, web |
 | GET | `/api/doses?date=` | → `DoseLog[]` | web |
@@ -205,8 +205,8 @@ Notes: `permissions` is an **array**. Every env var the code reads must be decla
 
 **Ingest pipeline** (`POST /api/discharge`), under 20 s:
 
-1. **Number the lines** (code): split into pages (`--- page 2 ---` or form feed) and lines → `Line[]` with `pN:LX` ids. Photos: one Claude vision call per page that returns transcribed text, then the same numbering.
-2. **Extract + simplify** (one `claude-sonnet-5-5` call, forced tool use / JSON schema): numbered lines + glossary hits + `drugs.json` entries in → `DischargeRecord` fields with `plain` text and `sources` on every item. The prompt asks for grade-6 wording, ≤20 words per sentence, and every dose copied exactly.
+1. **Number the lines** (code): split into pages (`--- page 2 ---` or form feed) and lines → `Line[]` with `pN:LX` ids. Photos: one Nemotron vision-model call per page that returns transcribed text, then the same numbering.
+2. **Extract + simplify** (one Nemotron extract-model call, JSON output): numbered lines + glossary hits + `drugs.json` entries in → `DischargeRecord` fields with `plain` text and `sources` on every item. The prompt asks for grade-6 wording, ≤20 words per sentence, and every dose copied exactly.
 3. **Code enrichment** (no LLM):
    - `times` from `freq`: daily/QD → morning, BID → morning + evening, TID → morning + midday + evening, qHS → bedtime, PRN → as_needed. Slot clock times: 08:00, 13:00, 18:00, 21:00.
    - `sideEffects` / `keyWarning` from `drugs.json`, `term:` sources from `terms.csv`.
@@ -214,9 +214,9 @@ Notes: `permissions` is an **array**. Every env var the code reads must be decla
 4. **Safety check** (code, ~40 lines): every med on the paper appears with its exact dose string; every line under the "call 911 / return to ED" heading maps to a `warningSigns` item; every item has ≥1 valid source; Flesch-Kincaid grade ≤ 7 on the `plain` text. On failure: one repair call with the issue list, then fall back to the original lines for that section, shown with "Ask your care team".
 5. Save to `data.json`, broadcast `discharge.ready`. **Preload the demo sheet at server start**, so the demo never waits on ingest.
 
-**Q&A** (`POST /api/ask`): `claude-haiku-5-5`, system prompt = the old Day One rules (plain words, ≤3 sentences, only from the given lines, cite line ids, `answered:false` if not covered, no new advice), plus the whole numbered sheet and the record JSON. Put the sheet first and mark it cacheable, since it's identical every call. `AbortSignal.timeout(8000)`. On timeout: "I couldn't check your papers in time. Please try again."
+**Q&A** (`POST /api/ask`): Nemotron QA model, system prompt = the old Day One rules (plain words, ≤3 sentences, only from the given lines, cite line ids, `answered:false` if not covered, no new advice), plus the whole numbered sheet and the record JSON. Put the sheet first, since it's identical every call. `AbortSignal.timeout(8000)`. On timeout: "I couldn't check your papers in time. Please try again."
 
-**Symptom match** (`/api/warnings/check`): keyword/number match first (weight + "pound/lb", "breath", "chest pain", "faint"), then a Haiku fallback that may only *choose among* the existing warning signs, never write new ones.
+**Symptom match** (`/api/warnings/check`): keyword/number match first (weight + "pound/lb", "breath", "chest pain", "faint"), then a fast-model fallback that may only *choose among* the existing warning signs, never write new ones.
 
 ---
 
@@ -244,7 +244,7 @@ Each person owns one folder, so nobody edits the same files. The contracts in se
 |---|---|---|---|
 | **Ayaan** | **Frontend**: Figma design, then `apps/web` | **Design (10:00–11:00):** in Figma, design the Load, Summary, Today and Original-sheet views plus the Voice rail (section 6). Start from the old Day One Figma design system (tokens, type, components: <https://www.figma.com/design/gRugWJ5KP4UfoRbzYAMcIP>), but draw today's screens today. Cover the states: loading, conflict tag, fallback section, "ask your care team", server offline. **Build (11:00 on):** Vite + React + Tailwind from the frames. Work against `fixtures/record.json` and a fake WS event player until Dilan's server is up, then switch to the real `ws://localhost:8787/ws` | The demo sheet renders from the real server, and a voice question makes the Voice rail animate and the source line glow |
 | **Yusuf** | **VoiceOS**: `apps/mcp`, and the demo | Sections 4.4 and 4.5. Scaffold with the VoiceOS SDK, write the 8 tools and their cards, `verify.ts` fixtures, install in VoiceOS on the demo laptop (the biggest risk, so first), `asr.vocabulary`, and the phrase cheat sheet. Until Dilan's endpoints exist, the tools read `fixtures/record.json`. Then: demo script (section 9), rehearsals, and the submission video. Also the `log_dose` confirmation card and the `triggerReminder` stretch | Speaking to VoiceOS returns a card **and** the web UI reacts; video recorded |
-| **Dilan** | **Backend**: `apps/server`, `data/`, `scripts/` | Sections 4.2, 4.3 and 5: line numbering, the Claude extraction call, code enrichment (schedule, drug lookup, record diff), the safety-check function and its tests, `/api/ask` Q&A, symptom match, dose log, WebSocket. Data: `scripts/fetch-drugs.ts`, `data/terms.csv`, `data/hospital_record.json`, and the demo sheets (new ones if the organisers say no to reuse). Then the Zetaris-free README | `curl` on every endpoint returns the right data for the heart-failure sheet, and the safety check passes on all demo sheets |
+| **Dilan** | **Backend**: `apps/server`, `data/`, `scripts/` | Sections 4.2, 4.3 and 5: line numbering, the Nemotron extraction call, code enrichment (schedule, drug lookup, record diff), the safety-check function and its tests, `/api/ask` Q&A, symptom match, dose log, WebSocket. Data: `scripts/fetch-drugs.ts`, `data/terms.csv`, `data/hospital_record.json`, and the demo sheets (new ones if the organisers say no to reuse). Then the Zetaris-free README | `curl` on every endpoint returns the right data for the heart-failure sheet, and the safety check passes on all demo sheets |
 
 **Shared, first 30 minutes:** Dilan pushes the monorepo skeleton and `packages/shared/types.ts` (section 4.1). Dilan writes `fixtures/record.json`: a hand-built `DischargeRecord` for the heart-failure sheet, so Ayaan and Yusuf can build against it before the server works.
 
@@ -294,7 +294,7 @@ Each person owns one folder, so nobody edits the same files. The contracts in se
 | VoiceOS won't load the integration | Docs path: Settings → Agent Mode → Integrations → **Install from folder**, then Reload. If that fails, the voiceos.com guide path: Settings → Custom Integrations → launch command `bun /abs/path/apps/mcp/server.ts`. Run `bunx @voiceos/integration-sdk validate` first. **Never write to stdout** in `apps/mcp`; log with `console.error` (it shows in the integration log view). Ask the VoiceOS team on site early |
 | Wrong tool picked by voice | Sharpen descriptions ("Use when the user asks…"), keep the 8 tools distinct, rehearse exact phrases, add drug names to `asr.vocabulary` |
 | Card silently missing | Over-cap or off-schema blocks are **dropped, not truncated**. Pre-trim: titles 60, list rows 6, row subtitles 72, stat values 20, keyValue 5 pairs; icons only from the allowlist (`heart`, `clock`, `timer`, `check`, `x`, `list`, `note`, `calendar`, `bolt`…). `verify.ts` fixtures catch this |
-| Q&A too slow for a voice turn | Haiku, prompt-cached sheet, 8 s cap. Most demo questions are answered by the instant code tools, not Q&A |
+| Q&A too slow for a voice turn | Fast Nemotron model, 8 s cap. Most demo questions are answered by the instant code tools, not Q&A |
 | Server not running when VoiceOS calls | Every tool catches fetch errors and throws "Day One isn't running on this computer. Open the Day One app and try again." |
 | Photo OCR misreads a dose | Photo is stretch only. The demo uses pasted text. Doses are checked against the line text by code |
 | Merge hell | Each person owns their own folder. Contracts in section 4 are frozen |
@@ -304,7 +304,7 @@ Each person owns one folder, so nobody edits the same files. The contracts in se
 ## 11. Setup checklist (10:00)
 
 - [ ] Organisers confirm: reuse synthetic sample texts? yes / no
-- [ ] `ANTHROPIC_API_KEY` shared privately; `.env` in `.gitignore` in the first commit
+- [ ] `NVIDIA_API_KEY` (build.nvidia.com) shared privately; `.env` in `.gitignore` in the first commit
 - [ ] Bun installed on the demo laptop; VoiceOS installed and signed in on it
 - [ ] Demo laptop: Yusuf's (VoiceOS runs there) · Video owner: Yusuf
 - [ ] Ayaan has the old Day One Figma file open and a new page for today's screens

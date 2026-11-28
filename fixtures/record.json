@@ -1,0 +1,578 @@
+{
+  "id": "sample-heart-failure",
+  "patient": {
+    "name": "Margaret Ellis",
+    "dob": "1951-03-14"
+  },
+  "admitted": "2026-11-20",
+  "discharged": "2026-11-25",
+  "hospital": "Riverside General Hospital",
+  "attending": "Dr. R. Okafor, Cardiology",
+  "lines": [
+    {
+      "id": "p1:L1",
+      "page": 1,
+      "n": 1,
+      "text": "RIVERSIDE GENERAL HOSPITAL - DISCHARGE SUMMARY"
+    },
+    {
+      "id": "p1:L2",
+      "page": 1,
+      "n": 2,
+      "text": "SYNTHETIC SAMPLE FOR DEMO ONLY. NOT A REAL PATIENT."
+    },
+    {
+      "id": "p1:L3",
+      "page": 1,
+      "n": 3,
+      "text": "Patient: Margaret Ellis   DOB: 03/14/1951   MRN: SYN-000417"
+    },
+    {
+      "id": "p1:L4",
+      "page": 1,
+      "n": 4,
+      "text": "Admitted: 11/20/2026   Discharged: 11/25/2026"
+    },
+    {
+      "id": "p1:L5",
+      "page": 1,
+      "n": 5,
+      "text": "Attending: Dr. R. Okafor, Cardiology"
+    },
+    {
+      "id": "p1:L6",
+      "page": 1,
+      "n": 6,
+      "text": "DIAGNOSES"
+    },
+    {
+      "id": "p1:L7",
+      "page": 1,
+      "n": 7,
+      "text": "1. Acute on chronic systolic CHF exacerbation (HFrEF, EF 30%)"
+    },
+    {
+      "id": "p1:L8",
+      "page": 1,
+      "n": 8,
+      "text": "2. Hypertension"
+    },
+    {
+      "id": "p1:L9",
+      "page": 1,
+      "n": 9,
+      "text": "3. Coronary artery disease s/p PCI 2022"
+    },
+    {
+      "id": "p1:L10",
+      "page": 1,
+      "n": 10,
+      "text": "HOSPITAL COURSE"
+    },
+    {
+      "id": "p1:L11",
+      "page": 1,
+      "n": 11,
+      "text": "Pt presented w/ SOB, orthopnea and 9 lb wt gain over 1 wk. Diuresed w/ IV furosemide, net -4.2 L."
+    },
+    {
+      "id": "p1:L12",
+      "page": 1,
+      "n": 12,
+      "text": "Naproxen held d/t fluid retention and renal risk. Lisinopril uptitrated. Carvedilol continued."
+    },
+    {
+      "id": "p1:L13",
+      "page": 1,
+      "n": 13,
+      "text": "DISCHARGE MEDICATIONS"
+    },
+    {
+      "id": "p1:L14",
+      "page": 1,
+      "n": 14,
+      "text": "NEW: Furosemide (Lasix) 40 mg PO BID"
+    },
+    {
+      "id": "p1:L15",
+      "page": 1,
+      "n": 15,
+      "text": "CHANGED: Lisinopril 20 mg PO daily (was 10 mg)"
+    },
+    {
+      "id": "p1:L16",
+      "page": 1,
+      "n": 16,
+      "text": "CONTINUED: Carvedilol 12.5 mg PO BID with food"
+    },
+    {
+      "id": "p1:L17",
+      "page": 1,
+      "n": 17,
+      "text": "CONTINUED: Clopidogrel 75 mg PO daily"
+    },
+    {
+      "id": "p1:L18",
+      "page": 1,
+      "n": 18,
+      "text": "CONTINUED: Rosuvastatin 20 mg PO qHS"
+    },
+    {
+      "id": "p1:L19",
+      "page": 1,
+      "n": 19,
+      "text": "CONTINUED: Nitroglycerin 0.4 mg SL q5min PRN chest pain, max 3 doses"
+    },
+    {
+      "id": "p1:L20",
+      "page": 1,
+      "n": 20,
+      "text": "STOPPED: Naproxen 500 mg PO BID - do not take NSAIDs (ibuprofen, naproxen)"
+    },
+    {
+      "id": "p2:L1",
+      "page": 2,
+      "n": 1,
+      "text": "HOME CARE INSTRUCTIONS"
+    },
+    {
+      "id": "p2:L2",
+      "page": 2,
+      "n": 2,
+      "text": "Weigh yourself every morning after urinating, before breakfast. Write it down."
+    },
+    {
+      "id": "p2:L3",
+      "page": 2,
+      "n": 3,
+      "text": "Low sodium diet: less than 2,000 mg sodium per day."
+    },
+    {
+      "id": "p2:L4",
+      "page": 2,
+      "n": 4,
+      "text": "Limit fluids to 2 liters (about 8 cups) per day."
+    },
+    {
+      "id": "p2:L5",
+      "page": 2,
+      "n": 5,
+      "text": "Walk 10-15 minutes twice a day. No heavy lifting over 10 lb for 1 week."
+    },
+    {
+      "id": "p2:L6",
+      "page": 2,
+      "n": 6,
+      "text": "You may shower. Do not take baths or swim until cleared at follow-up."
+    },
+    {
+      "id": "p2:L7",
+      "page": 2,
+      "n": 7,
+      "text": "FOLLOW-UP APPOINTMENTS"
+    },
+    {
+      "id": "p2:L8",
+      "page": 2,
+      "n": 8,
+      "text": "Cardiology clinic, Dr. Okafor, in 7 days (12/02/2026). Bring your weight log."
+    },
+    {
+      "id": "p2:L9",
+      "page": 2,
+      "n": 9,
+      "text": "Primary care, Dr. L. Chen, within 2 weeks."
+    },
+    {
+      "id": "p2:L10",
+      "page": 2,
+      "n": 10,
+      "text": "Lab work (BMP) in 1 week to check kidneys and potassium."
+    },
+    {
+      "id": "p2:L11",
+      "page": 2,
+      "n": 11,
+      "text": "CALL YOUR DOCTOR IF"
+    },
+    {
+      "id": "p2:L12",
+      "page": 2,
+      "n": 12,
+      "text": "Weight gain of more than 5 lb in one week."
+    },
+    {
+      "id": "p2:L13",
+      "page": 2,
+      "n": 13,
+      "text": "Swelling in your legs or ankles gets worse."
+    },
+    {
+      "id": "p2:L14",
+      "page": 2,
+      "n": 14,
+      "text": "Dizziness when standing up."
+    },
+    {
+      "id": "p2:L15",
+      "page": 2,
+      "n": 15,
+      "text": "RETURN TO ED / CALL 911 IF"
+    },
+    {
+      "id": "p2:L16",
+      "page": 2,
+      "n": 16,
+      "text": "Weight gain of more than 2 lb in one day."
+    },
+    {
+      "id": "p2:L17",
+      "page": 2,
+      "n": 17,
+      "text": "Chest pain not relieved by 3 nitroglycerin doses."
+    },
+    {
+      "id": "p2:L18",
+      "page": 2,
+      "n": 18,
+      "text": "Severe shortness of breath or cannot lie flat."
+    },
+    {
+      "id": "p2:L19",
+      "page": 2,
+      "n": 19,
+      "text": "Fainting or passing out."
+    }
+  ],
+  "diagnoses": [
+    {
+      "text": "Acute on chronic systolic CHF exacerbation (HFrEF, EF 30%)",
+      "plain": "Your heart failure got worse. Your heart is weak and fluid built up in your body.",
+      "sources": [
+        "p1:L7",
+        "term:CHF",
+        "term:HFrEF"
+      ]
+    },
+    {
+      "text": "Hypertension",
+      "plain": "High blood pressure.",
+      "sources": [
+        "p1:L8"
+      ]
+    },
+    {
+      "text": "Coronary artery disease s/p PCI 2022",
+      "plain": "Narrow heart arteries. You had a stent put in in 2022.",
+      "sources": [
+        "p1:L9",
+        "term:PCI"
+      ]
+    }
+  ],
+  "meds": [
+    {
+      "name": "Lasix",
+      "generic": "furosemide",
+      "dose": "40 mg",
+      "route": "PO",
+      "freq": "BID",
+      "status": "new",
+      "times": [
+        "morning",
+        "evening"
+      ],
+      "plain": "Water pill. Helps your body get rid of extra fluid.",
+      "sideEffects": [
+        "Peeing more often",
+        "Feeling dizzy when you stand up",
+        "Low potassium"
+      ],
+      "keyWarning": "Take your second dose by late afternoon so you are not up all night.",
+      "sources": [
+        "p1:L14",
+        "drug:furosemide",
+        "term:BID",
+        "term:PO"
+      ]
+    },
+    {
+      "name": "Lisinopril",
+      "generic": "lisinopril",
+      "dose": "20 mg",
+      "route": "PO",
+      "freq": "daily",
+      "status": "changed",
+      "note": "was 10 mg",
+      "times": [
+        "morning"
+      ],
+      "plain": "Lowers blood pressure and helps your heart pump. Your dose went up.",
+      "sideEffects": [
+        "Dry cough",
+        "Feeling dizzy",
+        "High potassium"
+      ],
+      "keyWarning": "Get help right away if your lips, face or tongue swell.",
+      "sources": [
+        "p1:L15",
+        "p1:L12",
+        "drug:lisinopril"
+      ]
+    },
+    {
+      "name": "Carvedilol",
+      "generic": "carvedilol",
+      "dose": "12.5 mg",
+      "route": "PO",
+      "freq": "BID",
+      "status": "continued",
+      "note": "with food",
+      "times": [
+        "morning",
+        "evening"
+      ],
+      "plain": "Slows your heart rate and helps your heart pump better.",
+      "sideEffects": [
+        "Feeling tired",
+        "Feeling dizzy",
+        "Slow heartbeat"
+      ],
+      "keyWarning": "Do not stop taking it suddenly.",
+      "conflict": {
+        "paper": "12.5 mg",
+        "record": "25 mg"
+      },
+      "sources": [
+        "p1:L16",
+        "drug:carvedilol",
+        "record:carvedilol",
+        "term:BID"
+      ]
+    },
+    {
+      "name": "Clopidogrel",
+      "generic": "clopidogrel",
+      "dose": "75 mg",
+      "route": "PO",
+      "freq": "daily",
+      "status": "continued",
+      "times": [
+        "morning"
+      ],
+      "plain": "Blood thinner. Helps stop clots in your heart stent.",
+      "sideEffects": [
+        "Bruising easily",
+        "Bleeding longer from cuts",
+        "Nosebleeds"
+      ],
+      "keyWarning": "Do not stop it unless your heart doctor says so.",
+      "sources": [
+        "p1:L17",
+        "drug:clopidogrel"
+      ]
+    },
+    {
+      "name": "Rosuvastatin",
+      "generic": "rosuvastatin",
+      "dose": "20 mg",
+      "route": "PO",
+      "freq": "qHS",
+      "status": "continued",
+      "times": [
+        "bedtime"
+      ],
+      "plain": "Lowers cholesterol to protect your heart.",
+      "sideEffects": [
+        "Muscle aches",
+        "Headache",
+        "Upset stomach"
+      ],
+      "keyWarning": "Tell your doctor about unexplained muscle pain or weakness.",
+      "sources": [
+        "p1:L18",
+        "drug:rosuvastatin",
+        "term:qHS"
+      ]
+    },
+    {
+      "name": "Nitroglycerin",
+      "generic": "nitroglycerin",
+      "dose": "0.4 mg",
+      "route": "SL",
+      "freq": "q5min PRN chest pain",
+      "status": "continued",
+      "note": "max 3 doses",
+      "times": [
+        "as_needed"
+      ],
+      "plain": "For chest pain. Put one tablet under your tongue. You can take up to 3, 5 minutes apart.",
+      "sideEffects": [
+        "Headache",
+        "Feeling dizzy or lightheaded",
+        "Flushing"
+      ],
+      "keyWarning": "If chest pain is not better after 3 doses, call 911.",
+      "sources": [
+        "p1:L19",
+        "p2:L17",
+        "drug:nitroglycerin",
+        "term:SL",
+        "term:PRN"
+      ]
+    },
+    {
+      "name": "Naproxen",
+      "generic": "naproxen",
+      "dose": "500 mg",
+      "route": "PO",
+      "freq": "BID",
+      "status": "stopped",
+      "times": [],
+      "plain": "Pain pill. STOP taking it. It can make your body hold fluid. Do not take ibuprofen either.",
+      "sideEffects": [],
+      "keyWarning": "Do not take NSAIDs like ibuprofen or naproxen.",
+      "sources": [
+        "p1:L20",
+        "p1:L12",
+        "term:NSAID"
+      ]
+    }
+  ],
+  "homeCare": [
+    {
+      "text": "Weigh yourself every morning after urinating, before breakfast. Write it down.",
+      "plain": "Weigh yourself every morning after you pee and before you eat. Write it down.",
+      "sources": [
+        "p2:L2"
+      ]
+    },
+    {
+      "text": "Low sodium diet: less than 2,000 mg sodium per day.",
+      "plain": "Eat less salt. Keep sodium under 2,000 mg a day.",
+      "sources": [
+        "p2:L3"
+      ]
+    },
+    {
+      "text": "Limit fluids to 2 liters (about 8 cups) per day.",
+      "plain": "Drink no more than 2 liters a day. That is about 8 cups.",
+      "sources": [
+        "p2:L4"
+      ]
+    },
+    {
+      "text": "Walk 10-15 minutes twice a day. No heavy lifting over 10 lb for 1 week.",
+      "plain": "Walk 10 to 15 minutes, twice a day. Do not lift more than 10 lb for 1 week.",
+      "sources": [
+        "p2:L5"
+      ]
+    },
+    {
+      "text": "You may shower. Do not take baths or swim until cleared at follow-up.",
+      "plain": "You can shower. No baths or swimming until your follow-up visit.",
+      "sources": [
+        "p2:L6"
+      ]
+    }
+  ],
+  "followUps": [
+    {
+      "text": "Cardiology clinic, Dr. Okafor, in 7 days (12/02/2026). Bring your weight log.",
+      "plain": "See your heart doctor on December 2. Bring your weight log.",
+      "sources": [
+        "p2:L8"
+      ],
+      "who": "Dr. Okafor, Cardiology",
+      "when": "in 7 days",
+      "dueDate": "2026-12-02"
+    },
+    {
+      "text": "Primary care, Dr. L. Chen, within 2 weeks.",
+      "plain": "See your family doctor within 2 weeks.",
+      "sources": [
+        "p2:L9"
+      ],
+      "who": "Dr. L. Chen, Primary care",
+      "when": "within 2 weeks"
+    },
+    {
+      "text": "Lab work (BMP) in 1 week to check kidneys and potassium.",
+      "plain": "Get a blood test in 1 week to check your kidneys and potassium.",
+      "sources": [
+        "p2:L10",
+        "term:BMP"
+      ],
+      "who": "Lab",
+      "when": "in 1 week"
+    }
+  ],
+  "warningSigns": [
+    {
+      "text": "Weight gain of more than 5 lb in one week.",
+      "plain": "You gain more than 5 lb in one week.",
+      "sources": [
+        "p2:L12"
+      ],
+      "action": "call_doctor"
+    },
+    {
+      "text": "Swelling in your legs or ankles gets worse.",
+      "plain": "Your legs or ankles swell more.",
+      "sources": [
+        "p2:L13"
+      ],
+      "action": "call_doctor"
+    },
+    {
+      "text": "Dizziness when standing up.",
+      "plain": "You feel dizzy when you stand up.",
+      "sources": [
+        "p2:L14"
+      ],
+      "action": "call_doctor"
+    },
+    {
+      "text": "Weight gain of more than 2 lb in one day.",
+      "plain": "You gain more than 2 lb in one day.",
+      "sources": [
+        "p2:L16"
+      ],
+      "action": "call_911"
+    },
+    {
+      "text": "Chest pain not relieved by 3 nitroglycerin doses.",
+      "plain": "Chest pain that does not stop after 3 nitroglycerin tablets.",
+      "sources": [
+        "p2:L17"
+      ],
+      "action": "call_911"
+    },
+    {
+      "text": "Severe shortness of breath or cannot lie flat.",
+      "plain": "You are very short of breath, or you cannot lie flat.",
+      "sources": [
+        "p2:L18"
+      ],
+      "action": "call_911"
+    },
+    {
+      "text": "Fainting or passing out.",
+      "plain": "You faint or pass out.",
+      "sources": [
+        "p2:L19"
+      ],
+      "action": "call_911"
+    }
+  ],
+  "questionsForDoctor": [
+    "My papers say carvedilol 12.5 mg, but my hospital record says 25 mg. Which dose is right?",
+    "Is it OK to drink alcohol with my heart medicines?",
+    "What should I take for pain now that I stopped naproxen?"
+  ],
+  "check": {
+    "pass": true,
+    "readingGrade": 5.8,
+    "issues": []
+  }
+}
