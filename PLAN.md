@@ -3,6 +3,8 @@
 > **Working name: HALO** (you *circle* things). Alternatives if we hate it: Lasso, Orbit, Ringo. Decide in the first 5 minutes, then search-and-replace.
 >
 > **How to use this file:** paste the **Agent Brief** section below into your coding agent (Claude Code, Cursor, etc.) as its first message, then tell it which **Workstream** (A/B/C/D) is yours. Everything an agent needs to build its piece without stepping on others is in here: the contracts in section 4 are the source of truth.
+>
+> **Also give your agent [`ACCESSIBILITY.md`](ACCESSIBILITY.md).** This is a healthcare-rooted app: WCAG 2.2 AA, text size, reading mode, high contrast, colour-blind modes and keyboard/voice circling are core requirements, not polish.
 
 ---
 
@@ -161,6 +163,7 @@ Tool **descriptions matter**: VoiceOS's model picks tools from them. Keep them p
 | `navigate` | `view: string` | Switches the app view (e.g. "board", "notes", one of the Day One screens). |
 | `summarize_session` | – | Summary card of everything circled and saved today. |
 | `complete_task` | `cardId: string, index: number` | Checks off a task by voice. |
+| `set_accessibility`, `read_aloud`, `circle_element`, `describe_screen` | see ACCESSIBILITY.md §4 | Voice-controlled accessibility and hands-free circling. |
 
 Tool results should be **short, speakable sentences** (VoiceOS may read them aloud). The detail goes on the screen as a card.
 
@@ -218,7 +221,8 @@ Tool results should be **short, speakable sentences** (VoiceOS may read them alo
 3. Circle a messy paragraph: *"Turn this into tasks."* → tasks card. *"Check off the first one."*
 4. Circle a second chart: *"Compare this with the last one."* → compare card.
 5. Reverse circle: *"Where's the revenue total?"* → the app draws a halo around it on screen.
-6. *"Summarize what I did."* → session summary. "All of that went through VoiceOS calling our own MCP server."
+6. Accessibility beat (ACCESSIBILITY.md §7): *"Circle the chart"* → *"Make the text bigger"* → *"Read it to me."*
+7. *"Summarize what I did."* → session summary. "All of that went through VoiceOS calling our own MCP server."
 
 Record a backup take as soon as Checkpoint 2 works, in case anything breaks later.
 
