@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "id": "com.dayzero.halo",
+  "version": "0.1.0",
+  "name": "Halo",
+  "summary": "Ask about your hospital discharge papers and medicines by voice.",
+  "description": "Halo reads the discharge papers you loaded in the Halo app and answers questions about your medicines, schedule, warning signs and home care. Every answer comes from your own papers. Prototype, not medical advice. Follow your care team.",
+  "categories": ["health"],
+  "publisher": { "id": "dayzero", "name": "Day Zero" },
+  "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
+  "permissions": [{ "kind": "network", "domains": ["localhost"] }],
+  "preferences": [
+    {
+      "name": "HALO_SERVER_URL",
+      "title": "Halo server",
+      "description": "Where the Halo app's server runs.",
+      "type": "text",
+      "default": "http://localhost:8787"
+    },
+    {
+      "name": "HALO_DATA_SOURCE",
+      "title": "Data source",
+      "description": "Auto uses the server and falls back to built-in sample papers if it isn't running. Use Server for the demo.",
+      "type": "select",
+      "default": "auto",
+      "options": [
+        { "label": "Auto (server, else sample)", "value": "auto" },
+        { "label": "Server only", "value": "server" },
+        { "label": "Sample papers only", "value": "fixture" }
+      ]
+    }
+  ],
+  "asr": {
+    "vocabulary": ["Furosemide", "Carvedilol", "Lisinopril", "Clopidogrel", "Rosuvastatin", "Nitroglycerin", "Naproxen", "Halo", "BID", "PRN"]
+  },
+  "tools": [
+    {
+      "name": "get_discharge_overview",
+      "title": "Hospital stay overview",
+      "description": "Use when the user asks why they were in the hospital, when they went home, who their doctors are, or when their follow-up appointments are. Returns the diagnosis in plain words, dates, follow-ups and a medicine count. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": { "type": "object", "properties": {}, "additionalProperties": false }
+    },
+    {
+      "name": "list_medications",
+      "title": "List medicines",
+      "description": "Use when the user asks what medicines they are on, which medicines are new or changed, or which ones were stopped. Returns each medicine with its dose, how often to take it, and whether it is new, changed, stopped or the same as before. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "filter": {
+            "type": "string",
+            "enum": ["all", "new", "changed", "stopped"],
+            "description": "Which medicines: all (default), new, changed or stopped"
+          }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "explain_medication",
+      "title": "Explain a medicine",
+      "description": "Use when the user asks about one specific medicine: what it is for, how much to take, how to take it, its side effects, or why it changed. Also use for 'how much carvedilol do I take'. Flags any dose that doesn't match the hospital record. Never resolve a dose conflict yourself. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "name": { "type": "string", "minLength": 1, "description": "Medicine name as the user said it, brand or generic, e.g. furosemide or Lasix" }
+        },
+        "required": ["name"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "whats_due",
+      "title": "What's due next",
+      "description": "Use when the user asks what medicine is due now, tonight or tomorrow, what to take next, or when their next dose is. Returns the next dose time, the medicines due then, and any missed earlier doses. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "when": { "type": "string", "enum": ["now", "tonight", "tomorrow"], "description": "now (default), tonight, or tomorrow" }
+        },
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "explain_term",
+      "title": "Explain a medical word",
+      "description": "Use when the user asks what a medical word or abbreviation on their papers means, like BID, PRN, qHS, CHF or NSAID. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "term": { "type": "string", "minLength": 1, "description": "The word or abbreviation, e.g. BID" }
+        },
+        "required": ["term"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "check_symptom",
+      "title": "Check a symptom",
+      "description": "Use when the user describes a symptom or change in how they feel, like weight gain, shortness of breath, chest pain, swelling or dizziness, or asks if something is bad. Returns what their papers say to do, word for word. Never diagnose. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "symptom": { "type": "string", "minLength": 1, "description": "The symptom in the user's words, e.g. 'gained 3 pounds since yesterday'" }
+        },
+        "required": ["symptom"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "ask_discharge_papers",
+      "title": "Ask your papers",
+      "description": "Use when the user asks any other question about their discharge papers or home care that the other Halo tools don't cover, like 'Can I drink alcohol?', 'Can I shower?', 'Can I drive?', or diet and activity questions. Answers only from the papers, with the source lines. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "question": { "type": "string", "minLength": 1, "description": "The user's question in their own words" }
+        },
+        "required": ["question"],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "log_dose",
+      "title": "Log a dose",
+      "description": "Use when the user says they just took, or already took, a medicine and wants it recorded, like 'I just took my carvedilol'. Records the dose and returns how many of today's doses are done. Asks the user to confirm first. Read the `say` field to the user in plain words; don't add medical advice.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "medication": { "type": "string", "minLength": 1, "description": "Generic name of the medicine taken, lowercase, e.g. carvedilol" },
+          "time": { "type": "string", "description": "When it was taken: 'now' (default) or a clock time like '8:15 PM'" }
+        },
+        "required": ["medication"],
+        "additionalProperties": false
+      },
+      "confirmation": {
+        "schemaVersion": 1,
+        "root": {
+          "type": "card",
+          "title": "Log this dose?",
+          "children": [
+            {
+              "type": "select",
+              "bind": "{{medication}}",
+              "label": "Medicine",
+              "required": true,
+              "options": [
+                { "label": "Furosemide (Lasix)", "value": "furosemide" },
+                { "label": "Carvedilol (Coreg)", "value": "carvedilol" },
+                { "label": "Lisinopril", "value": "lisinopril" },
+                { "label": "Clopidogrel (Plavix)", "value": "clopidogrel" },
+                { "label": "Rosuvastatin (Crestor)", "value": "rosuvastatin" },
+                { "label": "Nitroglycerin", "value": "nitroglycerin" }
+              ]
+            },
+            { "type": "textField", "bind": "{{time}}", "label": "When you took it (now, or a time like 8:15 PM)" }
+          ],
+          "footer": [
+            {
+              "type": "actions",
+              "items": [
+                { "label": "Cancel", "role": "cancel" },
+                { "label": "Log dose", "role": "confirm", "color": "accent" }
+              ]
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

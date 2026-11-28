@@ -1,19 +1,103 @@
-# Terminal X26: VoiceOS web app (team Day Zero)
+# Halo
 
-CANtutor Terminal X26, Sat Nov 28 2026, TMU Engineering Building. Build period 10:00 AM to 4:00 PM.
+**Team Day Zero · CANtutor Terminal X26 · Sat Nov 28 2026 · TMU Engineering Building**
 
-## Prompt
+**Your discharge papers, spoken plainly.** Discharge papers are dense with jargon, abbreviations and dosing instructions, and patients read them when they're tired, stressed and going home. Halo turns them into something you can read and listen to:
 
-"You have 6 hours to build a web app that integrates VoiceOS." What the app does is up to us. Lead sponsors: Units and VoiceOS (YC P25). Hayden Chen from VoiceOS judges, so the demo should show real VoiceOS integration working live.
+1. **Photograph or paste your papers.** On your phone, page by page, or paste the text.
+2. **Get them back in plain words.** A short grade-6 summary (why you were in hospital, your medicines, what to do at home, your follow-ups), a daily medicine schedule, a "Call 911 if" list, and questions to ask your doctor.
+3. **Trust what you read.** Every line points back to the line of the papers it came from. A safety checker compares each line with its source, and a section that fails shows the original text with "Ask your care team". Each medicine is compared with your hospital record: New, Changed, Stopped, or **Check dose with your care team**.
+4. **Then just talk to VoiceOS:**
+   - *"Why was I in the hospital?"*
+   - *"What's furosemide for?"*
+   - *"What's due tonight?"*
+   - *"I gained 3 pounds today, is that bad?"*
+   - *"I just took my carvedilol."*
+
+Every answer is spoken back, shown as a VoiceOS card, and **pointed at the exact line of the papers** it came from. If the papers don't cover it, Halo says so: *"Your papers don't say. Please ask your care team."*
+
+## The prompt
+
+"You have 6 hours to build a web app that integrates VoiceOS." Lead sponsors: Units and VoiceOS (YC P25). Hayden Chen from VoiceOS judges, so **real VoiceOS integration has to work live** in the demo.
+
+## How it works
+
+```
+Phone / laptop ──HTTPS + WSS──▶ Railway: apps/server (+ apps/web) ──▶ volume /data: 3 SQLite DBs
+                                        ▲
+Patient ──voice──▶ VoiceOS ──MCP (stdio)──▶ apps/mcp (on the demo laptop) ──HTTPS──┘
+```
+
+| Piece | What it does |
+|---|---|
+| `apps/web` | Mobile-first web app. **Add your papers** (camera or paste) · **Working on it** (the pipeline steps live) · **Summary** (plain sections, "Where does this come from?", read aloud) · **Home** (ask bar, up-next medicines) · **Medicines** (new / changed / same / stopped, compared with the hospital record, dose-conflict flag) · **Ask** (the answer, with the source line highlighted on the papers) · **Get help** (when to call 911, one-tap call) |
+| `apps/server` | The pipeline: Scan (photos) → Extract → Lookup → Simplify → Safety checker, with retries and fallback to the original text. Grounded Q&A, symptom matching, dose log, WebSocket. Serves the built web app. Runs on Railway |
+| `packages/db` | Three SQLite databases on the Railway volume at `/data`: **drug_reference** (openFDA labels), **medical_terms** (jargon → plain words), **hospital_records** (Synthea synthetic patients and medicines). Seeded on first boot |
+| `apps/mcp` | The VoiceOS integration (`local-mcp`, 8 tools): `get_discharge_overview`, `list_medications`, `explain_medication`, `whats_due`, `explain_term`, `check_symptom`, `ask_discharge_papers`, `log_dose` (with a confirmation card) |
+
+### Safety rules (non-negotiable)
+- Nothing is said without a source line. No source → "ask your care team".
+- Never resolve a conflict: *"Your papers say 12.5 mg, but your hospital record says 25 mg. Please check with your care team."*
+- Never drop or soften a warning sign. Symptom answers quote the papers word for word.
+- Synthetic patients only. Prototype, not medical advice.
+
+## Docs (give these to your coding agent)
+
+| File | What's in it |
+|---|---|
+| [`BUILD_PLAN.md`](BUILD_PLAN.md) | **The build plan.** The three databases and Railway, contracts (types, HTTP, WebSocket, MCP tools), who owns what, timeline, demo script. |
+| [`docs/voiceos-cheat-sheet.md`](docs/voiceos-cheat-sheet.md) | VoiceOS integration facts: install path, card blocks, limits that silently drop cards |
+| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | WCAG 2.2 AA: text size, reading mode, read aloud, high contrast, colour-blind safety, keyboard and voice access |
+| [`PLAN.md`](PLAN.md) | Superseded first concept (circle-to-ask). Source of the Halo name and brand only |
+
+## Design
+
+Figma: **[Halo — Brand & Screens](https://www.figma.com/design/5gJBBjoJluc1W2n3tg2R5b)**, page **"Halo"**. The other pages are archived and shouldn't be built from.
+
+| Frame | |
+|---|---|
+| 01 Showcase | The phone home screen surrounded by glass widgets: doses this week, notifications, care team, a voice answer with its source line, morning weight, when to get help |
+| 02 Screens | Medicines · Ask (answer + highlighted line on the papers) · Get help |
+| 03–05 | Logo, colour, typography |
+
+**Colours: the HALO palette only. Don't add other hues, including red or green.**
+
+| Token | Hex | Use |
+|---|---|---|
+| Deep Sky | `#0A35B8` | Gradients, emphasis, warning rows on the Get help screen |
+| Sky | `#2457DB` | Primary buttons, active tab, links |
+| Haze | `#5B83EA` | Chart marks, chips on blue |
+| Cloud | `#A8BFF5` | Borders, avatars |
+| Mist | `#E3EBFD` | Icon bubbles, soft panels |
+| Ink | `#0D1747` | Text, the mic button, the Get help screen |
+| Halo Lime | `#EEF8B4` | Voice / listening accents, the source-line highlight, **dose-conflict and warning flags** (always with an alert icon and words), the Call 911 button |
+| Paper | `#F5F7FE` | App background |
+| White | `#FFFFFF` | Cards (glass cards = white at 68% with background blur) |
+
+Background gradient: Mist → Cloud → Haze → Sky. **Type:** Instrument Serif for display and questions, Geist for everything else (both free on Google Fonts). Corners: cards 24–32px, buttons fully rounded.
+
+## Team
+
+| Who | Owns |
+|---|---|
+| Ayaan | Frontend: Figma, then `apps/web` |
+| Yusuf | VoiceOS, data and deploy: `apps/mcp`, `packages/db`, `data/`, Railway, demo, video |
+| Dilan | Pipeline and API: `apps/server` |
 
 ## Rules to remember
 
-Everything we submit must be built during the 10:00 AM to 4:00 PM window. This repo is only setup: no app code before the clock starts. Libraries, frameworks, APIs and AI tools are fine.
+Everything we submit must be built during the **10:00 AM to 4:00 PM** window. Libraries, frameworks, APIs and AI tools are fine. Every team submits an application video; judges care about what actually runs, how well it answers the prompt, and how much we shipped. **Submit by 3:50.**
 
-## Submission
+## Running it
 
-Every team submits an application video. Judges care about what actually runs, how well it answers the prompt, and how much we shipped in the time.
+To be filled in once the apps exist. Expected shape:
 
-## Setup checklist
+```bash
+npm install
+```
 
-To be filled in at 10:00 AM: stack, VoiceOS API access, deploy target, demo video owner.
+```bash
+npm run dev            # server on :8787 + web on :5173
+```
+
+VoiceOS: Settings → Agent Mode → Integrations → **Install from folder** → `apps/mcp`. See `apps/mcp/README.md` for `bun verify.ts`.

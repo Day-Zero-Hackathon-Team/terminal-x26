@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "tools": {
+    "get_discharge_overview": { "args": {}, "expectedGlanceBlocks": 2 },
+    "list_medications": { "args": { "filter": "all" }, "expectedGlanceBlocks": 2 },
+    "explain_medication": { "args": { "name": "carvedilol" }, "expectedGlanceBlocks": 3 },
+    "whats_due": { "args": { "when": "tonight" }, "expectedGlanceBlocks": 2 },
+    "explain_term": { "args": { "term": "BID" }, "expectedGlanceBlocks": 2 },
+    "check_symptom": { "args": { "symptom": "I gained 3 pounds since yesterday" }, "expectedGlanceBlocks": 2 },
+    "ask_discharge_papers": { "args": { "question": "Can I shower?" }, "expectedGlanceBlocks": 2 },
+    "log_dose": { "args": { "medication": "furosemide", "time": "now" }, "expectedGlanceBlocks": 2 }
+  }
+}
