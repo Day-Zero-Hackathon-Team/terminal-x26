@@ -18,6 +18,7 @@ export const ClockIcon = base(<><circle cx="12" cy="12" r="9" /><path d="M12 7v5
 export const PhoneIcon = base(<path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z" />);
 export const PillIcon = base(<><path d="M10.5 3.5a5 5 0 017 7l-7 7a5 5 0 01-7-7l7-7z" /><path d="M7 7l7 7" /></>);
 export const SpeakerIcon = base(<><path d="M4 9v6h4l5 4V5L8 9H4z" /><path d="M16 8.5a5 5 0 010 7" /></>);
+export const ChatIcon = base(<><path d="M4 6.5A2.5 2.5 0 016.5 4h11A2.5 2.5 0 0120 6.5v8a2.5 2.5 0 01-2.5 2.5H10l-4.5 3.5V17H6.5A2.5 2.5 0 014 14.5v-8z" /><path d="M8.5 9h7M8.5 12.5h4.5" /></>);
 export const CloseIcon = base(<path d="M6 6l12 12M18 6L6 18" />);
 export const ChevronIcon = base(<path d="M9 6l6 6-6 6" />);
 export const StopIcon = base(<><circle cx="12" cy="12" r="9" /><path d="M6 18L18 6" /></>);

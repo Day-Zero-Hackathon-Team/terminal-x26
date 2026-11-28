@@ -51,7 +51,7 @@ export function Medicines() {
       )}
 
       <section aria-labelledby="cmp-h" className="mb-10">
-        <h2 id="cmp-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Compared with your hospital record</h2>
+        <h2 id="cmp-h" className="h-display mb-3 text-2xl">Compared with your hospital record</h2>
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <caption className="sr-only">Each medicine on your papers next to your hospital record</caption>
@@ -93,7 +93,7 @@ export function Medicines() {
       </section>
 
       <section aria-labelledby="each-h">
-        <h2 id="each-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Each medicine</h2>
+        <h2 id="each-h" className="h-display mb-3 text-2xl">Each medicine</h2>
         <div className="grid gap-3">{meds.map((m) => <MedCard key={m.generic} med={m} />)}</div>
       </section>
     </div>
@@ -106,13 +106,13 @@ export function MedCard({ med }: { med: Med }) {
   const stopped = med.status === "stopped";
   const when = SLOTS.filter((s) => med.times.includes(s.slot)).map((s) => s.label.toLowerCase());
   return (
-    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-2 border-ink" : ""} ${stopped ? "bg-paper" : ""}`}>
+    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-[1.5px] border-ink bg-lime" : ""} ${stopped ? "bg-paper" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${med.conflict ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>
+        <span className={`bubble h-10 w-10 ${med.conflict ? "bg-white text-ink" : "bg-sky-100 text-sky-700"}`}>
           {med.conflict ? <AlertIcon /> : <PillIcon />}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className={`text-2xl font-bold ${stopped ? "line-through decoration-2" : ""}`}>{cap(med.generic)}</h3>
+          <h3 className={`text-xl font-semibold [overflow-wrap:anywhere] ${stopped ? "line-through decoration-2" : ""}`}>{cap(med.generic)}</h3>
           <p className="text-ink/75">
             {med.name !== med.generic && med.name}
             {med.dose && ` · ${med.dose}`}

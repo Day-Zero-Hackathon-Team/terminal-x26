@@ -13,6 +13,12 @@ export const fmtDate = (iso?: string) =>
   iso ? new Date(iso + "T12:00:00").toLocaleDateString([], { weekday: "short", month: "short", day: "numeric" }) : undefined;
 
 type Block = { kind: "section"; section: Section } | { kind: "fallback"; fallback: Fallback };
+const keyOf = (b: Block) => (b.kind === "section" ? b.section.key : b.fallback.key);
+// Dashboard columns on wide screens; ORDER_CLS keeps the reading order when they collapse to one column.
+const LEFT: SectionKey[] = ["stay", "followups"];
+const RIGHT: SectionKey[] = ["meds", "home"];
+const ORDER_CLS: Record<SectionKey, string> = { stay: "order-1", meds: "order-2", home: "order-3", followups: "order-4" };
+const ROW = "rounded-2xl bg-paper p-4";
 
 export function Summary() {
   const { record, reading } = useStore();
@@ -50,14 +56,14 @@ export function Summary() {
   return (
     <div>
       <PageHeader title="Your summary" eyebrow={patient.name}>
-        <p className="mt-3 font-body text-lg text-ink/75">
+        <p className="mt-3 text-lg text-ink/75">
           {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
         </p>
       </PageHeader>
 
       <div className="mb-8 flex flex-wrap items-center gap-3">
         {partial ? (
-          <p className="inline-flex items-start gap-2 rounded-2xl border border-ink bg-lime px-4 py-3 font-body">
+          <p className="inline-flex items-start gap-2 rounded-2xl bg-lime px-4 py-3">
             <AlertIcon className="mt-0.5 shrink-0" />
             <span>
               <strong>Partly checked.</strong>{" "}
@@ -74,52 +80,65 @@ export function Summary() {
         {check.readingGrade > 0 && <span className="rounded-full border border-sky-300 px-4 py-2 font-semibold">Reading level: grade {Math.round(check.readingGrade)}</span>}
         {canSpeak() && (
           <button type="button" onClick={speech.speaking ? speech.stop : speech.start} aria-pressed={speech.speaking}
-            className={speech.speaking ? "btn-primary" : "btn-sky"}>
+            className={speech.speaking ? "btn-ink" : "btn-primary"}>
             <SpeakerIcon /> {speech.speaking ? "Stop" : "Read aloud"}
           </button>
         )}
       </div>
 
-      <Link to="/help" className="mb-10 flex flex-wrap items-center gap-4 rounded-[1.5rem] bg-ink p-5 text-white hover:bg-sky-900">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
-        <span className="min-w-0 flex-1">
+      <Link to="/help" className="card mb-6 flex flex-wrap items-center gap-4 p-5 hover:bg-sky-100">
+        <span className="bubble h-12 w-12 bg-lime text-ink"><AlertIcon /></span>
+        <span className="min-w-[12rem] flex-1">
           <span className="block text-xl font-semibold">When to get help</span>
-          <span className="block font-body text-white/90">{record.warnings.filter((w) => w.action !== "call_doctor").length} signs that mean call 911 or go to the ER</span>
+          <span className="block text-ink/75">{record.warnings.filter((w) => w.action !== "call_doctor").length} signs that mean call 911 or go to the ER</span>
         </span>
-        <span className="btn bg-lime text-ink"><PhoneIcon /> See them</span>
+        <span className="btn-ink"><PhoneIcon /> See them</span>
       </Link>
 
-      <div className="space-y-10">
-        {blocks.map((b) =>
-          b.kind === "section" ? (
-            <SectionBlock key={b.section.key} section={b.section} speakingId={speakingId} word={speech.pos?.word ?? null} voiceId={voiceId} />
-          ) : (
-            <FallbackBlock key={b.fallback.key} fallback={b.fallback} speakingId={speakingId} />
-          ),
-        )}
-
-        {record.questionsForDoctor.length > 0 && (
-          <section aria-labelledby="q-h">
-            <h2 id="q-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Questions for your doctor</h2>
-            <ol className="card list-decimal space-y-2 pl-10 font-body text-lg">
-              {record.questionsForDoctor.map((q) => <li key={q}>{q}</li>)}
-            </ol>
-          </section>
-        )}
+      {/* Wide: a two-column card dashboard. Narrow: one column in reading order. */}
+      <div className="flex flex-col gap-6 @5xl:grid @5xl:grid-cols-2 @5xl:items-start">
+        {[LEFT, RIGHT].map((col, i) => (
+          <div key={i} className="contents @5xl:flex @5xl:flex-col @5xl:gap-6">
+            {blocks.filter((b) => col.includes(keyOf(b))).map((b) =>
+              b.kind === "section" ? (
+                <SectionBlock key={b.section.key} section={b.section} speakingId={speakingId} word={speech.pos?.word ?? null} voiceId={voiceId}
+                  className={ORDER_CLS[b.section.key]} />
+              ) : (
+                <FallbackBlock key={b.fallback.key} fallback={b.fallback} speakingId={speakingId} className={ORDER_CLS[b.fallback.key]} />
+              ),
+            )}
+            {i === 0 && record.questionsForDoctor.length > 0 && (
+              <section aria-labelledby="q-h" className="card order-last space-y-4 p-6 @3xl:p-7">
+                <div>
+                  <h2 id="q-h" className="h-display text-2xl">Questions for your doctor</h2>
+                  <p className="mt-1 text-ink/75">Bring these to your next visit</p>
+                </div>
+                <ol className="space-y-2.5">
+                  {record.questionsForDoctor.map((q, n) => (
+                    <li key={q} className="flex gap-3 rounded-2xl bg-paper p-4">
+                      <span className="bubble h-7 w-7 bg-white text-sm font-semibold text-sky-700">{n + 1}</span>
+                      <span>{q}</span>
+                    </li>
+                  ))}
+                </ol>
+              </section>
+            )}
+          </div>
+        ))}
       </div>
     </div>
   );
 }
 
-function SectionBlock({ section, speakingId, word, voiceId }: { section: Section; speakingId: string | null; word: [number, number] | null; voiceId: string | null }) {
+function SectionBlock({ section, speakingId, word, voiceId, className = "" }: { section: Section; speakingId: string | null; word: [number, number] | null; voiceId: string | null; className?: string }) {
   return (
-    <section aria-labelledby={`${section.key}-h`}>
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
-        <h2 id={`${section.key}-h`} className="h-display text-3xl @3xl:text-4xl">{section.title}</h2>
+    <section aria-labelledby={`${section.key}-h`} className={`card space-y-5 p-6 @3xl:p-7 @5xl:order-none ${className}`}>
+      <div className="flex flex-wrap items-end justify-between gap-2">
+        <h2 id={`${section.key}-h`} className="h-display text-2xl">{section.title}</h2>
         {section.key === "meds" && <Link to="/medicines" className="font-semibold text-sky-700 underline underline-offset-4">Compare with your hospital record</Link>}
         {section.key === "followups" && <Link to="/home" className="font-semibold text-sky-700 underline underline-offset-4">Your schedule</Link>}
       </div>
-      <ul className="card divide-y divide-sky-100 py-2">
+      <ul className="space-y-2.5">
         {section.bullets.map((b) => (
           <BulletRow key={b.id} bullet={b} speaking={speakingId === b.id} word={speakingId === b.id ? word : null} voice={voiceId === b.id} />
         ))}
@@ -130,8 +149,8 @@ function SectionBlock({ section, speakingId, word, voiceId }: { section: Section
 
 function BulletRow({ bullet, speaking, word, voice }: { bullet: Bullet; speaking: boolean; word: [number, number] | null; voice: boolean }) {
   return (
-    <Glow as="li" sources={bullet.sources} active={speaking || voice} className="-mx-2 rounded-2xl px-2 py-3">
-      <p className="font-body text-lg leading-relaxed" aria-current={speaking || voice ? "true" : undefined}>
+    <Glow as="li" sources={bullet.sources} active={speaking || voice} className={ROW}>
+      <p className="text-lg leading-relaxed" aria-current={speaking || voice ? "true" : undefined}>
         <SpokenText text={bullet.text} word={word} />
       </p>
       <SourceToggle ids={bullet.sources} />
@@ -139,12 +158,12 @@ function BulletRow({ bullet, speaking, word, voice }: { bullet: Bullet; speaking
   );
 }
 
-function FallbackBlock({ fallback, speakingId }: { fallback: Fallback; speakingId: string | null }) {
+function FallbackBlock({ fallback, speakingId, className = "" }: { fallback: Fallback; speakingId: string | null; className?: string }) {
   return (
-    <section aria-labelledby={`${fallback.key}-h`}>
-      <h2 id={`${fallback.key}-h`} className="h-display mb-3 text-3xl @3xl:text-4xl">{fallback.title}</h2>
-      <div className="card border-2 border-ink">
-        <p className="mb-4 flex items-start gap-3 rounded-2xl bg-lime p-4 font-body text-lg">
+    <section aria-labelledby={`${fallback.key}-h`} className={`card space-y-4 border-2 border-ink p-6 @3xl:p-7 @5xl:order-none ${className}`}>
+      <h2 id={`${fallback.key}-h`} className="h-display text-2xl">{fallback.title}</h2>
+      <div>
+        <p className="mb-4 flex items-start gap-3 rounded-2xl bg-lime p-4 text-lg">
           <AlertIcon className="mt-1 shrink-0" />
           <span><strong>Ask your care team.</strong> We couldn’t rewrite this part safely, so here it is exactly as your papers say it.</span>
         </p>

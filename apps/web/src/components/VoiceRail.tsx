@@ -1,8 +1,9 @@
 import { useState } from "react";
 import { useStore } from "../store";
+import { isLine, linesLabel } from "../lib/sources";
 import { SourceChips } from "./Sources";
 import { ReadAloud } from "./Speak";
-import { AlertIcon, ChevronIcon, MicIcon, VoiceOSMark } from "./icons";
+import { AlertIcon, ChevronIcon, DocIcon, MicIcon, VoiceOSMark } from "./icons";
 import type { VoiceEvent } from "../types";
 
 const TRY = ["Why was I in the hospital?", "What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
@@ -43,14 +44,14 @@ export function VoiceSheet() {
   return (
     <section aria-label="Voice" className="fixed inset-x-0 bottom-0 z-30 rounded-t-3xl border-t border-sky-100 bg-paper shadow-lift lg:hidden">
       <button type="button" aria-expanded={open} onClick={() => setOpen(!open)}
-        className="flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left">
-        <span className="mx-auto block h-1.5 w-10 rounded-full bg-sky-300 absolute left-1/2 top-1.5 -translate-x-1/2" aria-hidden="true" />
+        className="relative flex min-h-14 w-full items-center gap-3 px-5 py-3 text-left">
+        <span className="absolute left-1/2 top-1.5 block h-1.5 w-10 -translate-x-1/2 rounded-full bg-sky-300" aria-hidden="true" />
         <RailHeader compact />
         <ChevronIcon className={`ml-auto shrink-0 transition-transform ${open ? "rotate-90" : "-rotate-90"}`} />
       </button>
       <Announcer />
       {!open && latest && (
-        <p className="truncate px-5 pb-4 font-body text-base"><span className="font-semibold">“{latest.question}”</span> {latest.answer}</p>
+        <p className="truncate px-5 pb-4 text-base"><span className="font-semibold">“{latest.question}”</span> {latest.answer}</p>
       )}
       {open && (
         <div className="max-h-[65vh] space-y-3 overflow-y-auto px-4 pb-6">
@@ -61,13 +62,14 @@ export function VoiceSheet() {
   );
 }
 
+/** Figma Ask screen: Ink listening pill with lime bars. */
 function RailHeader({ compact = false }: { compact?: boolean }) {
   const { live, demo } = useStore();
   const listening = demo || live;
   return (
     <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? "flex-1" : "w-full"}`}>
-      <h2 className={`h-display ${compact ? "text-2xl" : "text-3xl"}`}>Voice</h2>
-      <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${listening ? "bg-ink text-white" : "border border-sky-300 bg-white text-ink/75"}`}>
+      <h2 className="h-display text-xl">Voice</h2>
+      <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1.5 text-sm font-medium ${listening ? "bg-ink text-white" : "bg-white text-ink/75 ring-1 ring-sky-100"}`}>
         <Wave active={listening} />
         {listening ? <>Listening through <VoiceOSMark className="text-sm" /></> : <><VoiceOSMark className="text-sm" /> not connected</>}
       </span>
@@ -83,38 +85,56 @@ function Announcer() {
 
 function TrySaying() {
   return (
-    <div>
-      <p className="label mb-2">Try saying</p>
+    <div className="card p-5">
+      <p className="mb-3 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
       <ul className="space-y-2">
-        {TRY.map((t) => <li key={t} className="font-body text-lg text-ink/75">“{t}”</li>)}
+        {TRY.map((t) => <li key={t} className="rounded-xl bg-paper px-3 py-2 text-ink/80">“{t}”</li>)}
       </ul>
     </div>
   );
 }
 
+/** Figma "Voice answer" widget: mic bubble, answer, lime "From your papers" box, Read aloud + Show the line. */
 function VoiceCard({ v, latest }: { v: VoiceEvent; latest: boolean }) {
+  const { showSources } = useStore();
+  const lineIds = v.sources.filter(isLine);
+  const other = v.sources.filter((id) => !isLine(id));
   // No source = the papers don't cover it: show that plainly (never a guessed answer).
   const notCovered = v.sources.length === 0 && v.tool !== "log_dose";
   return (
-    <article className={`rounded-3xl border bg-white p-4 shadow-glass motion-safe:animate-slidein ${latest ? "border-sky-700 ring-2 ring-sky-700/20" : "border-white"}`}>
+    <article className={`card space-y-3.5 p-5 motion-safe:animate-slidein ${latest ? "border-sky-700 ring-1 ring-sky-700" : ""}`}>
       {v.question && (
-        <p className="flex items-start gap-2">
-          <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-lime"><MicIcon /></span>
-          <span className="h-display text-xl italic leading-snug">“{v.question}”</span>
+        <p className="flex items-start gap-2.5">
+          <span className="bubble h-9 w-9 bg-ink text-white"><MicIcon /></span>
+          <span className="pt-1 text-lg font-semibold leading-snug">“{v.question}”</span>
         </p>
       )}
-      <p className="mt-2 font-body text-base leading-relaxed">{v.answer}</p>
-      {notCovered ? (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">
+      <p className="leading-relaxed">{v.answer}</p>
+      {notCovered && (
+        <p className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">
           <AlertIcon /> Not in your papers · ask your care team
         </p>
-      ) : (
-        <div className="mt-3"><SourceChips ids={v.sources} /></div>
       )}
-      <div className="mt-2 flex items-center justify-between text-sm text-ink/75">
-        <span>{toolLabel[v.tool] ?? v.tool} · {new Date(v.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
-        <ReadAloud text={v.answer} label="Hear it" />
+      {lineIds.length > 0 && (
+        <div className="flex items-center gap-2.5 rounded-2xl bg-lime px-3.5 py-2.5">
+          <DocIcon className="shrink-0" />
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold">From your papers</span>
+            <span className="block text-sm text-ink/75">{linesLabel(lineIds)}</span>
+          </span>
+        </div>
+      )}
+      {other.length > 0 && <SourceChips ids={other} />}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <ReadAloud text={v.answer} label="Read aloud"
+          className="btn min-h-11 border border-sky-300 bg-white px-4 text-sm text-ink hover:bg-sky-100" />
+        {lineIds.length > 0 && (
+          <button type="button" onClick={() => showSources(lineIds)} className="btn-primary min-h-11 px-4 text-sm">
+            Show the line
+          </button>
+        )}
       </div>
+      <p className="text-sm text-ink/75">{toolLabel[v.tool] ?? v.tool} · {new Date(v.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
     </article>
   );
 }

@@ -6,7 +6,7 @@ export function StatusTag({ status }: { status: Med["status"] }) {
   const map = {
     new: { label: "New", cls: "bg-sky-100 text-sky-900" },
     changed: { label: "Changed", cls: "bg-sky-100 text-sky-900" },
-    continued: { label: "Same", cls: "border border-sky-300 text-ink" },
+    continued: { label: "Same", cls: "border border-sky-300 bg-white text-ink" },
     stopped: { label: "Stopped", cls: "bg-ink text-white" },
   }[status];
   return (
@@ -18,7 +18,7 @@ export function StatusTag({ status }: { status: Med["status"] }) {
 
 export function ConflictTag() {
   return (
-    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold text-ink">
+    <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-ink px-3 py-1 text-sm font-semibold text-lime">
       <AlertIcon /> Check dose
     </span>
   );

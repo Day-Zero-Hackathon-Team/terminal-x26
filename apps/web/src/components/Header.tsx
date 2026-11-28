@@ -18,7 +18,7 @@ export function Header() {
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 xl:gap-x-5">
         <Link to="/" className="flex items-center gap-2 text-ink" aria-label="Halo, home page">
           <HaloMark className="h-6 w-9 text-sky-700" />
-          <span className="h-display text-3xl leading-none">halo</span>
+          <span className="font-brand text-3xl leading-none">halo</span>
         </Link>
 
         <div className="ml-auto flex items-center gap-3 sm:order-last">
@@ -107,7 +107,7 @@ function TextSizeMenu() {
           if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); }
         }}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sky-300 bg-white px-4 text-base font-semibold text-ink hover:bg-sky-100">
-        <span className="h-display text-xl leading-none" aria-hidden="true">Aa</span>
+        <span className="text-base font-semibold leading-none" aria-hidden="true">Aa</span>
         <span className="hidden xl:inline">Text size</span>
         <ChevronIcon className={`transition-transform ${open ? "-rotate-90" : "rotate-90"}`} />
       </button>
@@ -140,7 +140,8 @@ function ConnectionStatus({ live, demo, offline }: { live: boolean; demo: boolea
   const label = offline ? "Sample data" : live ? <><VoiceOSMark className="text-sm text-ink" /> live</> : "Connecting…";
   const title = offline ? "Server offline, showing the built-in sample" : undefined;
   return (
-    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status">
+    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status"
+      aria-label={offline ? "Sample data: the server is offline, so Halo is showing the built-in sample" : undefined}>
       <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-sky-700 motion-safe:animate-pulse" : "border-2 border-ink/50"}`} aria-hidden="true" />
       {label}
       {offline && <span className="sr-only">: the server is offline, so Halo is showing the built-in sample</span>}

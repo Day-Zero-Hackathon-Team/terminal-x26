@@ -41,25 +41,25 @@ export function Home() {
 
       <div data-reveal className="mb-6"><AskBar /></div>
 
-      <div className="grid gap-4 @4xl:grid-cols-[1.4fr_1fr]">
-        <section data-reveal="scale" style={revealDelay(1)} aria-label="Up next" className="rounded-[2rem] bg-gradient-to-br from-sky-900 via-sky-700 to-sky-500 p-6 text-white shadow-lift @3xl:p-8">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[1.4fr_1fr]">
+        <section data-reveal="scale" style={revealDelay(1)} aria-label="Up next" className="bg-sky-deep min-w-0 rounded-glass p-6 text-white shadow-lift @3xl:p-8">
           {next ? (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime">
                 <ClockIcon /> Up next · {next.label} · {next.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 {next.at.getDate() !== now.getDate() && " tomorrow"}
               </p>
-              <p className="h-display mt-2 whitespace-nowrap text-6xl leading-none @2xl:text-7xl">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
+              <p className="mt-2 text-5xl font-semibold leading-none tracking-[-0.02em] tabular-nums @2xl:whitespace-nowrap @2xl:text-6xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {next.meds.map((m) => (
-                  <li key={m.generic} className="rounded-full bg-white/15 px-4 py-2 font-semibold">
+                  <li key={m.generic} className="rounded-full bg-sky-900/60 px-4 py-2 font-medium">
                     {cap(m.generic)} {m.dose}{m.note === "with food" ? " · with food" : ""}
                   </li>
                 ))}
               </ul>
             </>
           ) : (
-            <p className="h-display text-5xl">All done for today.</p>
+            <p className="h-display text-3xl text-white">All done for today.</p>
           )}
         </section>
 
@@ -91,7 +91,7 @@ export function Home() {
       </nav>
 
       {late.length > 0 && (
-        <p data-reveal role="status" className="mb-6 flex items-start gap-3 rounded-2xl border border-ink bg-lime p-4 font-body text-lg">
+        <p data-reveal role="status" className="mb-6 flex items-start gap-3 rounded-2xl bg-lime px-4 py-3">
           <AlertIcon className="mt-1 shrink-0" />
           <span>
             Not logged yet: {late.map(({ med, slot }) => `${med.generic} (${slot.label.toLowerCase()})`).join(", ")}.
@@ -100,9 +100,9 @@ export function Home() {
         </p>
       )}
 
-      <section aria-labelledby="sched-h">
-        <h2 data-reveal id="sched-h" className="h-display mb-4 text-4xl">Your schedule</h2>
-        <div className="grid gap-4 @2xl:grid-cols-2 @6xl:grid-cols-5">
+      <section data-reveal aria-labelledby="sched-h" className="card p-6 @3xl:p-7">
+        <h2 id="sched-h" className="h-display mb-4 text-2xl">Your schedule</h2>
+        <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @6xl:grid-cols-5">
           {SLOTS.map((s, i) => (
             <SlotColumn key={s.slot} index={i} slot={s.slot} label={s.label} hour={s.hour}
               meds={medsIn(record.meds, s.slot)} current={next?.slot === s.slot} />
@@ -117,7 +117,7 @@ function SlotColumn({ index, slot, label, hour, meds, current }: { index: number
   const { doses, logDose } = useStore();
   const prn = slot === "as_needed";
   return (
-    <div data-reveal style={revealDelay(index, 90)} className={`flex flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-white shadow-glass"}`}>
+    <div data-reveal style={revealDelay(index, 90)} className={`flex min-w-0 flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-paper"}`}>
       <p className="flex items-baseline justify-between gap-2">
         <span className="text-xl font-bold">{label}</span>
         {hour !== undefined && <span className="text-ink/75">{slotTime(hour)}</span>}
@@ -142,7 +142,7 @@ function SlotColumn({ index, slot, label, hour, meds, current }: { index: number
               {log && <CheckIcon />}
             </span>
             <span className="min-w-0">
-              <span className="block font-semibold">{cap(m.generic)} {m.dose}</span>
+              <span className="block font-semibold [overflow-wrap:anywhere]">{cap(m.generic)} {m.dose}</span>
               <span className="block text-sm text-ink/75">
                 {log ? `Taken ${new Date(log.takenAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : m.note ?? "Not yet"}
               </span>
@@ -171,7 +171,7 @@ export function Ring({ taken, due, size = "h-36 w-36" }: { taken: number; due: n
         <circle cx="60" cy="60" r={r} fill="none" stroke="#2457DB" strokeWidth="12" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={filled ? c * (1 - pct) : c} className="transition-[stroke-dashoffset] duration-1000 ease-out" />
       </svg>
-      <span className="h-display absolute inset-0 grid place-items-center text-4xl">{taken}/{due}</span>
+      <span className="absolute inset-0 grid place-items-center text-3xl font-semibold tabular-nums">{taken}/{due}</span>
     </div>
   );
 }

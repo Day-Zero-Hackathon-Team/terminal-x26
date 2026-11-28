@@ -20,7 +20,7 @@ export function Landing() {
         <header data-reveal="fade" className="flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
           <span className="flex items-center gap-2">
             <HaloMark className="h-7 w-10 text-lime" />
-            <span className="h-display text-4xl leading-none">halo</span>
+            <span className="font-brand text-4xl leading-none">halo</span>
           </span>
           <Link to={record ? "/home" : "/add"} className="btn bg-white text-ink hover:bg-lime">{record ? "Open Halo" : "Try it"}</Link>
         </header>
@@ -29,16 +29,16 @@ export function Landing() {
           <p data-reveal style={revealDelay(0, 0, 100)} className="inline-flex w-fit items-center gap-2 rounded-full border border-white/70 px-4 py-2 font-medium">
             <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Works with <VoiceOSMark className="text-lg" />
           </p>
-          <h1 className="h-display mt-6 text-[clamp(3.5rem,11vw,10rem)] leading-[0.85] tracking-tight">
+          <h1 className="h-display mt-6 text-[clamp(3rem,8vw,7rem)] leading-[0.95] text-white">
             <span data-reveal className="block" style={revealDelay(0, 0, 200)}>Going home,</span>
-            <em data-reveal className="block text-ink" style={revealDelay(0, 0, 340)}>made clear.</em>
+            <span data-reveal className="block text-lime" style={revealDelay(0, 0, 340)}>made clear.</span>
           </h1>
           <p data-reveal style={revealDelay(0, 0, 480)} className="mt-8 max-w-2xl font-body text-2xl leading-relaxed">
             Photograph your hospital discharge papers. Halo turns them into plain words you can read, hear and ask about,
             and every answer points to the line it came from.
           </p>
           <div data-reveal style={revealDelay(0, 0, 600)} className="mt-10 flex flex-wrap gap-3">
-            <Link to="/add" className="btn min-h-14 bg-ink px-8 text-lg text-white hover:bg-sky-900">Add your papers</Link>
+            <Link to="/add" className="btn-ink min-h-14 px-8 text-lg text-white hover:bg-sky-900">Add your papers</Link>
             {record && <Link to="/summary" className="btn min-h-14 border border-white bg-white/10 px-8 text-lg hover:bg-white/20">See the summary</Link>}
           </div>
         </main>

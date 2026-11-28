@@ -5,10 +5,10 @@ import { SourceToggle } from "../components/Sources";
 import { AlertIcon, PhoneIcon } from "../components/icons";
 import type { Warning } from "../types";
 
-const GROUPS: { action: Warning["action"]; title: string; who: string; dark: boolean }[] = [
-  { action: "call_911", title: "Call 911 right away if you have:", who: "Call 911", dark: true },
-  { action: "go_to_er", title: "Go to the emergency room if you have:", who: "Go to the nearest ER", dark: true },
-  { action: "call_doctor", title: "Call your doctor if you have:", who: "Call your doctor’s office", dark: false },
+const GROUPS: { action: Warning["action"]; title: string; who: string; urgent: boolean }[] = [
+  { action: "call_911", title: "Call 911 right away if you have:", who: "Call 911", urgent: true },
+  { action: "go_to_er", title: "Go to the emergency room if you have:", who: "Go to the nearest ER", urgent: true },
+  { action: "call_doctor", title: "Call your doctor if you have:", who: "Call your doctor’s office", urgent: false },
 ];
 
 export function Help() {
@@ -19,35 +19,35 @@ export function Help() {
   return (
     <div>
       <PageHeader title="Get help" eyebrow="When to get help">
-        <p className="mt-3 font-body text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
+        <p className="mt-3 text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
       </PageHeader>
 
-      <a href="tel:911" className="mb-8 flex min-h-20 items-center justify-center gap-3 rounded-[1.5rem] bg-lime text-2xl font-semibold text-ink shadow-lift ring-2 ring-ink transition-colors hover:bg-white">
+      <a href="tel:911" className="btn-ink mb-8 min-h-20 w-full rounded-[1.5rem] text-2xl shadow-lift">
         <PhoneIcon className="h-8 w-8" /> Call 911
       </a>
 
-      <div className="space-y-8">
+      <div className="space-y-6">
         {GROUPS.map((g) => {
           const list = record.warnings.filter((w) => w.action === g.action);
           if (!list.length) return null;
           return (
-            <section key={g.action} aria-labelledby={`${g.action}-h`} className={`rounded-[2rem] p-6 @3xl:p-8 ${g.dark ? "bg-ink text-white" : "card"}`}>
+            <section key={g.action} aria-labelledby={`${g.action}-h`} className="card space-y-5 p-6 @3xl:p-7">
               <div className="flex flex-wrap items-end justify-between gap-3">
-                <h2 id={`${g.action}-h`} className="h-display text-3xl @3xl:text-4xl">{g.title}</h2>
+                <h2 id={`${g.action}-h`} className="h-display text-2xl">{g.title}</h2>
                 {g.action === "call_doctor" ? (
                   <span className="font-semibold">{record.attending ? `${record.attending}${record.hospital ? `, ${record.hospital}` : ""}` : g.who}</span>
                 ) : g.action === "call_911" ? null : (
-                  <span className="font-semibold text-lime">{g.who}</span>
+                  <span className="font-semibold text-sky-900">{g.who}</span>
                 )}
               </div>
-              <ul className={`mt-4 divide-y ${g.dark ? "divide-white/15" : "divide-sky-100"}`}>
+              <ul className="space-y-2.5">
                 {list.map((w) => (
-                  <Glow as="li" key={w.id} sources={w.sources} active={voiceId === w.id} dark={g.dark} className="-mx-2 rounded-2xl px-2 py-3">
-                    <p className="flex gap-3 font-body text-xl leading-relaxed" aria-current={voiceId === w.id ? "true" : undefined}>
-                      <span className={`mt-1 ${g.dark ? "text-lime" : "text-sky-900"}`}><AlertIcon /></span>
-                      {w.text}
+                  <Glow as="li" key={w.id} sources={w.sources} active={voiceId === w.id} className="rounded-2xl bg-paper p-4">
+                    <p className="flex items-start gap-3 text-lg leading-relaxed" aria-current={voiceId === w.id ? "true" : undefined}>
+                      <span className={`bubble h-9 w-9 ${g.urgent ? "bg-lime text-ink" : "bg-white text-sky-700"}`}>{g.urgent ? <AlertIcon /> : <PhoneIcon />}</span>
+                      <span className="min-w-0 pt-1 [overflow-wrap:anywhere]">{w.text}</span>
                     </p>
-                    <div className="pl-8"><SourceToggle ids={w.sources} dark={g.dark} /></div>
+                    <div className="pl-12"><SourceToggle ids={w.sources} /></div>
                   </Glow>
                 ))}
               </ul>
