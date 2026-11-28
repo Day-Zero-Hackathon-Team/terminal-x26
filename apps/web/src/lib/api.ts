@@ -1,4 +1,4 @@
-import type { Adherence, AskResult, DischargeRecord, DoseLog, Sample, ServerStatus, Slot } from "../types";
+import type { Adherence, AskResult, DischargeRecord, DoseLog, FollowUpCalendar, Sample, ServerStatus, Slot } from "../types";
 import { normalizeRecord } from "./normalize";
 
 // Same origin in production (Railway serves apps/web/dist). In dev, VITE_SERVER_URL or localhost:8787.
@@ -72,4 +72,7 @@ export const api = {
       body: JSON.stringify({ generic, slot, takenAt: new Date().toISOString() }),
     }),
   ask: (question: string) => call<AskResult>("/api/ask", { method: "POST", body: JSON.stringify({ question }) }, 12_000),
+  followups: () => call<FollowUpCalendar>("/api/followups", undefined, 4_000),
+  /** Calendar file (.ics) for one visit, or every visit when `id` is left out. */
+  calendarUrl: (id?: string) => SERVER_URL + (id ? `/api/followups/${encodeURIComponent(id)}.ics` : "/api/followups.ics"),
 };
