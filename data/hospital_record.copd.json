@@ -1,0 +1,12 @@
+{
+  "_note": "Synthetic prior medication list for the COPD demo patient. Not a real person. Lisinopril is here but not on the papers, to exercise 'not on your papers'.",
+  "patient": { "name": "Harold Brenner", "dob": "1948-07-02", "mrn": "SYN-000582" },
+  "asOf": "2026-08-14",
+  "meds": [
+    { "generic": "tiotropium", "dose": "2.5 mcg", "freq": "daily" },
+    { "generic": "albuterol", "dose": "2 puffs", "freq": "q4-6h PRN" },
+    { "generic": "metformin", "dose": "500 mg", "freq": "BID" },
+    { "generic": "theophylline", "dose": "300 mg", "freq": "BID" },
+    { "generic": "lisinopril", "dose": "10 mg", "freq": "daily" }
+  ]
+}

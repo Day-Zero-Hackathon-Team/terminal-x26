@@ -14,6 +14,7 @@ import { checkSymptom } from "./symptoms.js";
 import { adherence, dosesOn, makeDose, nextDose, today } from "./schedule.js";
 import { lookupTerm } from "./terms.js";
 import { localDate, TZ } from "./time.js";
+import { jobs, startJob, type JobInput } from "./pipeline/run.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DEMO_KEY = process.env.HALO_DEMO_KEY ?? "";
@@ -26,7 +27,10 @@ const sample = (id: string, title: string, file: string): Sample => ({
   title,
   text: readFileSync(resolve(ROOT, "data/samples", file), "utf8"),
 });
-const SAMPLES: Sample[] = [sample("heart-failure", "Heart failure (Margaret Ellis)", "heart-failure.txt")];
+const SAMPLES: Sample[] = [
+  sample("heart-failure", "Heart failure (Margaret Ellis)", "heart-failure.txt"),
+  sample("copd", "COPD and pneumonia (Harold Brenner)", "copd.txt"),
+];
 
 const SUMMARY_KEYS: SummaryKey[] = ["stay", "meds", "home", "followups", "warnings", "questions"];
 
@@ -60,12 +64,37 @@ app.get("/api/status", (_req, res) => {
 
 app.get("/api/samples", (_req, res) => res.json(SAMPLES));
 
-app.post("/api/jobs", (_req, res) => {
-  // TODO(dilan): Scan -> number lines -> Extract -> Lookup -> Simplify -> Safety (section 6).
-  res.status(501).json({ error: "not_implemented" });
+// Section 6: the pipeline. Returns { id } at once; progress goes out over the WebSocket.
+app.post("/api/jobs", (req, res) => {
+  const b = req.body ?? {};
+  let input: JobInput;
+  if (typeof b.sample === "string") {
+    const s = SAMPLES.find((x) => x.id === b.sample);
+    if (!s) return res.status(404).json({ error: "unknown_sample", samples: SAMPLES.map((x) => x.id) });
+    input = { sampleText: s.text, sampleId: s.id };
+  } else if (Array.isArray(b.images) && b.images.length) {
+    if (b.images.length > 10) return res.status(400).json({ error: "at most 10 pages" });
+    input = { images: b.images.map(String) };
+  } else if (typeof b.text === "string" && b.text.trim()) {
+    input = { text: b.text };
+  } else {
+    return res.status(400).json({ error: "send { text }, { images } or { sample }" });
+  }
+  if (!hasKey()) return res.status(503).json({ error: "NVIDIA_API_KEY is not set on the server" });
+  const id = startJob(input, (record) => {
+    state.record = record;
+    state.doses = []; // new papers, new dose log
+    save();
+    broadcast({ type: "discharge.ready", record });
+  });
+  res.json({ id });
 });
 
-app.get("/api/jobs/:id", (_req, res) => res.status(404).json({ error: "not_found" }));
+app.get("/api/jobs/:id", (req, res) => {
+  const job = jobs.get(req.params.id);
+  if (!job) return res.status(404).json({ error: "not_found" });
+  res.json(job);
+});
 
 app.get("/api/discharge", (_req, res) => res.json(state.record));
 

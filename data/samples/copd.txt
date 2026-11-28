@@ -1,0 +1,44 @@
+LAKESHORE COMMUNITY HOSPITAL - DISCHARGE INSTRUCTIONS
+SYNTHETIC SAMPLE FOR DEMO ONLY. NOT A REAL PATIENT.
+Patient: Harold Brenner   DOB: 07/02/1948   MRN: SYN-000582
+Admitted: 11/21/2026   Discharged: 11/26/2026
+Attending: Dr. S. Patel, Internal Medicine
+
+DIAGNOSES
+1. Acute exacerbation of COPD
+2. Community-acquired pneumonia, RLL
+3. Type 2 diabetes mellitus
+
+HOSPITAL COURSE
+Pt admitted w/ worsening SOB, productive cough and fever 101.8 F. CXR showed RLL infiltrate.
+Treated w/ IV abx, systemic steroids and nebs. Weaned to 2 L O2 via NC. Theophylline d/c'd (interactions).
+
+DISCHARGE MEDICATIONS
+NEW: Prednisone 40 mg PO daily x 5 days, take with breakfast
+NEW: Azithromycin 250 mg PO daily x 4 more days
+CHANGED: Tiotropium (Spiriva) 18 mcg inhaled once daily (was 2.5 mcg Respimat)
+CONTINUED: Albuterol inhaler 2 puffs q4-6h PRN SOB or wheezing
+CONTINUED: Metformin 500 mg PO BID with meals
+STOPPED: Theophylline 300 mg PO BID
+--- page 2 ---
+HOME CARE INSTRUCTIONS
+Use home oxygen 2 L/min by nasal cannula when sleeping and with activity.
+Check blood sugar before breakfast and dinner while on prednisone. Write it down.
+No smoking. No one may smoke in the home while oxygen is in use.
+Rest often. Slowly increase walking each day.
+Drink plenty of fluids unless told otherwise.
+
+FOLLOW-UP APPOINTMENTS
+Primary care, Dr. M. Alvarez, in 5 days (12/01/2026). Bring your blood sugar log.
+Pulmonology clinic, Dr. K. Osei, in 4 weeks.
+Repeat chest x-ray in 6 weeks.
+
+CALL YOUR DOCTOR IF
+Fever over 101 F.
+Mucus turns darker yellow, green or has blood in it.
+Blood sugar over 300 two times in a row.
+
+CALL 911 IF
+Lips or fingertips turn blue or gray.
+Severe shortness of breath that does not improve with albuterol.
+Confusion or very hard to wake up.
