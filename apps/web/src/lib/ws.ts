@@ -1,5 +1,6 @@
 import type { WsEvent } from "../types";
 import { WS_URL } from "./api";
+import { normalizeEvent } from "./normalize";
 
 export type WsStatus = "connecting" | "open" | "closed";
 
@@ -20,7 +21,7 @@ export function connectWs(onEvent: (e: WsEvent) => void, onStatus: (s: WsStatus)
     };
     ws.onmessage = (msg) => {
       try {
-        onEvent(JSON.parse(String(msg.data)) as WsEvent);
+        normalizeEvent(JSON.parse(String(msg.data))).forEach(onEvent);
       } catch {
         /* ignore malformed frames */
       }
