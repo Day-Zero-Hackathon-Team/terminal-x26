@@ -21,10 +21,8 @@
 ## 1. Agent Brief (paste this into your agent)
 
 ```
-We are rebuilding our earlier project "Day One" from scratch under a new name, HALO,
-for a 6-hour hackathon. All code is written today. Remove Zetaris entirely: no Zetaris
-SDK, config, env vars or naming. Its data role is replaced by our own small backend
-(in-memory store + JSON file, optional SQLite).
+We are building HALO from scratch for a 6-hour hackathon. All code is written today.
+State lives in our own small backend (in-memory store + JSON file, optional SQLite).
 
 What HALO is: a web app where you CIRCLE anything on screen with your mouse or trackpad
 (text, an image, a chart, part of a page), then TALK about it through VoiceOS
@@ -55,17 +53,9 @@ My workstream is: <A | B | C | D>. Read PLAN.md sections 3-6 for my scope.
 
 ---
 
-## 2. Day One: what we keep vs. drop
+## 2. Content to circle
 
-> **TODO (Ayaan, 2 min):** list the Day One features we're carrying over, so agents can rebuild them on the new stack. I couldn't read the `day-one` repo when drafting this.
-
-| Keep (rebuild on new stack) | Drop |
-|---|---|
-| _fill in: core screens / features of Day One_ | **Zetaris**: every import, config file, env var and mention |
-| _fill in_ | Anything that needs accounts/auth |
-| _fill in_ | Anything that can't be shown in a 90-second demo |
-
-The new core loop (circle → speak → live result) goes **on top of** whatever Day One content we keep. Day One's screens become the things you circle.
+The core loop (circle → speak → live result) runs on top of demo content: a chart, a dense paragraph, an image, a list.
 
 ---
 
@@ -162,7 +152,7 @@ Tool **descriptions matter**: VoiceOS's model picks tools from them. Keep them p
 | `make_tasks_from_selection` | `instructions?: string` | Pulls action items out of the circled content into a **tasks card**. |
 | `compare_recent_selections` | `count?: number (default 2)` | Compares the last N circles in a **compare card**. |
 | `highlight_on_screen` | `query: string` | Reverse circle: the app finds the matching element and **draws a halo around it**. |
-| `navigate` | `view: string` | Switches the app view (e.g. "board", "notes", one of the Day One screens). |
+| `navigate` | `view: string` | Switches the app view (e.g. "board", "notes", one of the demo content views). |
 | `summarize_session` | – | Summary card of everything circled and saved today. |
 | `complete_task` | `cardId: string, index: number` | Checks off a task by voice. |
 | `set_accessibility`, `read_aloud`, `circle_element`, `describe_screen` | see ACCESSIBILITY.md §4 | Voice-controlled accessibility and hands-free circling. |
@@ -174,7 +164,7 @@ Tool results should be **short, speakable sentences** (VoiceOS may read them alo
 ## 5. Workstreams (one person or agent each; merge every ~60 min)
 
 **A. Web UI and lasso (apps/web)**
-- App shell: left sidebar (views), main canvas (Day One content plus demo content: a chart, a dense paragraph, an image, a list), right panel = **Board** of cards.
+- App shell: left sidebar (views), main canvas (demo content: a chart, a dense paragraph, an image, a list), right panel = **Board** of cards.
 - **Lasso overlay:** hold `Alt` (or toggle a "Circle" button), draw a freehand path on a full-page `<canvas>`, render a glowing halo stroke, then on mouseup compute the bbox, crop a screenshot (`html2canvas`), collect text from elements intersecting the bbox, and `POST /api/selection`.
 - Selection tray: thumbnail of the current circle, with a "listening via VoiceOS" pill.
 - WS client: render cards live with animation, an `agent.thinking` toast, and `ui.highlight` (find an element by text match or `data-halo-label` and animate a halo ring around it).
@@ -192,9 +182,9 @@ Tool results should be **short, speakable sentences** (VoiceOS may read them alo
 - Get it registered in VoiceOS **within the first 90 minutes** (biggest risk). Test with MCP Inspector first.
 - Own the "VoiceOS phrases that reliably trigger each tool" cheat sheet for the demo.
 
-**D. Day One port, demo and video (floating)**
-- Rebuild the kept Day One screens (section 2) inside apps/web as circle-able content, with `data-halo-label` attributes so `highlight_on_screen` can find things.
-- Rip out every Zetaris reference; seed realistic demo data.
+**D. Demo content, demo and video (floating)**
+- Build the demo content (section 2) inside apps/web as circle-able content, with `data-halo-label` attributes so `highlight_on_screen` can find things.
+- Seed realistic demo data.
 - Write the demo script (section 7), rehearse it, record the submission video, write the final README.
 - If there are only 3 of us, D's work is split between A and C.
 
@@ -204,12 +194,12 @@ Tool results should be **short, speakable sentences** (VoiceOS may read them alo
 
 | Time | Milestone |
 |---|---|
-| 10:00–10:15 | Lock name, confirm Day One keep list, scaffold monorepo (one person pushes the skeleton, everyone pulls) |
+| 10:00–10:15 | Lock name, confirm demo content, scaffold monorepo (one person pushes the skeleton, everyone pulls) |
 | 10:15–11:30 | A: lasso posts selections · B: endpoints + WS · C: MCP tools working in Inspector |
 | **11:30** | **Checkpoint 1:** circle in browser → `get_current_selection` works from Inspector |
 | 11:30–12:30 | C: **live in VoiceOS** · B: Claude `/api/ask` · A: board renders cards live |
 | **12:30** | **Checkpoint 2:** speak to VoiceOS → answer card appears on screen (MVP. Everything after is bonus) |
-| 12:30–2:30 | Save / tasks / compare / highlight / navigate / summary · Day One screens ported · polish animations |
+| 12:30–2:30 | Save / tasks / compare / highlight / navigate / summary · demo content built · polish animations |
 | 2:30 | **Feature freeze.** Bugs and polish only |
 | 2:30–3:30 | Rehearse demo ×3, record video, fallback recording |
 | 3:30–4:00 | README, submit. **Submit by 3:50**, not 3:59 |
@@ -218,7 +208,7 @@ Tool results should be **short, speakable sentences** (VoiceOS may read them alo
 
 ## 7. Demo script (≈90 s)
 
-1. "This is Halo. You circle anything and just talk to it." Open a Day One screen.
+1. "This is Halo. You circle anything and just talk to it." Open a demo screen.
 2. Circle a chart: *"Hey, what's going on here?"* → answer card animates in.
 3. Circle a messy paragraph: *"Turn this into tasks."* → tasks card. *"Check off the first one."*
 4. Circle a second chart: *"Compare this with the last one."* → compare card.
@@ -245,7 +235,6 @@ Record a backup take as soon as Checkpoint 2 works, in case anything breaks late
 ## 9. Setup checklist (fill at 10:00)
 
 - [ ] Name locked: ______
-- [ ] Day One keep list filled (section 2)
 - [ ] `ANTHROPIC_API_KEY` shared privately (**not** in git). Add `.env` to `.gitignore` on the first commit
 - [ ] VoiceOS installed on the **demo laptop**, and whoever owns C has access to it
 - [ ] Demo laptop owner: ______ · Video owner: ______
