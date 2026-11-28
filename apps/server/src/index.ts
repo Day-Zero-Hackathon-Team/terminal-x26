@@ -15,6 +15,7 @@ import { adherence, dosesOn, makeDose, nextDose, today } from "./schedule.js";
 import { lookupTerm } from "./terms.js";
 import { localDate, TZ } from "./time.js";
 import { jobs, startJob, type JobInput } from "./pipeline/run.js";
+import { datedFollowUps, toIcs } from "./calendar.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DEMO_KEY = process.env.HALO_DEMO_KEY ?? "";
@@ -142,6 +143,32 @@ const nowFrom = (q: unknown) => {
 app.get("/api/schedule/next", (req, res) => res.json(nextDose(state.record, state.doses, nowFrom(req.query.now))));
 
 app.get("/api/schedule/today", (req, res) => res.json(today(state.record, state.doses, nowFrom(req.query.now))));
+
+// Follow-up visits as dates, and as calendar files (Google / Apple / Outlook import .ics).
+app.get("/api/followups", (_req, res) => {
+  if (!state.record) return noRecord(res);
+  res.json(datedFollowUps(state.record));
+});
+
+const sendIcs = (res: express.Response, filename: string, body: string) => {
+  res.setHeader("Content-Type", "text/calendar; charset=utf-8");
+  res.setHeader("Content-Disposition", `attachment; filename="${filename}"`);
+  res.send(body);
+};
+
+app.get("/api/followups.ics", (_req, res) => {
+  if (!state.record) return noRecord(res);
+  const { visits } = datedFollowUps(state.record);
+  if (!visits.length) return res.status(404).json({ error: "no_dated_followups" });
+  sendIcs(res, "halo-follow-ups.ics", toIcs(state.record, visits));
+});
+
+app.get("/api/followups/:id.ics", (req, res) => {
+  if (!state.record) return noRecord(res);
+  const v = datedFollowUps(state.record).visits.find((x) => x.id === req.params.id);
+  if (!v) return res.status(404).json({ error: "not_found" });
+  sendIcs(res, `halo-${v.id}.ics`, toIcs(state.record, [v]));
+});
 
 app.get("/api/terms/:term", (req, res) => {
   const t = lookupTerm(state.record, req.params.term);

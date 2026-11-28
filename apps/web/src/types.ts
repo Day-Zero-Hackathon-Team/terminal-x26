@@ -31,6 +31,19 @@ export type Med = {
 
 export type Warning = Bullet & { action: "call_911" | "go_to_er" | "call_doctor" };
 export type FollowUp = Bullet & { who: string; when: string; dueDate?: string };
+
+/** GET /api/followups (mirrors packages/shared). exact = date on the papers; estimated = counted from discharge; book_by = deadline. */
+export type DatedFollowUp = {
+  id: string;
+  who: string;
+  when: string;
+  text: string;
+  date: string;
+  kind: "exact" | "estimated" | "book_by";
+  paperText: string;
+  sources: string[];
+};
+export type FollowUpCalendar = { visits: DatedFollowUp[]; undated: { id: string; who: string; when: string; text: string }[] };
 export type Lookup = { kind: "drug" | "term" | "record"; label: string; text: string };
 
 export type DischargeRecord = {

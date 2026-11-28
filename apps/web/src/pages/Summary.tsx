@@ -1,12 +1,13 @@
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
+import { api } from "../lib/api";
 import { PageHeader } from "../components/Layout";
 import { Glow } from "../components/Glow";
 import { SourceToggle } from "../components/Sources";
 import { SpokenText, canSpeak, useReadAloud } from "../components/Speak";
-import { AlertIcon, CheckIcon, PhoneIcon, SpeakerIcon } from "../components/icons";
-import type { Bullet, Fallback, Section, SectionKey } from "../types";
+import { AlertIcon, CalendarIcon, CheckIcon, PhoneIcon, SpeakerIcon } from "../components/icons";
+import type { Bullet, DatedFollowUp, Fallback, Section, SectionKey } from "../types";
 
 const ORDER: SectionKey[] = ["stay", "meds", "home", "followups"];
 export const fmtDate = (iso?: string) =>
@@ -132,29 +133,78 @@ export function Summary() {
   );
 }
 
+/** Follow-up dates from the server, keyed by visit id. Empty when offline (the bundled sample has no server). */
+function useFollowUpDates(enabled: boolean): Map<string, DatedFollowUp> {
+  const { record, offline } = useStore();
+  const [visits, setVisits] = useState<DatedFollowUp[]>([]);
+  useEffect(() => {
+    if (!enabled || !record || offline) return setVisits([]);
+    let live = true;
+    api.followups().then((c) => live && setVisits(c.visits)).catch(() => live && setVisits([]));
+    return () => {
+      live = false;
+    };
+  }, [enabled, record, offline]);
+  return useMemo(() => new Map(visits.map((v) => [v.id, v])), [visits]);
+}
+
+/** "Tue, Dec 2" (from the papers) · "About Thu, Dec 24" (counted from discharge) · "Book by Wed, Dec 9" (deadline). */
+function dateLabel(v: DatedFollowUp): { text: string; hint: string } {
+  const d = fmtDate(v.date) ?? v.date;
+  if (v.kind === "exact") return { text: d, hint: "Date from your papers" };
+  if (v.kind === "book_by") return { text: `Book by ${d}`, hint: `Your papers say “${v.when}”` };
+  return { text: `About ${d}`, hint: `Your papers say “${v.when}”. Call to confirm the day and time.` };
+}
+
 function SectionBlock({ section, speakingId, word, voiceId, className = "" }: { section: Section; speakingId: string | null; word: [number, number] | null; voiceId: string | null; className?: string }) {
+  const isVisits = section.key === "followups";
+  const dates = useFollowUpDates(isVisits);
   return (
     <section aria-labelledby={`${section.key}-h`} className={`card space-y-5 p-6 @3xl:p-7 @5xl:order-none ${className}`}>
       <div className="flex flex-wrap items-end justify-between gap-2">
         <h2 id={`${section.key}-h`} className="h-display text-2xl">{section.title}</h2>
         {section.key === "meds" && <Link to="/medicines" className="font-semibold text-sky-700 underline underline-offset-4">Compare with your hospital record</Link>}
-        {section.key === "followups" && <Link to="/home" className="font-semibold text-sky-700 underline underline-offset-4">Your schedule</Link>}
+        {isVisits && (
+          <span className="flex flex-wrap items-center gap-x-4 gap-y-1">
+            {dates.size > 0 && (
+              <a href={api.calendarUrl()} download className="inline-flex items-center gap-1.5 font-semibold text-sky-700 underline underline-offset-4">
+                <CalendarIcon /> Add all to calendar
+              </a>
+            )}
+            <Link to="/home" className="font-semibold text-sky-700 underline underline-offset-4">Your schedule</Link>
+          </span>
+        )}
       </div>
       <ul className="space-y-2.5">
         {section.bullets.map((b) => (
-          <BulletRow key={b.id} bullet={b} speaking={speakingId === b.id} word={speakingId === b.id ? word : null} voice={voiceId === b.id} />
+          <BulletRow key={b.id} bullet={b} speaking={speakingId === b.id} word={speakingId === b.id ? word : null} voice={voiceId === b.id}
+            visit={isVisits ? dates.get(b.id) : undefined} />
         ))}
       </ul>
     </section>
   );
 }
 
-function BulletRow({ bullet, speaking, word, voice }: { bullet: Bullet; speaking: boolean; word: [number, number] | null; voice: boolean }) {
+function BulletRow({ bullet, speaking, word, voice, visit }: { bullet: Bullet; speaking: boolean; word: [number, number] | null; voice: boolean; visit?: DatedFollowUp }) {
+  const label = visit && dateLabel(visit);
   return (
     <Glow as="li" sources={bullet.sources} active={speaking || voice} className={ROW} rest="bg-paper">
       <p className="font-body text-lg leading-relaxed" aria-current={speaking || voice ? "true" : undefined}>
         <SpokenText text={bullet.text} word={word} />
       </p>
+      {visit && label && (
+        <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1 font-semibold" title={label.hint}>
+            <CalendarIcon className="text-sky-700" /> {label.text}
+          </span>
+          <a href={api.calendarUrl(visit.id)} download
+            className="font-semibold text-sky-700 underline underline-offset-4"
+            aria-label={`Add ${visit.who || "this visit"} to your calendar, ${label.text}`}>
+            Add to calendar
+          </a>
+          {visit.kind !== "exact" && <span className="w-full text-ink/75">{label.hint}</span>}
+        </div>
+      )}
       <SourceToggle ids={bullet.sources} />
     </Glow>
   );
