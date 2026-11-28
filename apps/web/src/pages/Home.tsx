@@ -1,10 +1,13 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import { useStore } from "../store";
+import { PageHeader } from "../components/Layout";
+import { AskBar } from "../components/AskBar";
 import { SLOTS, isTaken, medsIn, nextDose, overdue, slotTime } from "../lib/schedule";
-import { AlertIcon, CheckIcon, ClockIcon } from "../components/icons";
+import { AlertIcon, CheckIcon, ClockIcon, DocIcon, MicIcon, PillIcon } from "../components/icons";
 import type { Med, Slot } from "../types";
 
-function useNow(ms = 1000) {
+function useNow(ms = 15_000) {
   const [now, setNow] = useState(() => new Date());
   useEffect(() => {
     const t = setInterval(() => setNow(new Date()), ms);
@@ -13,37 +16,38 @@ function useNow(ms = 1000) {
   return now;
 }
 
-const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
+export const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const fmtLeft = (ms: number) => {
   const m = Math.max(0, Math.round(ms / 60000));
   const h = Math.floor(m / 60);
   return h ? `${h} h ${m % 60} m` : `${m} min`;
 };
 
-export function TodayView() {
+export function Home() {
   const { record, doses, adherence } = useStore();
-  const now = useNow(15_000);
+  const now = useNow();
   if (!record) return null;
   const next = nextDose(record.meds, doses, now);
   const late = overdue(record.meds, doses, now);
+  const first = record.patient.name.split(" ")[0];
+  const hour = now.getHours();
 
   return (
-    <div className="space-y-8">
-      <header>
-        <p className="label">{now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</p>
-        <h1 className="h-display text-6xl leading-none">Today</h1>
-      </header>
+    <div>
+      <PageHeader title={`Good ${hour < 12 ? "morning" : hour < 18 ? "afternoon" : "evening"}, ${first}`}
+        eyebrow={now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })} />
+
+      <div className="mb-6"><AskBar /></div>
 
       <div className="grid gap-4 @4xl:grid-cols-[1.4fr_1fr]">
-        <section aria-label="Next dose" className="rounded-[2rem] bg-gradient-to-br from-sky-900 via-sky-700 to-sky-500 p-8 text-white shadow-lift">
+        <section aria-label="Up next" className="rounded-[2rem] bg-gradient-to-br from-sky-900 via-sky-700 to-sky-500 p-6 text-white shadow-lift @3xl:p-8">
           {next ? (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime">
-                <ClockIcon /> Next · {next.label} · {next.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
+                <ClockIcon /> Up next · {next.label} · {next.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 {next.at.getDate() !== now.getDate() && " tomorrow"}
               </p>
-              <p className="h-display mt-2 whitespace-nowrap text-6xl leading-none @2xl:text-7xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
+              <p className="h-display mt-2 whitespace-nowrap text-6xl leading-none @2xl:text-7xl">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {next.meds.map((m) => (
                   <li key={m.generic} className="rounded-full bg-white/15 px-4 py-2 font-semibold">
@@ -69,8 +73,23 @@ export function TodayView() {
         </section>
       </div>
 
+      <nav aria-label="Shortcuts" className="my-8 grid grid-cols-2 gap-3 @3xl:grid-cols-4">
+        {[
+          { to: "/summary", label: "Your summary", icon: <DocIcon /> },
+          { to: "/medicines", label: "Medicines", icon: <PillIcon /> },
+          { to: "/ask", label: "Ask your papers", icon: <MicIcon /> },
+          { to: "/help", label: "Get help", icon: <AlertIcon />, urgent: true },
+        ].map((s) => (
+          <Link key={s.to} to={s.to}
+            className={`flex min-h-24 flex-col items-start justify-between gap-3 rounded-3xl p-4 text-lg font-semibold shadow-glass ${s.urgent ? "bg-ink text-white hover:bg-sky-900" : "bg-white hover:bg-sky-100"}`}>
+            <span className={`grid h-11 w-11 place-items-center rounded-full ${s.urgent ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>{s.icon}</span>
+            {s.label}
+          </Link>
+        ))}
+      </nav>
+
       {late.length > 0 && (
-        <p role="status" className="flex items-start gap-3 rounded-2xl border border-ink bg-lime p-4 font-body text-lg">
+        <p role="status" className="mb-6 flex items-start gap-3 rounded-2xl border border-ink bg-lime p-4 font-body text-lg">
           <AlertIcon className="mt-1 shrink-0" />
           <span>
             Not logged yet: {late.map(({ med, slot }) => `${med.generic} (${slot.label.toLowerCase()})`).join(", ")}.
@@ -103,7 +122,6 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
       </p>
       {meds.length === 0 && <p className="font-body text-ink/75">Nothing to take.</p>}
       {meds.map((m) => {
-        const log = !prn ? isTaken(doses, m.generic, slot) : undefined;
         if (prn) {
           return (
             <div key={m.generic} className="rounded-2xl border border-sky-300 bg-white p-3">
@@ -113,6 +131,7 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
             </div>
           );
         }
+        const log = isTaken(doses, m.generic, slot);
         return (
           <button key={m.generic} type="button" onClick={() => !log && logDose(m.generic, slot)} aria-pressed={!!log}
             aria-label={`${m.generic} ${m.dose}, ${label}: ${log ? "taken" : "not taken yet, mark as taken"}`}
@@ -133,12 +152,12 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
   );
 }
 
-function Ring({ taken, due }: { taken: number; due: number }) {
+export function Ring({ taken, due, size = "h-36 w-36" }: { taken: number; due: number; size?: string }) {
   const r = 52;
   const c = 2 * Math.PI * r;
   const pct = due ? taken / due : 0;
   return (
-    <div className="relative h-36 w-36 shrink-0" role="img" aria-label={`${taken} of ${due} doses taken`}>
+    <div className={`relative shrink-0 ${size}`} role="img" aria-label={`${taken} of ${due} doses taken`}>
       <svg viewBox="0 0 120 120" className="h-full w-full -rotate-90">
         <circle cx="60" cy="60" r={r} fill="none" stroke="#E3EBFD" strokeWidth="12" />
         <circle cx="60" cy="60" r={r} fill="none" stroke="#2457DB" strokeWidth="12" strokeLinecap="round"

@@ -1,38 +1,48 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { Link, NavLink } from "react-router-dom";
 import { useStore, type TextSize } from "../store";
-import { CheckIcon, ChevronIcon, DocIcon, HaloMark } from "./icons";
+import { CheckIcon, ChevronIcon, DocIcon, HaloMark, VoiceOSMark } from "./icons";
+
+export const PAGES = [
+  { to: "/home", label: "Home" },
+  { to: "/summary", label: "Summary" },
+  { to: "/medicines", label: "Medicines" },
+  { to: "/ask", label: "Ask" },
+  { to: "/help", label: "Get help" },
+] as const;
 
 export function Header() {
-  const { record, view, dispatch, sheetOpen, ws, offline, demo } = useStore();
-  const live = ws === "open" && !offline;
+  const { record, dispatch, sheetOpen, live, offline, demo } = useStore();
   return (
-    <header className="sticky top-0 z-30 border-b border-sky-100 bg-white/90 backdrop-blur">
-      <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2.5">
-        <a href="/" className="flex items-center gap-2 text-ink" aria-label="Halo home">
+    <header className="border-b border-sky-100 bg-white/90 backdrop-blur">
+      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 sm:px-6">
+        <Link to="/" className="flex items-center gap-2 text-ink" aria-label="Halo, home page">
           <HaloMark className="h-6 w-9 text-sky-700" />
           <span className="h-display text-3xl leading-none">halo</span>
-        </a>
+        </Link>
 
-        {record && (
-          <nav aria-label="Views" className="flex items-center gap-1">
-            {(["summary", "today"] as const).map((v) => (
-              <button key={v} type="button" aria-current={view === v ? "page" : undefined}
-                onClick={() => dispatch({ type: "view", view: v })}
-                className={`min-h-11 rounded-full px-4 text-base font-semibold capitalize ${view === v ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
-                {v}
-              </button>
-            ))}
-            <button type="button" aria-pressed={sheetOpen} onClick={() => dispatch({ type: "sheet", open: !sheetOpen })}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-base font-semibold first-letter:uppercase ${sheetOpen ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
-              <DocIcon /> <span className="whitespace-nowrap"><span className="hidden sm:inline">Original </span>sheet</span>
-            </button>
-          </nav>
-        )}
-
-        <div className="ml-auto flex items-center gap-4">
+        <div className="ml-auto flex items-center gap-3 sm:order-last">
           <ConnectionStatus live={live} demo={demo} offline={offline} />
           <TextSizeMenu />
         </div>
+
+        {record && (
+          <nav aria-label="Pages" className="flex w-full flex-wrap items-center gap-1 pb-1 sm:w-auto sm:pb-0">
+            {PAGES.map((p) => (
+              <NavLink key={p.to} to={p.to}
+                className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-base font-semibold ${isActive ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+                {p.label}
+              </NavLink>
+            ))}
+            <button type="button" aria-pressed={sheetOpen} onClick={() => dispatch({ type: "sheet", open: !sheetOpen })}
+              className={`hidden min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-base font-semibold lg:inline-flex ${sheetOpen ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+              <DocIcon /> Papers
+            </button>
+            <NavLink to="/add" className={({ isActive }) => `ml-1 inline-flex min-h-11 shrink-0 items-center rounded-full border border-sky-300 px-4 text-base font-semibold ${isActive ? "bg-ink text-white" : "text-ink hover:bg-sky-100"}`}>
+              + Add papers
+            </NavLink>
+          </nav>
+        )}
       </div>
     </header>
   );
@@ -126,7 +136,7 @@ function TextSizeMenu() {
 function ConnectionStatus({ live, demo, offline }: { live: boolean; demo: boolean; offline: boolean }) {
   if (demo)
     return <span className="rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">Demo playback (not live)</span>;
-  const label = offline ? "Sample data" : live ? "VoiceOS live" : "Connecting…";
+  const label = offline ? "Sample data" : live ? <><VoiceOSMark className="text-sm text-ink" /> live</> : "Connecting…";
   const title = offline ? "Server offline, showing the built-in sample" : undefined;
   return (
     <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status">
