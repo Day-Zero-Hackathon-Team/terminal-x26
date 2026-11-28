@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { useStore, type TextSize } from "../store";
-import { CheckIcon, ChevronIcon, DocIcon, HaloMark } from "./icons";
+import { CheckIcon, ChevronIcon, DocIcon, HaloMark, VoiceOSMark } from "./icons";
 
 export function Header() {
   const { record, view, dispatch, sheetOpen, ws, offline, demo } = useStore();
@@ -126,7 +126,7 @@ function TextSizeMenu() {
 function ConnectionStatus({ live, demo, offline }: { live: boolean; demo: boolean; offline: boolean }) {
   if (demo)
     return <span className="rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">Demo playback (not live)</span>;
-  const label = offline ? "Sample data" : live ? "VoiceOS live" : "Connecting…";
+  const label = offline ? "Sample data" : live ? <><VoiceOSMark className="text-base" /> live</> : "Connecting…";
   const title = offline ? "Server offline, showing the built-in sample" : undefined;
   return (
     <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status">

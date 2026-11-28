@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { api } from "../lib/api";
-import { CheckIcon, DocIcon, HaloMark, UploadIcon } from "../components/icons";
+import { CheckIcon, DocIcon, HaloMark, UploadIcon, VoiceOSMark } from "../components/icons";
 import type { ProgressStep } from "../types";
 
 type Tab = "sample" | "paste" | "photo";
@@ -108,7 +108,7 @@ function Intro() {
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-900 via-sky-700 to-sky-500 p-10 text-white shadow-lift">
       <HaloMark className="absolute -right-16 -top-10 h-72 w-96 text-white/15" />
-      <p className="text-sm font-semibold uppercase tracking-[0.08em] text-lime">Works with VoiceOS</p>
+      <p className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.08em] text-lime">Works with <VoiceOSMark className="text-lg normal-case tracking-normal" /></p>
       <h1 className="h-display mt-4 text-6xl leading-[0.95] lg:text-7xl">Going home,<br /><em>made clear.</em></h1>
       <p className="mt-6 max-w-md font-body text-xl leading-relaxed text-white">
         Load your discharge papers, then just ask out loud. Every answer points to the line it came from.

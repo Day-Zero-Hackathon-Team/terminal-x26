@@ -1,7 +1,7 @@
 import { useStore } from "../store";
 import { SourceChips } from "./Sources";
 import { ReadAloud } from "./Speak";
-import { MicIcon } from "./icons";
+import { MicIcon, VoiceOSMark } from "./icons";
 
 const TRY = ["What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
 
@@ -34,7 +34,7 @@ export function VoiceRail() {
 
       {voice.length === 0 ? (
         <div>
-          <p className="label mb-2">Try saying</p>
+          <p className="label mb-2 flex items-center gap-1.5">Try saying to <VoiceOSMark className="text-base normal-case tracking-normal text-ink" /></p>
           <ul className="space-y-2">
             {TRY.map((t) => (
               <li key={t} className="font-body text-lg text-ink/75">“{t}”</li>

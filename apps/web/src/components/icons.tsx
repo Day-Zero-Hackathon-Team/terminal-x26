@@ -33,3 +33,19 @@ export function HaloMark({ className = "" }: { className?: string }) {
     </svg>
   );
 }
+
+/** VoiceOS wordmark (sponsor credit): inverted triangle "v", "oice", solid-dot "o", "s". Scales with font size. */
+export function VoiceOSMark({ className = "" }: { className?: string }) {
+  return (
+    <span role="img" aria-label="VoiceOS" className={`inline-flex items-center font-sans font-bold lowercase leading-none tracking-[-0.03em] ${className}`}>
+      <svg viewBox="0 0 100 90" className="mr-[0.04em] h-[0.72em] w-[0.8em]" aria-hidden="true">
+        <path d="M10 8h80a8 8 0 016.9 12L56.9 82a8 8 0 01-13.8 0L3.1 20A8 8 0 0110 8z" fill="currentColor" />
+      </svg>
+      <span aria-hidden="true">oice</span>
+      <svg viewBox="0 0 100 100" className="mx-[0.03em] h-[0.74em] w-[0.74em]" aria-hidden="true">
+        <circle cx="50" cy="50" r="50" fill="currentColor" />
+      </svg>
+      <span aria-hidden="true">s</span>
+    </span>
+  );
+}
