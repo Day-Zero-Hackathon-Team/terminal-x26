@@ -30,7 +30,7 @@ export function Header() {
           <nav aria-label="Pages" className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {PAGES.map((p) => (
               <NavLink key={p.to} to={p.to}
-                className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-base font-semibold xl:px-4 ${isActive ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+                className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-base font-semibold transition-colors duration-200 xl:px-4 ${isActive ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
                 {p.label}
               </NavLink>
             ))}

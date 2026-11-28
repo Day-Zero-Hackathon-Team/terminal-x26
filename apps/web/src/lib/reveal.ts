@@ -27,23 +27,39 @@ export function useScrollReveal<T extends HTMLElement = HTMLDivElement>(deps: De
       },
       { rootMargin: "0px 0px -8% 0px", threshold: 0.1 },
     );
-    // Anything already on screen shows right away (the stagger still comes from --reveal-delay);
-    // the rest waits for the observer.
-    const inView = (el: Element) => {
-      const r = el.getBoundingClientRect();
-      return r.top < window.innerHeight * 0.92 && r.bottom > 0;
-    };
+    // Reached = on screen or already scrolled past. Reached elements show right away (the stagger
+    // still comes from --reveal-delay); the rest wait for the observer.
+    const reached = (el: Element) => el.getBoundingClientRect().top < window.innerHeight * 0.92;
     const watch = () =>
       pending().forEach((el) => {
-        if (inView(el)) show(el);
+        if (reached(el)) show(el);
         else io.observe(el);
       });
     watch();
     const mo = new MutationObserver(watch);
     mo.observe(root, { childList: true, subtree: true });
+    // The observer only reports changes, so a jump straight past an element (End key, jump link)
+    // never fires for it. A once-per-frame sweep on scroll catches those.
+    let frame = 0;
+    const sweep = () => {
+      frame = 0;
+      pending().forEach((el) => {
+        if (!reached(el)) return;
+        show(el);
+        io.unobserve(el);
+      });
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(sweep);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
       io.disconnect();
       mo.disconnect();
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, deps);

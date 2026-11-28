@@ -13,7 +13,7 @@ export function AskBar({ autoFocus = false }: { autoFocus?: boolean }) {
     setQ("");
   };
   return (
-    <form onSubmit={submit} role="search" className="flex items-center gap-2 rounded-full border border-sky-300 bg-white p-1.5 pl-5 shadow-glass focus-within:border-sky-700">
+    <form onSubmit={submit} role="search" className="ai-ring flex items-center gap-2 rounded-full p-1.5 pl-5 shadow-glass transition-shadow duration-300">
       <label htmlFor="ask" className="sr-only">Ask about your papers</label>
       <input id="ask" value={q} onChange={(e) => setQ(e.target.value)} autoFocus={autoFocus}
         placeholder="Ask about your papers, e.g. “Can I take a bath?”"

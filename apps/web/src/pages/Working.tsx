@@ -48,13 +48,13 @@ export function Working() {
       <div className="grid gap-6 @4xl:grid-cols-[1.1fr_1fr]">
         <section aria-label="Steps" className="card p-5 @3xl:p-6" aria-live="polite">
           <div className="mb-4 h-2.5 overflow-hidden rounded-full bg-sky-100" role="progressbar" aria-valuemin={0} aria-valuemax={AGENTS.length} aria-valuenow={done} aria-label="Steps done">
-            <div className="h-full rounded-full bg-sky-700 transition-all" style={{ width: `${(done / AGENTS.length) * 100}%` }} />
+            <div className={`h-full rounded-full bg-sky-700 transition-[width] duration-500 ease-out ${done < AGENTS.length && !failed ? "ai-sheen" : ""}`} style={{ width: `${(done / AGENTS.length) * 100}%` }} />
           </div>
           <ol className="space-y-2">
             {AGENTS.map((a) => <StepRow key={a} step={job.steps[a]} revisions={revisions(a)} />)}
           </ol>
           {done === AGENTS.length && (
-            <p role="status" className="mt-4 flex items-center gap-2 rounded-2xl bg-sky-900 p-4 text-lg font-semibold text-white">
+            <p role="status" className="mt-4 flex items-center gap-2 rounded-2xl bg-sky-900 p-4 text-lg font-semibold text-white motion-safe:animate-fadeup">
               <CheckIcon /> All checked. Opening your summary…
             </p>
           )}
@@ -80,9 +80,9 @@ function StepRow({ step, revisions }: { step: JobStep; revisions: number }) {
   const info = STEP_INFO[step.agent];
   const s = step.status;
   return (
-    <li className={`flex items-center gap-4 rounded-2xl p-3 ${s === "running" ? "bg-sky-100" : s === "failed" ? "border border-ink bg-lime" : ""}`}>
+    <li className={`flex items-center gap-4 rounded-2xl p-3 transition-colors duration-300 ${s === "running" ? "ai-sheen bg-sky-100" : s === "failed" ? "border border-ink bg-lime" : ""}`}>
       <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-full ${s === "done" ? "bg-sky-900 text-white" : s === "running" ? "border-[3px] border-sky-700 border-t-transparent motion-safe:animate-spin" : s === "failed" ? "bg-ink text-lime" : "border-2 border-ink/40"}`}>
-        {s === "done" && <CheckIcon />}
+        {s === "done" && <CheckIcon className="motion-safe:animate-pop" />}
         {s === "failed" && <AlertIcon />}
       </span>
       <span className="min-w-0 flex-1">
@@ -101,7 +101,7 @@ function StepRow({ step, revisions }: { step: JobStep; revisions: number }) {
 function MsgRow({ m }: { m: AgentMsg }) {
   const loud = m.kind === "critique" || m.kind === "fallback";
   return (
-    <li className={`rounded-2xl p-3 ${loud ? "border border-ink bg-lime" : "bg-paper"}`}>
+    <li className={`rounded-2xl p-3 motion-safe:animate-fadeup ${loud ? "border border-ink bg-lime" : "bg-paper"}`}>
       <p className="text-sm font-semibold">
         {m.from} <span aria-hidden="true">→</span><span className="sr-only">to</span> {m.to}
         {m.kind !== "handoff" && <span className="ml-2 rounded-full bg-white px-2 py-0.5 text-xs">{KIND[m.kind]}</span>}
