@@ -18,6 +18,7 @@ import { localDate, TZ } from "./time.js";
 import { jobOwner, jobs, startJob, type JobInput } from "./pipeline/run.js";
 import { datedFollowUps, toIcs } from "./calendar.js";
 import * as db from "@halo/db";
+import { mountMcp } from "./mcp.js";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DEMO_KEY = process.env.HALO_DEMO_KEY ?? "";
@@ -230,6 +231,9 @@ app.post("/api/voice-event", mcpOnly, (req, res) => {
 });
 
 app.use("/api", (_req, res) => res.status(404).json({ error: "unknown_route" }));
+
+// VoiceOS connects here: https://<server>/mcp/<Halo code> (see mcp.ts).
+mountMcp(app, { port: PORT, demoKey: DEMO_KEY });
 
 // ---- The built web app (one Railway service serves everything, BUILD_PLAN 3) ----
 const WEB_DIST = resolve(ROOT, "apps/web/dist");

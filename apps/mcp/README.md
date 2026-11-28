@@ -3,6 +3,16 @@
 Local-mcp server (bun, stdio) with the 8 tools from `BUILD_PLAN.md` §4.4. Tools only call
 `apps/server` over HTTP; they hold no state.
 
+## How VoiceOS connects (hosted)
+
+VoiceOS only accepts an MCP server URL ("Tell VoiceOS what to build" → paste URL → Generate), so the same
+tools are also served by `apps/server` at **`https://<server>/mcp/<Halo code>`** (stateless Streamable HTTP,
+see `apps/server/src/mcp.ts`). The code in the path is the user: get it from the Halo app's **Connect** page,
+which shows the full link to paste. `/mcp` without a code uses the shared demo record.
+Production: `https://halo-production-6a8a0409.up.railway.app/mcp/<code>`.
+
+The stdio entry below (`server.ts`) is for local development; both register tools through `src/register.ts`.
+
 ## Run it
 
 ```bash
