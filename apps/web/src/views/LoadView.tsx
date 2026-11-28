@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { api } from "../lib/api";
-import { CheckIcon, DocIcon, HaloMark, UploadIcon, VoiceOSMark } from "../components/icons";
+import { CheckIcon, DocIcon, HaloMark, UploadIcon } from "../components/icons";
 import type { ProgressStep } from "../types";
 
 type Tab = "sample" | "paste" | "photo";
@@ -44,18 +44,15 @@ export function LoadView() {
   };
 
   return (
-    <div className="mx-auto grid max-w-6xl gap-8 px-6 py-10 lg:grid-cols-[1.1fr_1fr] lg:items-start">
+    <div className="mx-auto grid max-w-5xl gap-6 px-6 py-10 @4xl:grid-cols-[1.1fr_1fr] @4xl:items-start">
       <Intro />
-      <form onSubmit={submit} className="card space-y-5 p-8">
-        <div>
-          <h2 className="h-display text-4xl">Load your papers</h2>
-          <p className="mt-1 flex flex-wrap items-center gap-1.5 font-body text-lg text-ink/75">Do this once. After that, just ask <VoiceOSMark className="text-lg text-ink" /></p>
-        </div>
+      <form onSubmit={submit} className="card space-y-5 p-6 @4xl:p-8">
+        <h2 className="h-display text-4xl">Load your papers</h2>
 
         <div role="tablist" aria-label="How to load" className="flex rounded-full bg-sky-100 p-1">
           {([["sample", "Use a sample"], ["paste", "Paste text"], ["photo", "Take a photo"]] as const).map(([k, l]) => (
             <button key={k} type="button" role="tab" aria-selected={tab === k} onClick={() => setTab(k)}
-              className={`min-h-11 flex-1 rounded-full px-3 text-base font-semibold ${tab === k ? "bg-white shadow-sm" : "text-ink/75 hover:text-ink"}`}>
+              className={`min-h-11 flex-1 whitespace-nowrap rounded-full px-2 text-base font-semibold ${tab === k ? "bg-white shadow-sm" : "text-ink/75 hover:text-ink"}`}>
               {l}
             </button>
           ))}
@@ -71,7 +68,7 @@ export function LoadView() {
                 <span className="text-lg font-semibold">{s.title}</span>
               </label>
             ))}
-            <p className="text-sm text-ink/75">Synthetic patients only. No real health information.</p>
+            <p className="text-sm text-ink/75">Synthetic patients only.</p>
           </fieldset>
         )}
 
@@ -102,7 +99,6 @@ export function LoadView() {
         <button type="submit" disabled={!ready} className="btn-primary min-h-14 w-full text-lg disabled:cursor-not-allowed disabled:opacity-50">
           Load my papers
         </button>
-        {offline && <p className="text-sm text-ink/75">The Halo server isn’t running, so this will show the built-in sample.</p>}
       </form>
     </div>
   );
@@ -112,18 +108,11 @@ function Intro() {
   return (
     <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-900 via-sky-700 to-sky-500 p-10 text-white shadow-lift">
       <HaloMark className="absolute -right-16 -top-10 h-72 w-96 text-white/15" />
-      <span className="inline-flex items-center gap-2 rounded-full border border-white/70 px-4 py-2 text-sm font-medium">
-        <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Works with <VoiceOSMark className="text-lg" />
-      </span>
-      <h1 className="h-display mt-8 text-6xl leading-[0.95] lg:text-7xl">Going home,<br /><em>made clear.</em></h1>
+      <p className="text-sm font-semibold uppercase tracking-[0.08em] text-lime">Works with VoiceOS</p>
+      <h1 className="h-display mt-4 text-6xl leading-[0.95] lg:text-7xl">Going home,<br /><em>made clear.</em></h1>
       <p className="mt-6 max-w-md font-body text-xl leading-relaxed text-white">
-        Load your discharge papers, then ask out loud: what each medicine is for, what’s due tonight, and when to get help.
+        Load your discharge papers, then just ask out loud. Every answer points to the line it came from.
       </p>
-      <ul className="mt-8 space-y-3 font-body text-lg">
-        {["Every answer points to the line it came from", "Nothing is guessed. If your papers don’t say, Halo tells you", "Built for big text, screen readers and hands-free use"].map((t) => (
-          <li key={t} className="flex gap-3"><span className="mt-1 grid h-6 w-6 shrink-0 place-items-center rounded-full bg-lime text-ink"><CheckIcon /></span>{t}</li>
-        ))}
-      </ul>
     </div>
   );
 }

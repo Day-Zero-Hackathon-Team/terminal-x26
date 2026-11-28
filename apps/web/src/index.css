@@ -15,6 +15,7 @@
 :root { --text-scale: 1; font-size: calc(100% * var(--text-scale)); }
 :root[data-text="125"] { --text-scale: 1.25; }
 :root[data-text="150"] { --text-scale: 1.5; }
+:root[data-text="200"] { --text-scale: 2; }
 
 @layer base {
   html, body, #root { min-height: 100%; }

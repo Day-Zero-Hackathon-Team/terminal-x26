@@ -26,8 +26,8 @@ function Glow({ sources, children, className = "" }: { sources: SourceId[]; chil
 function Section({ id, title, children, action }: { id: string; title: string; children: ReactNode; action?: ReactNode }) {
   return (
     <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
-      <div className="mb-4 flex items-end justify-between gap-3">
-        <h2 id={`${id}-h`} className="h-display text-4xl">{title}</h2>
+      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
+        <h2 id={`${id}-h`} className="h-display text-3xl @3xl:text-4xl">{title}</h2>
         {action}
       </div>
       {children}
@@ -49,57 +49,51 @@ export function SummaryView() {
   const meds = [...record.meds].sort((a, b) => rank(a) - rank(b));
 
   return (
-    <div className="space-y-12">
-      <header className="flex flex-wrap items-end justify-between gap-4">
-        <div>
-          <p className="label">Your discharge papers</p>
-          <h1 className="h-display text-6xl leading-none">{patient.name}</h1>
-          <p className="mt-2 font-body text-lg text-ink/75">
-            {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
-          </p>
-        </div>
+    <div className="space-y-10">
+      <header>
+        <h1 className="h-display text-5xl leading-none @3xl:text-6xl">{patient.name}</h1>
+        <p className="mt-2 font-body text-lg text-ink/75">
+          {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
+        </p>
         {check.pass && (
-          <span className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 font-semibold text-sky-900">
-            <CheckIcon /> Checked against your papers · reading level grade {Math.round(check.readingGrade)}
-          </span>
+          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-sky-900">
+            <CheckIcon /> Checked against your papers
+          </p>
         )}
       </header>
 
       <GetHelp />
 
       <Section id="why" title="Why you were there">
-        <div className="grid gap-4 @3xl:grid-cols-2">
-          {record.diagnoses.map((d) => <ItemCard key={d.text} item={d} />)}
-        </div>
+        <ItemList items={record.diagnoses} />
       </Section>
 
       <Section id="medicines" title="Your medicines"
-        action={<span className="text-ink/75">{meds.filter((m) => m.status !== "stopped").length} to take · compared with your hospital record</span>}>
-        <div className="grid gap-4 @5xl:grid-cols-2">
+        action={<span className="text-ink/75">{meds.filter((m) => m.status !== "stopped").length} to take</span>}>
+        <div className="grid gap-3">
           {meds.map((m) => <MedCard key={m.generic} med={m} />)}
         </div>
       </Section>
 
       <Section id="home" title="At home">
-        <div className="grid gap-4 @3xl:grid-cols-2">
-          {record.homeCare.map((h) => <ItemCard key={h.text} item={h} />)}
-        </div>
+        <ItemList items={record.homeCare} />
       </Section>
 
       <Section id="followups" title="Follow-ups">
-        <div className="grid gap-4 @3xl:grid-cols-2">
+        <ul className="card divide-y divide-sky-100 py-2">
           {record.followUps.map((f) => (
-            <Glow key={f.text} sources={f.sources} className="card flex gap-4">
-              <span className="grid h-12 w-12 shrink-0 place-items-center rounded-2xl bg-sky-100 text-sky-700"><CalendarIcon /></span>
-              <div className="min-w-0 flex-1 space-y-2">
-                <p className="font-semibold text-sky-700">{fmtDate(f.dueDate) ?? f.when}</p>
-                <p className="text-xl font-semibold">{f.who}</p>
-                <p className="font-body text-lg leading-relaxed">{f.plain}</p>
-                <SourceToggle ids={f.sources} />
-              </div>
-            </Glow>
+            <li key={f.text}>
+              <Glow sources={f.sources} className="flex gap-4 rounded-2xl py-4">
+                <span className="mt-0.5 text-sky-700"><CalendarIcon /></span>
+                <div className="min-w-0 flex-1">
+                  <p className="text-lg font-semibold">{f.who} <span className="font-medium text-sky-700">· {fmtDate(f.dueDate) ?? f.when}</span></p>
+                  <p className="mt-1 font-body text-lg leading-relaxed">{f.plain}</p>
+                  <SourceToggle ids={f.sources} />
+                </div>
+              </Glow>
+            </li>
           ))}
-        </div>
+        </ul>
       </Section>
 
       {record.questionsForDoctor.length > 0 && (
@@ -115,15 +109,21 @@ export function SummaryView() {
 
 const rank = (m: Med) => (m.conflict ? 0 : { new: 1, changed: 2, continued: 3, stopped: 4 }[m.status]);
 
-function ItemCard({ item }: { item: Item }) {
+function ItemList({ items }: { items: Item[] }) {
   return (
-    <Glow sources={item.sources} className="card space-y-3">
-      <p className="font-body text-lg leading-relaxed">{item.plain}</p>
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <SourceToggle ids={item.sources} />
-        <ReadAloud text={item.plain} />
-      </div>
-    </Glow>
+    <ul className="card divide-y divide-sky-100 py-2">
+      {items.map((item) => (
+        <li key={item.text}>
+          <Glow sources={item.sources} className="rounded-2xl py-3">
+            <p className="font-body text-lg leading-relaxed">{item.plain}</p>
+            <div className="-ml-1 flex flex-wrap items-center gap-x-4">
+              <SourceToggle ids={item.sources} />
+              <ReadAloud text={item.plain} />
+            </div>
+          </Glow>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -131,9 +131,9 @@ function MedCard({ med }: { med: Med }) {
   const stopped = med.status === "stopped";
   const when = SLOTS.filter((s) => med.times.includes(s.slot)).map((s) => s.label.toLowerCase());
   return (
-    <Glow sources={med.sources} className={`card space-y-4 ${med.conflict ? "border-2 border-ink" : ""} ${stopped ? "bg-paper" : ""}`}>
+    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-2 border-ink" : ""} ${stopped ? "bg-paper" : ""}`}>
       <div className="flex flex-wrap items-start gap-3">
-        <span className={`grid h-12 w-12 shrink-0 place-items-center rounded-2xl ${med.conflict ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>
+        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${med.conflict ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>
           {med.conflict ? <AlertIcon /> : <PillIcon />}
         </span>
         <div className="min-w-0 flex-1">
@@ -162,10 +162,12 @@ function MedCard({ med }: { med: Med }) {
       {med.keyWarning && (
         <p className="flex gap-2 font-body leading-relaxed"><AlertIcon className="mt-1 shrink-0 text-sky-900" /> {med.keyWarning}</p>
       )}
-      {med.sideEffects.length > 0 && (
-        <p className="text-ink/75"><span className="font-semibold text-ink">Common side effects:</span> {med.sideEffects.join(", ")}</p>
-      )}
-      <SourceToggle ids={med.sources} />
+      <SourceToggle ids={med.sources} label="Details">
+        {med.sideEffects.length > 0 && (
+          <p className="font-body"><span className="font-semibold">Common side effects:</span> {med.sideEffects.join(", ")}</p>
+        )}
+        <p className="label">From your papers</p>
+      </SourceToggle>
     </Glow>
   );
 }
@@ -176,36 +178,40 @@ function GetHelp() {
   const urgent = record.warningSigns.filter((w) => w.action !== "call_doctor");
   const doctor = record.warningSigns.filter((w) => w.action === "call_doctor");
   return (
-    <section aria-labelledby="help-h" className="rounded-[2rem] bg-ink p-8 text-white shadow-lift">
+    <section aria-labelledby="help-h" className="rounded-[2rem] bg-ink p-6 text-white @3xl:p-8">
       <div className="flex flex-wrap items-start justify-between gap-6">
         <div>
           <p className="text-sm font-semibold uppercase tracking-[0.08em] text-lime">When to get help</p>
-          <h2 id="help-h" className="h-display mt-1 text-4xl @3xl:text-5xl">Call 911 or go to the ER if you have:</h2>
+          <h2 id="help-h" className="h-display mt-1 text-3xl @3xl:text-4xl">Call 911 or go to the ER if you have:</h2>
         </div>
         <a href="tel:911" className="btn min-h-14 bg-lime px-8 text-lg text-ink hover:bg-white">
           <PhoneIcon /> Call 911
         </a>
       </div>
-      <ul className="mt-6 grid gap-3 @3xl:grid-cols-2">
+      <ul className="mt-4 divide-y divide-white/15">
         {urgent.map((w) => (
-          <Glow key={w.text} sources={w.sources} className="rounded-2xl bg-sky-900 p-4">
-            <p className="flex gap-3 font-body text-lg leading-relaxed">
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
-              {w.plain}
-            </p>
-            <div className="mt-2 pl-11"><SourceToggle ids={w.sources} dark /></div>
-          </Glow>
+          <li key={w.text}>
+            <Glow sources={w.sources} className="rounded-2xl py-2">
+              <p className="flex gap-3 font-body text-lg leading-relaxed">
+                <span className="mt-1 text-lime"><AlertIcon /></span>
+                {w.plain}
+              </p>
+              <div className="pl-8"><SourceToggle ids={w.sources} dark /></div>
+            </Glow>
+          </li>
         ))}
       </ul>
       {doctor.length > 0 && (
         <>
-          <h3 className="mt-8 text-xl font-semibold">Call your doctor if:</h3>
-          <ul className="mt-3 grid gap-3 @3xl:grid-cols-2">
+          <h3 className="mt-6 text-xl font-semibold">Call your doctor if:</h3>
+          <ul className="mt-2 divide-y divide-white/15">
             {doctor.map((w) => (
-              <Glow key={w.text} sources={w.sources} className="rounded-2xl border border-white/30 p-4">
-                <p className="font-body text-lg leading-relaxed">{w.plain}</p>
-                <div className="mt-1"><SourceToggle ids={w.sources} dark /></div>
-              </Glow>
+              <li key={w.text}>
+                <Glow sources={w.sources} className="rounded-2xl py-2">
+                  <p className="font-body text-lg leading-relaxed">{w.plain}</p>
+                  <SourceToggle ids={w.sources} dark />
+                </Glow>
+              </li>
             ))}
           </ul>
         </>
