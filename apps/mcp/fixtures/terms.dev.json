@@ -1,0 +1,16 @@
+[
+  { "term": "BID", "meaning": "bis in die: twice a day", "plain": "Two times a day, morning and evening." },
+  { "term": "TID", "meaning": "ter in die: three times a day", "plain": "Three times a day." },
+  { "term": "QD", "meaning": "quaque die: once a day", "plain": "Once a day." },
+  { "term": "qHS", "meaning": "quaque hora somni: at bedtime", "plain": "At bedtime." },
+  { "term": "PRN", "meaning": "pro re nata: as needed", "plain": "Only when you need it." },
+  { "term": "PO", "meaning": "per os: by mouth", "plain": "Swallow it." },
+  { "term": "SL", "meaning": "sublingual: under the tongue", "plain": "Let it melt under your tongue." },
+  { "term": "CHF", "meaning": "congestive heart failure", "plain": "Your heart doesn't pump as strongly as it should, so fluid builds up." },
+  { "term": "NSAID", "meaning": "non-steroidal anti-inflammatory drug", "plain": "Pain pills like ibuprofen (Advil) or naproxen (Aleve)." },
+  { "term": "BMP", "meaning": "basic metabolic panel", "plain": "A blood test that checks your kidneys and salt levels." },
+  { "term": "PCI", "meaning": "percutaneous coronary intervention", "plain": "A procedure to open a blocked heart artery, often with a stent." },
+  { "term": "ED", "meaning": "emergency department", "plain": "The emergency room." },
+  { "term": "s/p", "meaning": "status post: after", "plain": "After." },
+  { "term": "q5min", "meaning": "every 5 minutes", "plain": "Every 5 minutes." }
+]
