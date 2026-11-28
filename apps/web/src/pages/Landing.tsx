@@ -43,14 +43,16 @@ export function Landing() {
               <span data-reveal className="block" style={revealDelay(0, 0, 200)}>Going home,</span>
               <span data-reveal className="block text-lime" style={revealDelay(0, 0, 340)}>made clear.</span>
             </h1>
-            <p data-reveal style={revealDelay(0, 0, 480)} className="mt-6 max-w-xl font-body text-2xl leading-relaxed text-white/95">Your discharge papers, spoken plainly.</p>
+            <p data-reveal style={revealDelay(0, 0, 480)} className="mt-6 max-w-xl text-2xl font-medium text-white/95">Your discharge papers, spoken plainly.</p>
             <div data-reveal style={revealDelay(0, 0, 600)} className="mt-10 flex flex-wrap gap-3">
-              <Link to="/add" className="btn-ink min-h-14 px-8 text-lg text-white hover:bg-sky-900">Add your papers</Link>
+              <Link to="/add" className="btn-ink min-h-14 px-8 text-lg">Add your papers</Link>
               {record && <Link to="/summary" className="btn min-h-14 border border-white bg-white/10 px-8 text-lg backdrop-blur hover:bg-white/20">See the summary</Link>}
             </div>
           </div>
-          <img src={ART.orbit} alt="" aria-hidden="true"
-            className="mx-auto hidden w-full max-w-md rotate-3 rounded-[2.5rem] shadow-lift ring-1 ring-white/40 lg:block motion-safe:animate-float" />
+          <div data-reveal="scale" style={revealDelay(0, 0, 400)} className="hidden lg:block">
+            <img src={ART.orbit} alt="" aria-hidden="true"
+              className="mx-auto w-full max-w-md rotate-3 rounded-[2.5rem] shadow-lift ring-1 ring-white/40 motion-safe:animate-float" />
+          </div>
         </div>
       </section>
 
@@ -80,10 +82,10 @@ export function Landing() {
         <div className="absolute inset-0 bg-gradient-to-r from-ink/85 via-ink/60 to-transparent" />
         <div className="relative max-w-xl p-8 text-white sm:p-12">
           <p className="inline-flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime"><MicIcon /> Just ask</p>
-          <h2 id="voice-h" className="h-display mt-3 text-4xl leading-none text-white sm:text-5xl">Ask out loud.<br /><span className="text-lime">Hear it back.</span></h2>
+          <h2 id="voice-h" className="h-display mt-3 text-4xl leading-tight text-white sm:text-5xl">Ask out loud.<br /><span className="text-lime">Hear it back.</span></h2>
           <ul className="mt-8 flex flex-col items-start gap-2">
             {ASK.map((q) => (
-              <li key={q} className="rounded-full border border-white/30 bg-white/15 px-4 py-2 font-body text-xl backdrop-blur">“{q}”</li>
+              <li key={q} className="rounded-full border border-white/30 bg-white/15 px-4 py-2 text-lg backdrop-blur">“{q}”</li>
             ))}
           </ul>
           <Link to={start} className="btn mt-8 min-h-14 bg-lime px-8 text-lg text-ink hover:bg-white">Get started</Link>

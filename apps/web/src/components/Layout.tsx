@@ -85,7 +85,7 @@ export function RequireRecord({ children }: { children: ReactNode }) {
   return <>{children}</>;
 }
 
-/** Page title + h1 in one place. `art` adds an illustration on the right on wider screens. */
+/** Page title + h1 in one place. */
 export function PageHeader({ title, eyebrow, children, art }: { title: string; eyebrow?: string; children?: ReactNode; art?: string }) {
   useEffect(() => {
     document.title = `${title} · Halo`;
@@ -99,7 +99,7 @@ export function PageHeader({ title, eyebrow, children, art }: { title: string; e
       </div>
       {art && (
         <img src={art} alt="" aria-hidden="true"
-          className="hidden h-36 w-48 shrink-0 rounded-3xl object-cover shadow-glass @2xl:block @4xl:h-44 @4xl:w-60" />
+          className="hidden h-32 w-44 shrink-0 rounded-card object-cover shadow-glass @2xl:block @4xl:h-40 @4xl:w-56" />
       )}
     </header>
   );

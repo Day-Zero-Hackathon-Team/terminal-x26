@@ -121,7 +121,7 @@ export function Summary() {
             {fallbacks.length > 0
               ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} ${fallbacks.length > 1 ? "are" : "is"} shown exactly as written.`
               : check.issues.some((i) => i.type === "review_skipped")
-                ? "The second safety review couldn’t run, so check anything that seems unclear with your care team."
+                ? "The second safety review couldn’t run. Check anything unclear with your care team."
                 : "Some lines didn’t pass the safety check."}
           </p>
         )}

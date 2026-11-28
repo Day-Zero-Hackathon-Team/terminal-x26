@@ -87,12 +87,14 @@ function Announcer() {
 
 function TrySaying() {
   return (
-    <div>
-      <img src={ART.orbit} alt="" aria-hidden="true" className="mb-4 aspect-[16/9] w-full rounded-3xl object-cover shadow-glass" />
-      <p className="mb-2 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
-      <ul className="flex flex-wrap gap-2">
-        {TRY.map((t) => <li key={t} className="rounded-full border border-sky-300 bg-white px-3 py-1.5 font-body text-lg leading-snug">“{t}”</li>)}
+    <div className="card overflow-hidden p-0">
+      <img src={ART.orbit} alt="" aria-hidden="true" className="aspect-[16/10] w-full object-cover" />
+      <div className="p-5">
+      <p className="mb-3 flex items-center gap-1.5 font-semibold">Try saying to <VoiceOSMark className="text-base" /></p>
+      <ul className="space-y-2">
+        {TRY.map((t) => <li key={t} className="rounded-xl bg-paper px-3 py-2 text-ink/80">“{t}”</li>)}
       </ul>
+      </div>
     </div>
   );
 }

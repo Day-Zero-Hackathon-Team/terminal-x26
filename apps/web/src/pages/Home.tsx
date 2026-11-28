@@ -43,8 +43,7 @@ export function Home() {
       <div data-reveal className="mb-6"><AskBar /></div>
 
       <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[1.4fr_1fr]">
-        <section data-reveal="scale" aria-label="Up next" className="min-w-0 rounded-glass bg-sky-900 bg-cover bg-left-top p-6 text-white shadow-lift @3xl:p-8"
-          style={{ ...revealDelay(1), backgroundImage: `linear-gradient(100deg, rgba(10,53,184,.85), rgba(10,53,184,.35)), url(${ART.sky})` }}>
+        <section data-reveal="scale" style={{ ...revealDelay(1), backgroundImage: `linear-gradient(158deg, rgba(10,53,184,.92), rgba(36,87,219,.7) 50%, rgba(91,131,234,.35)), url(${ART.sky})` }} aria-label="Up next" className="min-w-0 rounded-glass bg-sky-900 bg-cover bg-left-top p-6 text-white shadow-lift @3xl:p-8">
           {next ? (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime">
@@ -88,7 +87,7 @@ export function Home() {
             <span className="block px-4 py-3">{s.label}</span>
           </Link>
         ))}
-        <Link to="/help" data-reveal style={revealDelay(3, 70)} className="flex flex-col justify-between gap-3 rounded-3xl bg-ink p-4 text-lg font-semibold text-white hover:bg-sky-900">
+        <Link to="/help" data-reveal style={revealDelay(3, 70)} className="flex flex-col justify-between gap-3 rounded-3xl bg-ink p-4 text-lg font-semibold text-white shadow-glass hover:bg-sky-900">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
           <span>Get help<span className="block font-body text-base font-normal text-white/80">When to call 911</span></span>
         </Link>
