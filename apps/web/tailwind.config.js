@@ -13,10 +13,12 @@ export default {
         paper: "#F5F7FE",
       },
       fontFamily: {
-        display: ['"Instrument Serif"', "Georgia", "serif"],
-        sans: ['"Geist Sans"', "system-ui", "sans-serif"],
-        // Figma: Geist for UI, cards and answers.
-        body: ['"Geist Sans"', "system-ui", "sans-serif"],
+        // Inter everywhere: a clean web sans that stays legible for patients.
+        display: ['"Inter"', "system-ui", "sans-serif"],
+        sans: ['"Inter"', "system-ui", "sans-serif"],
+        body: ['"Inter"', "system-ui", "sans-serif"],
+        // Instrument Serif only for the "halo" wordmark.
+        brand: ['"Instrument Serif"', "Georgia", "serif"],
         // ACCESSIBILITY.md §3: Atkinson Hyperlegible is for reading mode.
         reading: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
