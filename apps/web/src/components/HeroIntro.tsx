@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ART } from "../lib/art";
 
-const SEEN_KEY = "halo.introSeen";
 const FADE_MS = 700;
 /** Longest we'll wait for the clip (7.85 s) before showing the page anyway. */
 const SAFETY_MS = 11_000;
@@ -10,27 +9,17 @@ type Phase = "playing" | "fading" | "done";
 
 function shouldPlay(): boolean {
   if (typeof window === "undefined") return false;
-  if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return false;
-  try {
-    return sessionStorage.getItem(SEEN_KEY) !== "1";
-  } catch {
-    return true;
-  }
+  return !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
 }
 
 /**
- * The first time someone opens the landing page in a session, the hero card plays the halo brand
- * intro, then cross-fades into the normal hero. `phase` tells the hero when to show its own content.
+ * Every time the landing page opens, the hero card plays the halo brand intro, then cross-fades into
+ * the normal hero. `phase` tells the hero when to show its own content.
  * Skipped with reduced motion, if autoplay is blocked, or if the clip fails to load.
  */
 export function useHeroIntro() {
   const [phase, setPhase] = useState<Phase>(() => (shouldPlay() ? "playing" : "done"));
   const finish = () => {
-    try {
-      sessionStorage.setItem(SEEN_KEY, "1");
-    } catch {
-      /* private mode: just play again next time */
-    }
     setPhase((p) => (p === "playing" ? "fading" : p));
   };
   useEffect(() => {
