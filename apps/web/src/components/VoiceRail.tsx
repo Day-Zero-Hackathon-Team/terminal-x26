@@ -67,7 +67,7 @@ function RailHeader({ compact = false }: { compact?: boolean }) {
   return (
     <div className={`flex flex-wrap items-center justify-between gap-2 ${compact ? "flex-1" : "w-full"}`}>
       <h2 className={`h-display ${compact ? "text-2xl" : "text-3xl"}`}>Voice</h2>
-      <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1 text-sm font-semibold ${listening ? "bg-ink text-white" : "border border-sky-300 bg-white text-ink/75"}`}>
+      <span className={`inline-flex items-center gap-2 whitespace-nowrap rounded-full px-3 py-1 text-sm font-semibold ${listening ? "bg-ink text-white" : "border border-sky-300 bg-white text-ink/75"}`}>
         <Wave active={listening} />
         {listening ? <>Listening through <VoiceOSMark className="text-sm" /></> : <><VoiceOSMark className="text-sm" /> not connected</>}
       </span>

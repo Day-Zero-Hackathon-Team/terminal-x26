@@ -33,6 +33,9 @@
   .btn-primary { @apply btn bg-ink text-white hover:bg-sky-900; }
   .btn-sky { @apply btn bg-sky-700 text-white hover:bg-sky-900; }
   .btn-ghost { @apply btn border border-sky-300 bg-white text-ink hover:bg-sky-100; }
+  /* Swipeable rows (phone nav): scroll without a visible bar. */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
   .chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-2.5 text-sm font-medium text-sky-700 hover:bg-sky-100; }
 }
 

@@ -22,7 +22,7 @@ export function Help() {
         <p className="mt-3 font-body text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
       </PageHeader>
 
-      <a href="tel:911" className="mb-8 flex min-h-20 items-center justify-center gap-3 rounded-[1.5rem] bg-lime text-3xl font-bold text-ink shadow-lift ring-2 ring-ink hover:bg-white">
+      <a href="tel:911" className="mb-8 flex min-h-20 items-center justify-center gap-3 rounded-[1.5rem] bg-lime text-2xl font-semibold text-ink shadow-lift ring-2 ring-ink transition-colors hover:bg-white">
         <PhoneIcon className="h-8 w-8" /> Call 911
       </a>
 
@@ -36,9 +36,7 @@ export function Help() {
                 <h2 id={`${g.action}-h`} className="h-display text-3xl @3xl:text-4xl">{g.title}</h2>
                 {g.action === "call_doctor" ? (
                   <span className="font-semibold">{record.attending ? `${record.attending}${record.hospital ? `, ${record.hospital}` : ""}` : g.who}</span>
-                ) : g.action === "call_911" ? (
-                  <a href="tel:911" className="btn bg-lime text-ink hover:bg-white"><PhoneIcon /> {g.who}</a>
-                ) : (
+                ) : g.action === "call_911" ? null : (
                   <span className="font-semibold text-lime">{g.who}</span>
                 )}
               </div>

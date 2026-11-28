@@ -56,11 +56,11 @@ export function Medicines() {
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <caption className="sr-only">Each medicine on your papers next to your hospital record</caption>
             <thead>
-              <tr className="border-b border-sky-100 text-sm text-ink/75">
-                <th scope="col" className="px-5 py-3 font-semibold">Medicine</th>
-                <th scope="col" className="px-5 py-3 font-semibold">On your papers</th>
-                <th scope="col" className="px-5 py-3 font-semibold">In your hospital record</th>
-                <th scope="col" className="px-5 py-3 font-semibold">What changed</th>
+              <tr className="border-b border-sky-100">
+                <th scope="col" className="label px-5 py-3 text-xs">Medicine</th>
+                <th scope="col" className="label px-5 py-3 text-xs">On your papers</th>
+                <th scope="col" className="label px-5 py-3 text-xs">In your hospital record</th>
+                <th scope="col" className="label px-5 py-3 text-xs">What changed</th>
               </tr>
             </thead>
             <tbody>
@@ -71,8 +71,7 @@ export function Medicines() {
                   <td className="px-5 py-4 font-body text-lg">{recordDose(m)}</td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-2">
-                      {m.conflict && <ConflictTag />}
-                      <StatusTag status={m.status} />
+                      {m.conflict ? <ConflictTag /> : <StatusTag status={m.status} />}
                       {m.recordStatus && !m.conflict && m.recordStatus !== statusAsRecord(m.status) && (
                         <span className="text-sm text-ink/75">Record: {recordWord[m.recordStatus]}</span>
                       )}
@@ -122,8 +121,7 @@ export function MedCard({ med }: { med: Med }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {med.conflict && <ConflictTag />}
-          <StatusTag status={med.status} />
+          {med.conflict ? <ConflictTag /> : <StatusTag status={med.status} />}
         </div>
       </div>
       <p className="font-body text-lg leading-relaxed">{med.plain}</p>

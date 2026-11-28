@@ -15,7 +15,7 @@ export function Header() {
   const { record, dispatch, sheetOpen, live, offline, demo } = useStore();
   return (
     <header className="border-b border-sky-100 bg-white/90 backdrop-blur">
-      <div className="flex flex-wrap items-center gap-x-5 gap-y-2 px-4 py-2.5 sm:px-6">
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-2.5 sm:px-6 xl:gap-x-5">
         <Link to="/" className="flex items-center gap-2 text-ink" aria-label="Halo, home page">
           <HaloMark className="h-6 w-9 text-sky-700" />
           <span className="h-display text-3xl leading-none">halo</span>
@@ -27,16 +27,17 @@ export function Header() {
         </div>
 
         {record && (
-          <nav aria-label="Pages" className="flex w-full flex-wrap items-center gap-1 pb-1 sm:w-auto sm:pb-0">
+          <nav aria-label="Pages" className="no-scrollbar -mx-4 flex w-[calc(100%+2rem)] items-center gap-1 overflow-x-auto px-4 pb-1 sm:mx-0 sm:w-auto sm:flex-wrap sm:overflow-visible sm:px-0 sm:pb-0">
             {PAGES.map((p) => (
               <NavLink key={p.to} to={p.to}
-                className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center rounded-full px-4 text-base font-semibold ${isActive ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+                className={({ isActive }) => `inline-flex min-h-11 shrink-0 items-center rounded-full px-3 text-base font-semibold xl:px-4 ${isActive ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
                 {p.label}
               </NavLink>
             ))}
-            <button type="button" aria-pressed={sheetOpen} onClick={() => dispatch({ type: "sheet", open: !sheetOpen })}
-              className={`hidden min-h-11 shrink-0 items-center gap-1.5 rounded-full px-4 text-base font-semibold lg:inline-flex ${sheetOpen ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
-              <DocIcon /> Papers
+            <button type="button" aria-pressed={sheetOpen} aria-label="Papers" title="Show your papers"
+              onClick={() => dispatch({ type: "sheet", open: !sheetOpen })}
+              className={`hidden min-h-11 min-w-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-3 text-base font-semibold lg:inline-flex xl:px-4 ${sheetOpen ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+              <DocIcon /> <span className="hidden xl:inline">Papers</span>
             </button>
             <NavLink to="/add" className={({ isActive }) => `ml-1 inline-flex min-h-11 shrink-0 items-center rounded-full border border-sky-300 px-4 text-base font-semibold ${isActive ? "bg-ink text-white" : "text-ink hover:bg-sky-100"}`}>
               + Add papers
@@ -107,7 +108,7 @@ function TextSizeMenu() {
         }}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sky-300 bg-white px-4 text-base font-semibold text-ink hover:bg-sky-100">
         <span className="h-display text-xl leading-none" aria-hidden="true">Aa</span>
-        <span className="hidden sm:inline">Text size</span>
+        <span className="hidden xl:inline">Text size</span>
         <ChevronIcon className={`transition-transform ${open ? "-rotate-90" : "rotate-90"}`} />
       </button>
 
