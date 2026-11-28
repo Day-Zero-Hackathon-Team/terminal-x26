@@ -1,10 +1,17 @@
-# Day One Voice
+# Halo
 
 **Team Day Zero · CANtutor Terminal X26 · Sat Nov 28 2026 · TMU Engineering Building**
 
-A voice companion for the papers you bring home from hospital. A patient loads their discharge sheet once, then just **talks to VoiceOS**: *"What's furosemide for?"*, *"What's due tonight?"*, *"I gained 3 pounds today, is that bad?"*, *"I just took my carvedilol."* Every answer is spoken back, shown as a VoiceOS card, and **highlighted on the exact line of the original discharge sheet** it came from. If the papers don't cover it, Day One says so: *"Your papers don't say. Please ask your care team."*
+**Your discharge papers, spoken plainly.** Halo is a voice companion for the papers you bring home from hospital. The patient loads their discharge sheet once, then just **talks to VoiceOS**:
 
-> Rebuilt from scratch today from our earlier project, [Day One](https://github.com/Day-Zero-Hackathon-Team/day-one), for the VoiceOS prompt. Zetaris, the old AI provider, the memory engine and the 6-agent pipeline are gone; the safety rules and the plain-language design stay.
+- *"What's furosemide for?"*
+- *"What's due tonight?"*
+- *"I gained 3 pounds today, is that bad?"*
+- *"I just took my carvedilol."*
+
+Every answer is spoken back, shown as a VoiceOS card, and **pointed at the exact line of the papers** it came from. If the papers don't cover it, Halo says so: *"Your papers don't say. Please ask your care team."*
+
+> Halo is a **new project, built from scratch today**. It shares the problem space (making discharge papers understandable) with our earlier project, but no code, screens or design come from it.
 
 ## The prompt
 
@@ -14,15 +21,15 @@ A voice companion for the papers you bring home from hospital. A patient loads t
 
 ```
 Patient ──voice──▶ VoiceOS ──MCP (stdio)──▶ apps/mcp ──HTTP──▶ apps/server ──WebSocket──▶ apps/web
-                   (desktop)                 8 tools            discharge record,        summary, schedule,
-                                                                Claude, safety checks    original sheet, voice rail
+                   (desktop)                 8 tools            the papers, Claude,      home, medicines,
+                                                                safety checks            ask, get help
 ```
 
 | Piece | What it does |
 |---|---|
-| `apps/web` | Load papers → **Summary** (911 card, medicine changes, follow-ups) · **Today** (schedule, doses taken, weight) · **Original sheet** (numbered lines that glow when a voice answer cites them) · **Voice rail** (live feed of every VoiceOS question and answer) |
-| `apps/server` | Numbers every line of the sheet, extracts medicines, warnings and follow-ups with Claude (every item linked to its source lines), checks every dose and warning sign in code, answers grounded questions |
-| `apps/mcp` | The VoiceOS integration: `get_discharge_overview`, `list_medications`, `explain_medication`, `whats_due`, `explain_term`, `check_symptom`, `ask_discharge_papers`, `log_dose` (with a confirmation card) |
+| `apps/web` | Mobile-first web app. **Home** (ask bar, up-next medicines, shortcuts) · **Medicines** (new / changed / same / stopped, dose-conflict flag) · **Ask** (the question, the answer, the source line highlighted on the papers) · **Get help** (when to call 911, one-tap call) |
+| `apps/server` | Numbers every line of the papers, pulls out medicines, warnings and follow-ups with Claude (every item linked to its source lines), checks doses and warning signs in code, answers grounded questions |
+| `apps/mcp` | The VoiceOS integration (open PR: [Day-Zero-Hackathon-Team/terminal-x26#3](https://github.com/Day-Zero-Hackathon-Team/terminal-x26/pull/3)): `get_discharge_overview`, `list_medications`, `explain_medication`, `whats_due`, `explain_term`, `check_symptom`, `ask_discharge_papers`, `log_dose` (with a confirmation card) |
 
 ### Safety rules (non-negotiable)
 - Nothing is said without a source line. No source → "ask your care team".
@@ -34,26 +41,36 @@ Patient ──voice──▶ VoiceOS ──MCP (stdio)──▶ apps/mcp ──H
 
 | File | What's in it |
 |---|---|
-| [`BUILD_PLAN.md`](BUILD_PLAN.md) | **The plan we're building.** Contracts (types, HTTP, WebSocket, MCP tools), who owns what, timeline, demo script |
+| [`BUILD_PLAN.md`](BUILD_PLAN.md) | **The build plan.** Contracts (types, HTTP, WebSocket, MCP tools), who owns what, timeline, demo script. *Where it says "Day One", read Halo; ignore its "Day One design tokens" line and use the Design section below.* |
 | [`docs/voiceos-cheat-sheet.md`](docs/voiceos-cheat-sheet.md) | VoiceOS integration facts: install path, card blocks, limits that silently drop cards |
-| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | WCAG 2.2 AA requirements: text size, reading mode, read aloud, high contrast, colour-blind safety, keyboard and voice access |
-| [`PLAN.md`](PLAN.md) | ⚠️ Superseded (HALO circle-to-ask concept). Kept for reference only |
+| [`ACCESSIBILITY.md`](ACCESSIBILITY.md) | WCAG 2.2 AA: text size, reading mode, read aloud, high contrast, colour-blind safety, keyboard and voice access |
+| [`PLAN.md`](PLAN.md) | Superseded first concept (circle-to-ask). Source of the Halo name and brand only |
 
 ## Design
 
-Figma: **[Day One Voice — Brand & Screens](https://www.figma.com/design/5gJBBjoJluc1W2n3tg2R5b)** (page "Day One Voice")
+Figma: **[Halo — Brand & Screens](https://www.figma.com/design/5gJBBjoJluc1W2n3tg2R5b)**, page **"Halo"**. The other pages are archived and shouldn't be built from.
 
 | Frame | |
 |---|---|
-| 01 Logo | Wordmark with the Day One brand dot, "Voice" lockup, app icons |
-| 02 Landing hero | "GOING HOME, *MADE CLEAR.*" over a discharge sheet with the cited line highlighted |
-| 03 Summary + Voice rail | The main demo screen, Franklin Kris heart-failure case |
-| 04 Today | Schedule, next-dose countdown, doses-taken ring, weight and fluids |
-| 05 Load papers | Empty state and the 15-second "reading your papers" progress state |
-| 06 VoiceOS result cards | Approximations of the cards each tool returns |
-| 07 Accessibility | Comfort panel, reading mode, high contrast, colour-safe chart |
+| 01 Showcase | The phone home screen surrounded by glass widgets: doses this week, notifications, care team, a voice answer with its source line, morning weight, when to get help |
+| 02 Screens | Medicines · Ask (answer + highlighted line on the papers) · Get help |
+| 03–05 | Logo, colour, typography |
 
-**Tokens for code:** the calm brand layer is Sky `#2457DB` / Deep Sky `#0A35B8` / Ink `#0D1747` / Lime `#EEF8B4` / Paper `#F5F7FE`, with the sky gradient on marketing surfaces only. Inside the app the Day One "Calm & Critical" tokens carry meaning: info `#2563EB`, critical `#DC2626` (red flags and stopped medicines **only**), success `#16A34A`, brand dot `#FF4A1C`. Display type is Instrument Serif; UI is Inter; patient-facing body copy is Atkinson Hyperlegible. All are free on Google Fonts.
+**Colours: the HALO palette only. Don't add other hues, including red or green.**
+
+| Token | Hex | Use |
+|---|---|---|
+| Deep Sky | `#0A35B8` | Gradients, emphasis, warning rows on the Get help screen |
+| Sky | `#2457DB` | Primary buttons, active tab, links |
+| Haze | `#5B83EA` | Chart marks, chips on blue |
+| Cloud | `#A8BFF5` | Borders, avatars |
+| Mist | `#E3EBFD` | Icon bubbles, soft panels |
+| Ink | `#0D1747` | Text, the mic button, the Get help screen |
+| Halo Lime | `#EEF8B4` | Voice / listening accents, the source-line highlight, **dose-conflict and warning flags** (always with an alert icon and words), the Call 911 button |
+| Paper | `#F5F7FE` | App background |
+| White | `#FFFFFF` | Cards (glass cards = white at 68% with background blur) |
+
+Background gradient: Mist → Cloud → Haze → Sky. **Type:** Instrument Serif for display and questions, Geist for everything else (both free on Google Fonts). Corners: cards 24–32px, buttons fully rounded.
 
 ## Team
 
@@ -69,7 +86,7 @@ Everything we submit must be built during the **10:00 AM to 4:00 PM** window. Li
 
 ## Running it
 
-To be filled in once the apps exist (Dilan, see `BUILD_PLAN.md` §8). Expected shape:
+To be filled in once the apps exist. Expected shape:
 
 ```bash
 npm install
@@ -79,4 +96,4 @@ npm install
 npm run dev            # server on :8787 + web on :5173
 ```
 
-Then in VoiceOS: Settings → Agent Mode → Integrations → **Install from folder** → `apps/mcp`.
+VoiceOS: Settings → Agent Mode → Integrations → **Install from folder** → `apps/mcp`. See `apps/mcp/README.md` (PR #3) for `bun verify.ts`.
