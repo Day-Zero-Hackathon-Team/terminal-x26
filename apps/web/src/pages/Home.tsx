@@ -87,7 +87,7 @@ export function Home() {
             <span className="block px-4 py-3">{s.label}</span>
           </Link>
         ))}
-        <Link to="/help" data-reveal style={revealDelay(3, 70)} className="flex flex-col justify-between gap-3 rounded-3xl bg-ink p-4 text-lg font-semibold text-white shadow-glass hover:bg-sky-900">
+        <Link to="/help" data-reveal style={revealDelay(3, 70)} className="hover-911 flex flex-col justify-between gap-3 rounded-3xl bg-ink p-4 text-lg font-semibold text-white shadow-glass">
           <span className="grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
           <span>Get help<span className="block font-body text-base font-normal text-white/80">When to call 911</span></span>
         </Link>

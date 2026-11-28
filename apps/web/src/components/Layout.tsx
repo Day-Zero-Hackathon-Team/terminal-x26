@@ -41,8 +41,7 @@ export function AppLayout() {
     mainRef.current?.focus({ preventScroll: true });
   }, [pathname]);
 
-  // The Ask page shows the papers inline, so the side panel would be a duplicate there.
-  const showSheet = !!record && sheetOpen && pathname !== "/ask";
+  const showSheet = !!record && sheetOpen;
   const panel = "lg:sticky lg:top-[var(--hdr,4.5rem)] lg:h-[calc(100vh-var(--hdr,4.5rem))]";
 
   return (

@@ -48,6 +48,28 @@
   .chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-2.5 text-sm font-medium text-sky-700 hover:bg-sky-100; }
 }
 
+/* 911 targets: hover or keyboard focus turns them alarm red and a red ring pulses out twice.
+   Red is the one hue outside the HALO palette, kept for emergencies only. The ring animates
+   only opacity/scale (composited); 2 pulses in 1.4s stays under WCAG 2.3.1's 3 flashes a second.
+   Reduced motion: the global rule below stops the pulse; the colour change stays. */
+.hover-911 { position: relative; isolation: isolate; }
+.hover-911::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  box-shadow: 0 0 0 4px #e5484d;
+  opacity: 0;
+}
+.hover-911:hover, .hover-911:focus-visible { background-color: #b42318 !important; color: #fff; transition-duration: 150ms; }
+.hover-911:hover::after, .hover-911:focus-visible::after { animation: flash-911 0.7s cubic-bezier(0.16, 1, 0.3, 1) 2; }
+@keyframes flash-911 {
+  0% { opacity: 0.9; transform: scale(1); }
+  100% { opacity: 0; transform: scale(1.06); }
+}
+
 /* Scroll reveal (src/lib/reveal.ts). Uses the separate `translate`/`scale` properties so it never
    fights Tailwind `transform` utilities on the same element. */
 [data-reveal] {
