@@ -1,6 +1,6 @@
 import type { Server } from "node:http";
 import { WebSocketServer, WebSocket } from "ws";
-import type { WsEvent } from "@dayone/shared";
+import type { WsEvent } from "@halo/shared";
 
 let wss: WebSocketServer | null = null;
 

@@ -1,4 +1,4 @@
-import type { Line } from "@dayone/shared";
+import type { Line } from "@halo/shared";
 
 /**
  * Split raw discharge text into numbered lines with `pN:LX` ids.

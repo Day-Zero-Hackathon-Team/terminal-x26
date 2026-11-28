@@ -2,7 +2,8 @@
   "id": "sample-heart-failure",
   "patient": {
     "name": "Margaret Ellis",
-    "dob": "1951-03-14"
+    "dob": "1951-03-14",
+    "matchedRecordId": "SYN-000417"
   },
   "admitted": "2026-11-20",
   "discharged": "2026-11-25",
@@ -244,32 +245,195 @@
       "text": "Fainting or passing out."
     }
   ],
-  "diagnoses": [
+  "sections": [
     {
-      "text": "Acute on chronic systolic CHF exacerbation (HFrEF, EF 30%)",
-      "plain": "Your heart failure got worse. Your heart is weak and fluid built up in your body.",
-      "sources": [
-        "p1:L7",
-        "term:CHF",
-        "term:HFrEF"
+      "key": "stay",
+      "title": "Why you were in the hospital",
+      "bullets": [
+        {
+          "id": "stay-1",
+          "text": "Your heart failure got worse. Your heart is weak, and fluid built up in your body.",
+          "sources": [
+            "p1:L7",
+            "p1:L11",
+            "term:CHF",
+            "term:HFrEF"
+          ]
+        },
+        {
+          "id": "stay-2",
+          "text": "You were short of breath and gained 9 lb in one week.",
+          "sources": [
+            "p1:L11",
+            "term:SOB"
+          ]
+        },
+        {
+          "id": "stay-3",
+          "text": "You got water pills by IV to remove the extra fluid.",
+          "sources": [
+            "p1:L11"
+          ]
+        },
+        {
+          "id": "stay-4",
+          "text": "You also have high blood pressure.",
+          "sources": [
+            "p1:L8"
+          ]
+        },
+        {
+          "id": "stay-5",
+          "text": "You have narrow heart arteries. You got a stent in 2022.",
+          "sources": [
+            "p1:L9",
+            "term:PCI"
+          ]
+        }
       ]
     },
     {
-      "text": "Hypertension",
-      "plain": "High blood pressure.",
-      "sources": [
-        "p1:L8"
+      "key": "meds",
+      "title": "Your medicines",
+      "bullets": [
+        {
+          "id": "meds-1",
+          "text": "New: furosemide (Lasix) 40 mg, two times a day. It is a water pill.",
+          "sources": [
+            "p1:L14",
+            "drug:furosemide",
+            "term:BID"
+          ]
+        },
+        {
+          "id": "meds-2",
+          "text": "Changed: lisinopril is now 20 mg, once a day. It was 10 mg.",
+          "sources": [
+            "p1:L15",
+            "drug:lisinopril"
+          ]
+        },
+        {
+          "id": "meds-3",
+          "text": "Carvedilol 12.5 mg, two times a day, with food. Your hospital record says 25 mg. Check with your care team.",
+          "sources": [
+            "p1:L16",
+            "record:carvedilol"
+          ]
+        },
+        {
+          "id": "meds-4",
+          "text": "Keep taking clopidogrel 75 mg, once a day.",
+          "sources": [
+            "p1:L17",
+            "drug:clopidogrel"
+          ]
+        },
+        {
+          "id": "meds-5",
+          "text": "Keep taking rosuvastatin 20 mg at bedtime.",
+          "sources": [
+            "p1:L18",
+            "term:qHS"
+          ]
+        },
+        {
+          "id": "meds-6",
+          "text": "For chest pain: nitroglycerin 0.4 mg under your tongue. Up to 3 doses, 5 minutes apart.",
+          "sources": [
+            "p1:L19",
+            "term:SL",
+            "term:PRN"
+          ]
+        },
+        {
+          "id": "meds-7",
+          "text": "Stop naproxen. Do not take ibuprofen or naproxen.",
+          "sources": [
+            "p1:L20",
+            "term:NSAID"
+          ]
+        }
       ]
     },
     {
-      "text": "Coronary artery disease s/p PCI 2022",
-      "plain": "Narrow heart arteries. You had a stent put in in 2022.",
-      "sources": [
-        "p1:L9",
-        "term:PCI"
+      "key": "home",
+      "title": "What to do at home",
+      "bullets": [
+        {
+          "id": "home-1",
+          "text": "Weigh yourself every morning after you pee and before you eat. Write it down.",
+          "sources": [
+            "p2:L2"
+          ]
+        },
+        {
+          "id": "home-2",
+          "text": "Eat less salt. Keep sodium under 2,000 mg a day.",
+          "sources": [
+            "p2:L3"
+          ]
+        },
+        {
+          "id": "home-3",
+          "text": "Drink no more than 2 liters a day. That is about 8 cups.",
+          "sources": [
+            "p2:L4"
+          ]
+        },
+        {
+          "id": "home-4",
+          "text": "Walk for 10 to 15 minutes, two times a day.",
+          "sources": [
+            "p2:L5"
+          ]
+        },
+        {
+          "id": "home-5",
+          "text": "Do not lift more than 10 lb for 1 week.",
+          "sources": [
+            "p2:L5"
+          ]
+        },
+        {
+          "id": "home-6",
+          "text": "You can shower. No baths or swimming until your follow-up visit.",
+          "sources": [
+            "p2:L6"
+          ]
+        }
+      ]
+    },
+    {
+      "key": "followups",
+      "title": "Your follow-up visits",
+      "bullets": [
+        {
+          "id": "fu-1",
+          "text": "See your heart doctor, Dr. Okafor, on December 2. Bring your weight log.",
+          "sources": [
+            "p2:L8"
+          ]
+        },
+        {
+          "id": "fu-2",
+          "text": "See your family doctor, Dr. Chen, within 2 weeks.",
+          "sources": [
+            "p2:L9"
+          ]
+        },
+        {
+          "id": "fu-3",
+          "text": "Get a blood test in 1 week to check your kidneys and potassium.",
+          "sources": [
+            "p2:L10",
+            "term:BMP"
+          ]
+        }
       ]
     }
   ],
+  "fallbacks": [],
   "meds": [
     {
       "name": "Lasix",
@@ -278,6 +442,7 @@
       "route": "PO",
       "freq": "BID",
       "status": "new",
+      "recordStatus": "new",
       "times": [
         "morning",
         "evening"
@@ -303,11 +468,12 @@
       "route": "PO",
       "freq": "daily",
       "status": "changed",
+      "recordStatus": "changed",
       "note": "was 10 mg",
       "times": [
         "morning"
       ],
-      "plain": "Lowers blood pressure and helps your heart pump. Your dose went up.",
+      "plain": "Lowers blood pressure and helps your heart pump.",
       "sideEffects": [
         "Dry cough",
         "Feeling dizzy",
@@ -317,7 +483,8 @@
       "sources": [
         "p1:L15",
         "p1:L12",
-        "drug:lisinopril"
+        "drug:lisinopril",
+        "record:lisinopril"
       ]
     },
     {
@@ -327,6 +494,7 @@
       "route": "PO",
       "freq": "BID",
       "status": "continued",
+      "recordStatus": "changed",
       "note": "with food",
       "times": [
         "morning",
@@ -357,6 +525,7 @@
       "route": "PO",
       "freq": "daily",
       "status": "continued",
+      "recordStatus": "same",
       "times": [
         "morning"
       ],
@@ -369,7 +538,8 @@
       "keyWarning": "Do not stop it unless your heart doctor says so.",
       "sources": [
         "p1:L17",
-        "drug:clopidogrel"
+        "drug:clopidogrel",
+        "record:clopidogrel"
       ]
     },
     {
@@ -379,6 +549,7 @@
       "route": "PO",
       "freq": "qHS",
       "status": "continued",
+      "recordStatus": "same",
       "times": [
         "bedtime"
       ],
@@ -388,10 +559,11 @@
         "Headache",
         "Upset stomach"
       ],
-      "keyWarning": "Tell your doctor about unexplained muscle pain or weakness.",
+      "keyWarning": "Tell your doctor about muscle pain or weakness you cannot explain.",
       "sources": [
         "p1:L18",
         "drug:rosuvastatin",
+        "record:rosuvastatin",
         "term:qHS"
       ]
     },
@@ -402,6 +574,7 @@
       "route": "SL",
       "freq": "q5min PRN chest pain",
       "status": "continued",
+      "recordStatus": "same",
       "note": "max 3 doses",
       "times": [
         "as_needed"
@@ -417,6 +590,7 @@
         "p1:L19",
         "p2:L17",
         "drug:nitroglycerin",
+        "record:nitroglycerin",
         "term:SL",
         "term:PRN"
       ]
@@ -428,58 +602,24 @@
       "route": "PO",
       "freq": "BID",
       "status": "stopped",
+      "recordStatus": "stopped",
       "times": [],
-      "plain": "Pain pill. STOP taking it. It can make your body hold fluid. Do not take ibuprofen either.",
+      "plain": "Pain pill. Stop taking it. It can make your body hold fluid.",
       "sideEffects": [],
       "keyWarning": "Do not take NSAIDs like ibuprofen or naproxen.",
       "sources": [
         "p1:L20",
         "p1:L12",
+        "record:naproxen",
         "term:NSAID"
       ]
     }
   ],
-  "homeCare": [
-    {
-      "text": "Weigh yourself every morning after urinating, before breakfast. Write it down.",
-      "plain": "Weigh yourself every morning after you pee and before you eat. Write it down.",
-      "sources": [
-        "p2:L2"
-      ]
-    },
-    {
-      "text": "Low sodium diet: less than 2,000 mg sodium per day.",
-      "plain": "Eat less salt. Keep sodium under 2,000 mg a day.",
-      "sources": [
-        "p2:L3"
-      ]
-    },
-    {
-      "text": "Limit fluids to 2 liters (about 8 cups) per day.",
-      "plain": "Drink no more than 2 liters a day. That is about 8 cups.",
-      "sources": [
-        "p2:L4"
-      ]
-    },
-    {
-      "text": "Walk 10-15 minutes twice a day. No heavy lifting over 10 lb for 1 week.",
-      "plain": "Walk 10 to 15 minutes, twice a day. Do not lift more than 10 lb for 1 week.",
-      "sources": [
-        "p2:L5"
-      ]
-    },
-    {
-      "text": "You may shower. Do not take baths or swim until cleared at follow-up.",
-      "plain": "You can shower. No baths or swimming until your follow-up visit.",
-      "sources": [
-        "p2:L6"
-      ]
-    }
-  ],
+  "recordOnlyMeds": [],
   "followUps": [
     {
-      "text": "Cardiology clinic, Dr. Okafor, in 7 days (12/02/2026). Bring your weight log.",
-      "plain": "See your heart doctor on December 2. Bring your weight log.",
+      "id": "fu-1",
+      "text": "See your heart doctor, Dr. Okafor, on December 2. Bring your weight log.",
       "sources": [
         "p2:L8"
       ],
@@ -488,8 +628,8 @@
       "dueDate": "2026-12-02"
     },
     {
-      "text": "Primary care, Dr. L. Chen, within 2 weeks.",
-      "plain": "See your family doctor within 2 weeks.",
+      "id": "fu-2",
+      "text": "See your family doctor, Dr. Chen, within 2 weeks.",
       "sources": [
         "p2:L9"
       ],
@@ -497,8 +637,8 @@
       "when": "within 2 weeks"
     },
     {
-      "text": "Lab work (BMP) in 1 week to check kidneys and potassium.",
-      "plain": "Get a blood test in 1 week to check your kidneys and potassium.",
+      "id": "fu-3",
+      "text": "Get a blood test in 1 week to check your kidneys and potassium.",
       "sources": [
         "p2:L10",
         "term:BMP"
@@ -507,58 +647,58 @@
       "when": "in 1 week"
     }
   ],
-  "warningSigns": [
+  "warnings": [
     {
-      "text": "Weight gain of more than 5 lb in one week.",
-      "plain": "You gain more than 5 lb in one week.",
+      "id": "warn-1",
+      "text": "You gain more than 5 lb in one week.",
       "sources": [
         "p2:L12"
       ],
       "action": "call_doctor"
     },
     {
-      "text": "Swelling in your legs or ankles gets worse.",
-      "plain": "Your legs or ankles swell more.",
+      "id": "warn-2",
+      "text": "Your legs or ankles swell more.",
       "sources": [
         "p2:L13"
       ],
       "action": "call_doctor"
     },
     {
-      "text": "Dizziness when standing up.",
-      "plain": "You feel dizzy when you stand up.",
+      "id": "warn-3",
+      "text": "You feel dizzy when you stand up.",
       "sources": [
         "p2:L14"
       ],
       "action": "call_doctor"
     },
     {
-      "text": "Weight gain of more than 2 lb in one day.",
-      "plain": "You gain more than 2 lb in one day.",
+      "id": "warn-4",
+      "text": "You gain more than 2 lb in one day.",
       "sources": [
         "p2:L16"
       ],
       "action": "call_911"
     },
     {
-      "text": "Chest pain not relieved by 3 nitroglycerin doses.",
-      "plain": "Chest pain that does not stop after 3 nitroglycerin tablets.",
+      "id": "warn-5",
+      "text": "Chest pain that does not stop after 3 nitroglycerin tablets.",
       "sources": [
         "p2:L17"
       ],
       "action": "call_911"
     },
     {
-      "text": "Severe shortness of breath or cannot lie flat.",
-      "plain": "You are very short of breath, or you cannot lie flat.",
+      "id": "warn-6",
+      "text": "You are very short of breath, or you cannot lie flat.",
       "sources": [
         "p2:L18"
       ],
       "action": "call_911"
     },
     {
-      "text": "Fainting or passing out.",
-      "plain": "You faint or pass out.",
+      "id": "warn-7",
+      "text": "You faint or pass out.",
       "sources": [
         "p2:L19"
       ],
@@ -568,11 +708,129 @@
   "questionsForDoctor": [
     "My papers say carvedilol 12.5 mg, but my hospital record says 25 mg. Which dose is right?",
     "Is it OK to drink alcohol with my heart medicines?",
-    "What should I take for pain now that I stopped naproxen?"
+    "What can I take for pain now that I stopped naproxen?"
   ],
+  "lookups": {
+    "term:BID": {
+      "kind": "term",
+      "label": "BID",
+      "text": "twice daily: two times a day"
+    },
+    "term:PO": {
+      "kind": "term",
+      "label": "PO",
+      "text": "by mouth: swallow it"
+    },
+    "term:qHS": {
+      "kind": "term",
+      "label": "qHS",
+      "text": "at bedtime: at bedtime"
+    },
+    "term:SL": {
+      "kind": "term",
+      "label": "SL",
+      "text": "sublingual: under your tongue"
+    },
+    "term:PRN": {
+      "kind": "term",
+      "label": "PRN",
+      "text": "as needed: only when you need it"
+    },
+    "term:CHF": {
+      "kind": "term",
+      "label": "CHF",
+      "text": "congestive heart failure: your heart does not pump as well as it should"
+    },
+    "term:HFrEF": {
+      "kind": "term",
+      "label": "HFrEF",
+      "text": "heart failure with reduced ejection fraction: a weak heart pump"
+    },
+    "term:PCI": {
+      "kind": "term",
+      "label": "PCI",
+      "text": "percutaneous coronary intervention: a procedure to open a heart artery, often with a stent"
+    },
+    "term:NSAID": {
+      "kind": "term",
+      "label": "NSAID",
+      "text": "nonsteroidal anti-inflammatory drug: pain pills like ibuprofen and naproxen"
+    },
+    "term:BMP": {
+      "kind": "term",
+      "label": "BMP",
+      "text": "basic metabolic panel: a blood test for kidneys and salts"
+    },
+    "term:SOB": {
+      "kind": "term",
+      "label": "SOB",
+      "text": "shortness of breath: hard to breathe"
+    },
+    "drug:furosemide": {
+      "kind": "drug",
+      "label": "Furosemide",
+      "text": "Water pill. Helps your body get rid of extra fluid. (fixture text; the real one comes from the FDA label)"
+    },
+    "drug:lisinopril": {
+      "kind": "drug",
+      "label": "Lisinopril",
+      "text": "Lowers blood pressure and helps your heart pump. (fixture text; the real one comes from the FDA label)"
+    },
+    "drug:carvedilol": {
+      "kind": "drug",
+      "label": "Carvedilol",
+      "text": "Slows your heart rate and helps your heart pump better. (fixture text; the real one comes from the FDA label)"
+    },
+    "drug:clopidogrel": {
+      "kind": "drug",
+      "label": "Clopidogrel",
+      "text": "Blood thinner. Helps stop clots in your heart stent. (fixture text; the real one comes from the FDA label)"
+    },
+    "drug:rosuvastatin": {
+      "kind": "drug",
+      "label": "Rosuvastatin",
+      "text": "Lowers cholesterol to protect your heart. (fixture text; the real one comes from the FDA label)"
+    },
+    "drug:nitroglycerin": {
+      "kind": "drug",
+      "label": "Nitroglycerin",
+      "text": "For chest pain. Put one tablet under your tongue. You can take up to 3, 5 minutes apart. (fixture text; the real one comes from the FDA label)"
+    },
+    "record:carvedilol": {
+      "kind": "record",
+      "label": "Hospital record: carvedilol",
+      "text": "carvedilol 25 mg (record as of 2026-09-10)"
+    },
+    "record:lisinopril": {
+      "kind": "record",
+      "label": "Hospital record: lisinopril",
+      "text": "lisinopril 10 mg (record as of 2026-09-10)"
+    },
+    "record:clopidogrel": {
+      "kind": "record",
+      "label": "Hospital record: clopidogrel",
+      "text": "clopidogrel 75 mg (record as of 2026-09-10)"
+    },
+    "record:rosuvastatin": {
+      "kind": "record",
+      "label": "Hospital record: rosuvastatin",
+      "text": "rosuvastatin 20 mg (record as of 2026-09-10)"
+    },
+    "record:nitroglycerin": {
+      "kind": "record",
+      "label": "Hospital record: nitroglycerin",
+      "text": "nitroglycerin 0.4 mg (record as of 2026-09-10)"
+    },
+    "record:naproxen": {
+      "kind": "record",
+      "label": "Hospital record: naproxen",
+      "text": "naproxen 500 mg (record as of 2026-09-10)"
+    }
+  },
   "check": {
     "pass": true,
     "readingGrade": 5.8,
+    "retries": 0,
     "issues": []
   }
 }

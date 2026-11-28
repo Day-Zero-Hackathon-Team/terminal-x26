@@ -1,10 +1,22 @@
 import "dotenv/config";
 import { createServer } from "node:http";
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import express from "express";
 import cors from "cors";
-import type { Med, MedNotFound, NextDose, SampleInfo, Slot, VoiceEvent } from "@dayone/shared";
-import { state } from "./store.js";
+import type {
+  Bullet,
+  Med,
+  MedNotFound,
+  NextDose,
+  Sample,
+  ServerStatus,
+  Slot,
+  SummaryKey,
+  VoiceEvent,
+} from "@halo/shared";
+import { ROOT, state } from "./store.js";
 import { attachWs, broadcast } from "./ws.js";
 import { hasKey, MODELS } from "./llm.js";
 
@@ -13,9 +25,14 @@ const app = express();
 app.use(cors());
 app.use(express.json({ limit: "20mb" }));
 
-const SAMPLES: SampleInfo[] = [{ id: "heart-failure", title: "Heart failure (Margaret Ellis)" }];
+const sample = (id: string, title: string, file: string): Sample => ({
+  id,
+  title,
+  text: readFileSync(resolve(ROOT, "data/samples", file), "utf8"),
+});
+const SAMPLES: Sample[] = [sample("heart-failure", "Heart failure (Margaret Ellis)", "heart-failure.txt")];
 
-// Slot clock times from BUILD_PLAN section 5.
+// Slot clock times from BUILD_PLAN section 6, step 4.
 const SLOT_TIMES: [Exclude<Slot, "as_needed">, string][] = [
   ["morning", "08:00"],
   ["midday", "13:00"],
@@ -23,21 +40,50 @@ const SLOT_TIMES: [Exclude<Slot, "as_needed">, string][] = [
   ["bedtime", "21:00"],
 ];
 
+const SUMMARY_KEYS: SummaryKey[] = ["stay", "meds", "home", "followups", "warnings", "questions"];
+
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 const activeMeds = () => (state.record?.meds ?? []).filter((m) => m.status !== "stopped");
 
-app.get("/api/health", (_req, res) =>
-  res.json({ ok: true, record: state.record?.id ?? null, nemotron: hasKey() ? MODELS : "no NVIDIA_API_KEY" }),
-);
+// ---- 5.2 ----
 
-app.get("/api/discharge", (_req, res) => res.json(state.record));
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
-app.post("/api/discharge", (_req, res) => {
-  // TODO(dilan): line numbering -> Nemotron extraction -> enrichment -> safety check (section 5).
-  res.status(501).json({ error: "not_implemented" });
+app.get("/api/status", (_req, res) => {
+  // TODO(dilan): swap the placeholder for packages/db status() once Yusuf pushes it.
+  const notYet = { ready: false, rows: 0 };
+  const body: ServerStatus = {
+    llm: hasKey(),
+    dbs: { drugs: notYet, terms: notYet, hospital: notYet },
+    vision: hasKey() && Boolean(MODELS.vision),
+  };
+  res.json(body);
 });
 
 app.get("/api/samples", (_req, res) => res.json(SAMPLES));
+
+app.post("/api/jobs", (_req, res) => {
+  // TODO(dilan): Scan -> number lines -> Extract -> Lookup -> Simplify -> Safety (section 6).
+  res.status(501).json({ error: "not_implemented" });
+});
+
+app.get("/api/jobs/:id", (_req, res) => res.status(404).json({ error: "not_found" }));
+
+app.get("/api/discharge", (_req, res) => res.json(state.record));
+
+app.get("/api/summary/:section", (req, res) => {
+  const key = req.params.section as SummaryKey;
+  const r = state.record;
+  if (!SUMMARY_KEYS.includes(key)) return res.status(404).json({ error: "unknown_section", sections: SUMMARY_KEYS });
+  if (!r) return res.status(404).json({ error: "no_record" });
+  if (key === "warnings") return res.json(r.warnings);
+  if (key === "questions") return res.json(r.questionsForDoctor);
+  const section = r.sections.find((s) => s.key === key);
+  if (section) return res.json(section.bullets satisfies Bullet[]);
+  // Section failed the safety check: hand back the original lines so callers can say "ask your care team".
+  const fallback = r.fallbacks.find((f) => f.key === key);
+  res.json(fallback ? { fallback: true, original: fallback.original } : []);
+});
 
 app.get("/api/meds", (req, res) => {
   const status = String(req.query.status ?? "all");
@@ -48,8 +94,10 @@ app.get("/api/meds", (req, res) => {
 app.get("/api/meds/:name", (req, res) => {
   const q = norm(req.params.name);
   const meds = state.record?.meds ?? [];
-  const hit = meds.find((m) => norm(m.name) === q || norm(m.generic) === q)
-    ?? meds.find((m) => norm(m.name).includes(q) || norm(m.generic).includes(q) || q.includes(norm(m.generic)));
+  // TODO(dilan): also match drug_aliases from packages/db (coreg -> carvedilol).
+  const hit =
+    meds.find((m) => norm(m.name) === q || norm(m.generic) === q) ??
+    meds.find((m) => norm(m.name).includes(q) || norm(m.generic).includes(q) || q.includes(norm(m.generic)));
   if (hit) return res.json(hit);
   const body: MedNotFound = { error: "not_found", closeMatches: meds.map((m) => m.generic) };
   res.status(404).json(body);
@@ -106,7 +154,7 @@ for (const [method, path] of [
   ["post", "/api/ask"],
   ["post", "/api/warnings/check"],
   ["post", "/api/doses"],
-  ["get", "/api/doses"],
+  ["get", "/api/doses"], // not in 5.2, but apps/web calls it for today's check marks
 ] as const) {
   app[method](path, (_req, res) => res.status(501).json({ error: "not_implemented" }));
 }
@@ -114,6 +162,6 @@ for (const [method, path] of [
 const server = createServer(app);
 attachWs(server);
 server.listen(PORT, () => {
-  console.log(`Day One server on http://localhost:${PORT} (ws at /ws), record: ${state.record?.id ?? "none"}`);
-  if (!hasKey()) console.warn("NVIDIA_API_KEY not set: Nemotron calls (ingest, /api/ask) will fail until you add it to apps/server/.env");
+  console.log(`Halo server on http://localhost:${PORT} (ws at /ws), record: ${state.record?.id ?? "none"}`);
+  if (!hasKey()) console.warn("NVIDIA_API_KEY not set: Nemotron calls (jobs, /api/ask) will fail until you add it to apps/server/.env");
 });

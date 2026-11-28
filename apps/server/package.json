@@ -1,5 +1,5 @@
 {
-  "name": "@dayone/server",
+  "name": "@halo/server",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,7 +10,7 @@
     "smoke": "tsx src/smoke.ts"
   },
   "dependencies": {
-    "@dayone/shared": "*",
+    "@halo/shared": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
     "express": "^4.21.0",

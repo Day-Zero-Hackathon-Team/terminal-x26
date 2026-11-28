@@ -3,6 +3,6 @@ dist/
 .env
 .env.*
 !.env.example
-apps/server/data.json
 *.log
 .DS_Store
+data/db/
