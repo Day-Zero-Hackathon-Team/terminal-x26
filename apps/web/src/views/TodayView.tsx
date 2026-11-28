@@ -35,18 +35,18 @@ export function TodayView() {
         <h1 className="h-display text-6xl leading-none">Today</h1>
       </header>
 
-      <div className="grid gap-4 @4xl:grid-cols-[1.4fr_1fr]">
-        <section aria-label="Next dose" className="rounded-[2rem] bg-gradient-to-br from-sky-900 via-sky-700 to-sky-500 p-8 text-white shadow-lift">
+      <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[1.4fr_1fr]">
+        <section aria-label="Next dose" className="bg-sky-deep min-w-0 rounded-glass p-6 text-white shadow-lift @2xl:p-8">
           {next ? (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime">
                 <ClockIcon /> Next · {next.label} · {next.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 {next.at.getDate() !== now.getDate() && " tomorrow"}
               </p>
-              <p className="h-display mt-2 whitespace-nowrap text-6xl leading-none @2xl:text-7xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
+              <p className="h-display mt-2 text-6xl leading-none @2xl:whitespace-nowrap @2xl:text-7xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {next.meds.map((m) => (
-                  <li key={m.generic} className="rounded-full bg-white/15 px-4 py-2 font-semibold">
+                  <li key={m.generic} className="rounded-full bg-sky-500 px-4 py-2 font-medium">
                     {cap(m.generic)} {m.dose}{m.note === "with food" ? " · with food" : ""}
                   </li>
                 ))}
@@ -81,7 +81,7 @@ export function TodayView() {
 
       <section aria-labelledby="sched-h">
         <h2 id="sched-h" className="h-display mb-4 text-4xl">Your schedule</h2>
-        <div className="grid gap-4 @2xl:grid-cols-2 @6xl:grid-cols-5">
+        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @6xl:grid-cols-5">
           {SLOTS.map((s) => (
             <SlotColumn key={s.slot} slot={s.slot} label={s.label} hour={s.hour}
               meds={medsIn(record.meds, s.slot)} current={next?.slot === s.slot} />
@@ -96,7 +96,7 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
   const { doses, logDose } = useStore();
   const prn = slot === "as_needed";
   return (
-    <div className={`flex flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-white shadow-glass"}`}>
+    <div className={`flex min-w-0 flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-white shadow-glass"}`}>
       <p className="flex items-baseline justify-between gap-2">
         <span className="text-xl font-bold">{label}</span>
         {hour !== undefined && <span className="text-ink/75">{slotTime(hour)}</span>}
@@ -121,7 +121,7 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
               {log && <CheckIcon />}
             </span>
             <span className="min-w-0">
-              <span className="block font-semibold">{cap(m.generic)} {m.dose}</span>
+              <span className="block font-semibold [overflow-wrap:anywhere]">{cap(m.generic)} {m.dose}</span>
               <span className="block text-sm text-ink/75">
                 {log ? `Taken ${new Date(log.takenAt).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}` : m.note ?? "Not yet"}
               </span>

@@ -36,15 +36,15 @@ export function SourceToggle({ ids, dark = false, label = "Source", children }: 
   return (
     <div>
       <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}
+        aria-label={`${label}: where does this come from?`}
         className={`inline-flex min-h-11 items-center gap-1 rounded-full text-left text-sm font-semibold ${dark ? "text-lime hover:text-white" : "text-sky-700 hover:text-sky-900"}`}>
         <ChevronIcon className={`transition-transform ${open ? "rotate-90" : ""}`} /> {label}
-        <span className="sr-only">: where does this come from?</span>
       </button>
       {open && (
         <div id={panel} className="mt-1 space-y-3 rounded-2xl bg-sky-100 p-4 text-ink">
           {children}
           {quoted.map((l) => (
-            <p key={l.id} className="flex gap-3 font-mono text-sm leading-relaxed">
+            <p key={l.id} className="flex gap-3 text-[0.9375rem] leading-relaxed">
               <span className="shrink-0 text-ink/75">L{l.n}</span>
               <span>“{l.text}”</span>
             </p>

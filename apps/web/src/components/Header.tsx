@@ -14,16 +14,16 @@ export function Header() {
         </a>
 
         {record && (
-          <nav aria-label="Views" className="flex items-center gap-1">
+          <nav aria-label="Views" className="flex flex-wrap items-center gap-1">
             {(["summary", "today"] as const).map((v) => (
               <button key={v} type="button" aria-current={view === v ? "page" : undefined}
                 onClick={() => dispatch({ type: "view", view: v })}
-                className={`min-h-11 rounded-full px-4 text-base font-semibold capitalize ${view === v ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+                className={`min-h-11 rounded-full px-4 text-base font-semibold capitalize ${view === v ? "bg-sky-100 text-sky-700" : "text-ink/75 hover:text-ink"}`}>
                 {v}
               </button>
             ))}
             <button type="button" aria-pressed={sheetOpen} onClick={() => dispatch({ type: "sheet", open: !sheetOpen })}
-              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-base font-semibold first-letter:uppercase ${sheetOpen ? "bg-sky-100 text-ink" : "text-ink/75 hover:text-ink"}`}>
+              className={`inline-flex min-h-11 items-center gap-1.5 rounded-full px-4 text-base font-semibold first-letter:uppercase ${sheetOpen ? "bg-sky-100 text-sky-700" : "text-ink/75 hover:text-ink"}`}>
               <DocIcon /> <span className="whitespace-nowrap"><span className="hidden sm:inline">Original </span>sheet</span>
             </button>
           </nav>
@@ -129,10 +129,10 @@ function ConnectionStatus({ live, demo, offline }: { live: boolean; demo: boolea
   const label = offline ? "Sample data" : live ? <><VoiceOSMark className="text-base" /> live</> : "Connecting…";
   const title = offline ? "Server offline, showing the built-in sample" : undefined;
   return (
-    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status">
+    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status"
+      aria-label={offline ? "Sample data: the server is offline, so Halo is showing the built-in sample" : undefined}>
       <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-sky-700 motion-safe:animate-pulse" : "border-2 border-ink/50"}`} aria-hidden="true" />
       {label}
-      {offline && <span className="sr-only">: the server is offline, so Halo is showing the built-in sample</span>}
     </span>
   );
 }

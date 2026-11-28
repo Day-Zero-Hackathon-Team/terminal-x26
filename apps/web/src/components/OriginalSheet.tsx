@@ -39,8 +39,8 @@ export function OriginalSheet() {
                 const on = lit.has(l.id);
                 return (
                   <li key={`${l.id}-${on ? highlightAt : 0}`} data-lit={on}
-                    className={`flex gap-3 rounded-xl px-2 py-1.5 font-mono text-sm leading-relaxed ${on ? "bg-lime ring-2 ring-sky-700 motion-safe:animate-glow" : ""}`}>
-                    <span className="w-7 shrink-0 text-right text-ink/75">{l.n}</span>
+                    className={`flex gap-3 rounded-[0.625rem] border-2 px-2 py-1.5 text-[0.9375rem] leading-relaxed ${on ? "border-sky-700 bg-lime motion-safe:animate-glow" : "border-transparent"}`}>
+                    <span className="w-7 shrink-0 text-right text-sm font-medium text-ink/75">{l.n}</span>
                     <span className={on ? "font-semibold" : ""}>{l.text}</span>
                   </li>
                 );

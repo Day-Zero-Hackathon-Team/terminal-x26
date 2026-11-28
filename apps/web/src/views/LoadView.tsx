@@ -106,7 +106,7 @@ export function LoadView() {
 
 function Intro() {
   return (
-    <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-900 via-sky-700 to-sky-500 p-10 text-white shadow-lift">
+    <div className="bg-sky-deep relative overflow-hidden rounded-glass p-10 text-white shadow-lift">
       <HaloMark className="absolute -right-16 -top-10 h-72 w-96 text-white/15" />
       <p className="flex items-center gap-1.5 text-sm font-semibold uppercase tracking-[0.08em] text-lime">Works with <VoiceOSMark className="text-lg normal-case tracking-normal" /></p>
       <h1 className="h-display mt-4 text-6xl leading-[0.95] lg:text-7xl">Going home,<br /><em>made clear.</em></h1>

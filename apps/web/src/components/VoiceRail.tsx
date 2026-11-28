@@ -1,7 +1,9 @@
 import { useStore } from "../store";
+import { isLine, linesLabel } from "../lib/sources";
 import { SourceChips } from "./Sources";
 import { ReadAloud } from "./Speak";
-import { MicIcon, VoiceOSMark } from "./icons";
+import { DocIcon, MicIcon, VoiceOSMark } from "./icons";
+import type { VoiceEvent } from "../types";
 
 const TRY = ["What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
 
@@ -21,11 +23,14 @@ export function VoiceRail() {
   const listening = demo || (ws === "open" && !offline);
   const latest = voice[0];
   return (
-    <aside aria-label="Voice" className="flex h-full flex-col gap-4 overflow-y-auto border-l border-sky-100 bg-paper p-5">
+    // Figma 01 Showcase: glass widgets on the Mist → Sky gradient.
+    <aside aria-label="Voice" className="bg-sky-gradient flex h-full flex-col gap-4 overflow-y-auto p-5">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="h-display text-3xl">Voice</h2>
-        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75">
-          <Wave active={listening} /> {listening ? "Listening" : "Not connected"}
+        {/* Figma Ask screen: Ink pill, lime bars. */}
+        <span className={`inline-flex max-w-full flex-wrap items-center gap-x-2 rounded-full px-3 py-1.5 text-sm font-medium ${listening ? "bg-ink text-white" : "bg-white/70 text-ink"}`}>
+          <Wave active={listening} />
+          {listening ? <>Listening through <VoiceOSMark className="text-sm" /></> : <><VoiceOSMark className="text-sm" /> not connected</>}
         </span>
       </div>
 
@@ -33,37 +38,62 @@ export function VoiceRail() {
       <p className="sr-only" aria-live="polite">{latest ? `New answer: ${latest.answer}` : ""}</p>
 
       {voice.length === 0 ? (
-        <div>
-          <p className="label mb-2 flex items-center gap-1.5">Try saying to <VoiceOSMark className="text-base normal-case tracking-normal text-ink" /></p>
+        <div className="glass p-5">
+          <p className="label mb-3 flex items-center gap-1.5">Try saying to <VoiceOSMark className="text-base normal-case tracking-normal text-ink" /></p>
           <ul className="space-y-2">
             {TRY.map((t) => (
-              <li key={t} className="font-body text-lg text-ink/75">“{t}”</li>
+              <li key={t} className="h-display text-xl italic leading-snug">“{t}”</li>
             ))}
           </ul>
         </div>
       ) : (
         <ol className="space-y-3">
           {voice.map((v, i) => (
-            <li key={v.id} className={`rounded-3xl border bg-white p-4 shadow-glass motion-safe:animate-slidein ${i === 0 ? "border-sky-700 ring-2 ring-sky-700/20" : "border-white"}`}>
-              {v.question && (
-                <p className="flex items-start gap-2">
-                  <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-lime"><MicIcon /></span>
-                  <span className="h-display text-xl italic leading-snug">“{v.question}”</span>
-                </p>
-              )}
-              <p className="mt-2 font-body text-base leading-relaxed">{v.answer}</p>
-              <div className="mt-3 flex flex-wrap items-center gap-2">
-                <SourceChips ids={v.sources} />
-              </div>
-              <div className="mt-2 flex items-center justify-between text-sm text-ink/75">
-                <span>{toolLabel[v.tool] ?? v.tool} · {new Date(v.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
-                <ReadAloud text={v.answer} label="Hear it" />
-              </div>
+            <li key={v.id} className={`glass p-5 motion-safe:animate-slidein ${i === 0 ? "ring-2 ring-sky-700" : ""}`}>
+              <VoiceAnswer v={v} />
             </li>
           ))}
         </ol>
       )}
     </aside>
+  );
+}
+
+/** Figma "Voice answer" widget. */
+function VoiceAnswer({ v }: { v: VoiceEvent }) {
+  const { showSources } = useStore();
+  const lineIds = v.sources.filter(isLine);
+  const other = v.sources.filter((id) => !isLine(id));
+  return (
+    <div className="space-y-3.5">
+      {v.question && (
+        <p className="flex items-start gap-2.5">
+          <span className="bubble h-9 w-9 bg-ink text-white"><MicIcon /></span>
+          <span className="h-display pt-0.5 text-2xl italic leading-tight">“{v.question}”</span>
+        </p>
+      )}
+      <p className="font-body text-lg leading-normal">{v.answer}</p>
+      {lineIds.length > 0 && (
+        <div className="flex items-center gap-2.5 rounded-2xl bg-lime px-3.5 py-2.5">
+          <DocIcon className="shrink-0" />
+          <span className="leading-tight">
+            <span className="block text-sm font-semibold">From your papers</span>
+            <span className="block text-sm text-ink/75">{linesLabel(lineIds)}</span>
+          </span>
+        </div>
+      )}
+      {other.length > 0 && <SourceChips ids={other} />}
+      <div className="flex flex-wrap items-center gap-2.5">
+        <ReadAloud text={v.answer} label="Read aloud"
+          className="btn min-h-11 border border-sky-300 bg-white px-4 text-sm text-ink hover:bg-sky-100" />
+        {lineIds.length > 0 && (
+          <button type="button" onClick={() => showSources(lineIds)} className="btn-primary min-h-11 px-4 text-sm">
+            Show the line
+          </button>
+        )}
+      </div>
+      <p className="text-sm text-ink/75">{toolLabel[v.tool] ?? v.tool} · {new Date(v.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</p>
+    </div>
   );
 }
 

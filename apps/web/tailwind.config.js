@@ -1,7 +1,7 @@
 import { createRequire } from "module";
 const require = createRequire(import.meta.url);
 /** @type {import('tailwindcss').Config} */
-// HALO palette only. Semantic roles (med / flag / done) map onto it in src/index.css.
+// HALO palette only, matching the Figma "Halo" page variables (04 · Colour). Semantic roles map onto it in src/index.css.
 export default {
   content: ["./index.html", "./src/**/*.{ts,tsx}"],
   theme: {
@@ -15,12 +15,16 @@ export default {
       fontFamily: {
         display: ['"Instrument Serif"', "Georgia", "serif"],
         sans: ['"Geist Sans"', "system-ui", "sans-serif"],
-        body: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
+        // Figma: Geist for UI, cards and answers.
+        body: ['"Geist Sans"', "system-ui", "sans-serif"],
+        // ACCESSIBILITY.md §3: Atkinson Hyperlegible is for reading mode.
+        reading: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
         mono: ["ui-monospace", "SFMono-Regular", "Menlo", "monospace"],
       },
-      borderRadius: { card: "1.5rem" },
+      // Figma: cards 24px, glass widgets 32px, list rows 20px, buttons fully rounded.
+      borderRadius: { card: "1.5rem", glass: "2rem", row: "1.25rem" },
       boxShadow: {
-        glass: "0 20px 50px -20px rgba(10, 53, 184, 0.25)",
+        glass: "0 20px 50px 0 rgba(10, 53, 184, 0.12)",
         lift: "0 30px 80px -30px rgba(10, 53, 184, 0.45)",
       },
       keyframes: {
