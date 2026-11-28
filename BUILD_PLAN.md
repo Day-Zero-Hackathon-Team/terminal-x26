@@ -201,7 +201,7 @@ Notes: `permissions` is an **array**. Every env var the code reads must be decla
 
 ---
 
-## 5. Server internals (workstream B)
+## 5. Server internals (Dilan)
 
 **Ingest pipeline** (`POST /api/discharge`), under 20 s:
 
@@ -220,7 +220,7 @@ Notes: `permissions` is an **array**. Every env var the code reads must be decla
 
 ---
 
-## 6. Web app (workstream A)
+## 6. Web app (Ayaan)
 
 Three views plus one always-on rail. Use the Day One design tokens: background `#F8F9FA`, text `#0F172A`, blue `#2563EB` for medicines and changes, crimson `#DC2626` only for red flags and stopped meds, green `#16A34A` for done, brand dot `#FF4A1C`; Inter for UI, Atkinson Hyperlegible for body copy.
 
@@ -236,33 +236,42 @@ Large touch targets, a Larger-text toggle, `prefers-reduced-motion` respected. T
 
 ---
 
-## 7. Workstreams
+## 7. Who does what (3 people)
 
-| | Owner | Scope | Done when |
+Each person owns one folder, so nobody edits the same files. The contracts in section 4 are how the pieces plug together.
+
+| Person | Owns | Scope | Done when |
 |---|---|---|---|
-| **A** | Web | Section 6. Fake the WS events from a fixture until B is up | The demo sheet renders and a fake `voice.event` + `ui.highlight` animates |
-| **B** | Server + AI | Sections 4.2, 4.3, 5. `scripts/fetch-drugs.ts`, `data/terms.csv`, `data/hospital_record.json` | `curl` hits on every endpoint return the right data for the heart-failure sheet |
-| **C** | MCP + VoiceOS | Sections 4.4, 4.5. Scaffold, 8 tools, cards, `verify.ts` fixtures, install in VoiceOS, phrase cheat sheet | Speaking to VoiceOS on the demo laptop returns a card **and** the web UI reacts |
-| **D** | Data, safety, demo | Demo sheets (if allowed, else write new), safety-check function + tests, Zetaris-free README, demo script, video | Video recorded, README submitted |
+| **Ayaan** | **Frontend**: Figma design, then `apps/web` | **Design (10:00–11:00):** in Figma, design the Load, Summary, Today and Original-sheet views plus the Voice rail (section 6). Start from the old Day One Figma design system (tokens, type, components: <https://www.figma.com/design/gRugWJ5KP4UfoRbzYAMcIP>), but draw today's screens today. Cover the states: loading, conflict tag, fallback section, "ask your care team", server offline. **Build (11:00 on):** Vite + React + Tailwind from the frames. Work against `fixtures/record.json` and a fake WS event player until Dilan's server is up, then switch to the real `ws://localhost:8787/ws` | The demo sheet renders from the real server, and a voice question makes the Voice rail animate and the source line glow |
+| **Yusuf** | **VoiceOS**: `apps/mcp`, and the demo | Sections 4.4 and 4.5. Scaffold with the VoiceOS SDK, write the 8 tools and their cards, `verify.ts` fixtures, install in VoiceOS on the demo laptop (the biggest risk, so first), `asr.vocabulary`, and the phrase cheat sheet. Until Dilan's endpoints exist, the tools read `fixtures/record.json`. Then: demo script (section 9), rehearsals, and the submission video. Also the `log_dose` confirmation card and the `triggerReminder` stretch | Speaking to VoiceOS returns a card **and** the web UI reacts; video recorded |
+| **Dilan** | **Backend**: `apps/server`, `data/`, `scripts/` | Sections 4.2, 4.3 and 5: line numbering, the Claude extraction call, code enrichment (schedule, drug lookup, record diff), the safety-check function and its tests, `/api/ask` Q&A, symptom match, dose log, WebSocket. Data: `scripts/fetch-drugs.ts`, `data/terms.csv`, `data/hospital_record.json`, and the demo sheets (new ones if the organisers say no to reuse). Then the Zetaris-free README | `curl` on every endpoint returns the right data for the heart-failure sheet, and the safety check passes on all demo sheets |
 
-With 3 people, split D between B (safety check, data) and C (demo, video).
+**Shared, first 30 minutes:** Dilan pushes the monorepo skeleton and `packages/shared/types.ts` (section 4.1). Dilan writes `fixtures/record.json`: a hand-built `DischargeRecord` for the heart-failure sheet, so Ayaan and Yusuf can build against it before the server works.
+
+**Handoffs to watch:**
+- Ayaan ↔ Dilan: the WebSocket events (4.3) and `GET /api/discharge`. Agree on any new field in the PR, never silently.
+- Yusuf ↔ Dilan: the HTTP endpoints (4.2). Yusuf's tools only call HTTP; they never import server code.
+- Ayaan ↔ Yusuf: what the Voice rail shows per tool (`VoiceEvent`). Yusuf sends one per tool call.
+
+**If someone finishes early:** Dilan takes the photo-ingest stretch; Ayaan takes the "Larger text" toggle, the reduced-motion pass and a landing hero for the video; Yusuf takes reminders.
 
 ---
 
 ## 8. Timeline (hard checkpoints)
 
-| Time | Milestone |
-|---|---|
-| 10:00–10:30 | Confirm with organisers (sample reuse, VoiceOS on site). Scaffold monorepo, push, everyone pulls. **C installs a hello-world tool in VoiceOS now**: the biggest risk |
-| **10:30** | Contracts frozen (section 4) |
-| 10:30–11:45 | A: views on fixtures · B: line numbering, extraction, `/api/meds`, `/api/schedule` · C: `list_medications`, `explain_medication`, `whats_due` against B's stubs, then `verify.ts` green |
-| **11:45** | **Checkpoint 1:** "What medicines am I on?" spoken to VoiceOS → list card in the VoiceOS notch |
-| 11:45–12:45 | B: `/api/ask`, warnings, doses, WS · C: remaining tools + `log_dose` confirmation · A: wire to the real WS, highlight |
-| **12:45** | **Checkpoint 2 (MVP):** voice question → spoken answer + card + the source line glows in the web app. **Record a backup take immediately** |
-| 12:45–2:30 | Conflict story, adherence ring, symptom check, photo ingest (stretch), `triggerReminder` "Time for your evening meds" with Taken/Snooze buttons (stretch, needs the `notify` permission and the SDK) |
-| **2:30** | **Feature freeze.** Bugs, phrasing, polish only |
-| 2:30–3:30 | Rehearse ×3, record the video, record a fallback take |
-| 3:30–3:50 | README, submit by **3:50** |
+| Time | Ayaan (frontend) | Yusuf (VoiceOS) | Dilan (backend) |
+|---|---|---|---|
+| 10:00–10:30 | Figma: layout + Summary view | Ask organisers (sample reuse, VoiceOS help on site). **Install a hello-world tool in VoiceOS** | Push skeleton, `types.ts`, `fixtures/record.json` |
+| **10:30** | **Contracts frozen (section 4)** | | |
+| 10:30–11:00 | Figma: Today, Original sheet, Voice rail, states | Scaffold `apps/mcp`, manifest, `list_medications` on the fixture | Line numbering, `fetch-drugs.ts`, `terms.csv` |
+| 11:00–11:45 | Build Summary + Original sheet on the fixture | `explain_medication`, `whats_due`, `verify.ts` green | Extraction call, enrichment, `/api/discharge`, `/api/meds`, `/api/schedule` |
+| **11:45** | **Checkpoint 1:** "What medicines am I on?" spoken to VoiceOS → list card in the VoiceOS notch | | |
+| 11:45–12:45 | Today view, Voice rail, switch to the real WS, highlight | Remaining tools, switch to real HTTP, `log_dose` confirmation | `/api/ask`, warnings, doses, WebSocket, safety check |
+| **12:45** | **Checkpoint 2 (MVP):** voice question → spoken answer + card + the source line glows. **Yusuf records a backup take immediately** | | |
+| 12:45–2:30 | States, conflict tag, adherence ring, polish | Phrase tuning, `asr.vocabulary`, reminders (stretch), demo script | Safety-check tests on all sheets, photo ingest (stretch), README |
+| **2:30** | **Feature freeze.** Bugs, phrasing, polish only | | |
+| 2:30–3:30 | Rehearse ×3 together. Yusuf records the video and a fallback take | | |
+| 3:30–3:50 | Dilan finishes the README, Yusuf submits by **3:50** | | |
 
 ---
 
@@ -288,7 +297,7 @@ With 3 people, split D between B (safety check, data) and C (demo, video).
 | Q&A too slow for a voice turn | Haiku, prompt-cached sheet, 8 s cap. Most demo questions are answered by the instant code tools, not Q&A |
 | Server not running when VoiceOS calls | Every tool catches fetch errors and throws "Day One isn't running on this computer. Open the Day One app and try again." |
 | Photo OCR misreads a dose | Photo is stretch only. The demo uses pasted text. Doses are checked against the line text by code |
-| Merge hell | Each workstream owns its own folder. Contracts in section 4 are frozen |
+| Merge hell | Each person owns their own folder. Contracts in section 4 are frozen |
 
 ---
 
@@ -296,6 +305,7 @@ With 3 people, split D between B (safety check, data) and C (demo, video).
 
 - [ ] Organisers confirm: reuse synthetic sample texts? yes / no
 - [ ] `ANTHROPIC_API_KEY` shared privately; `.env` in `.gitignore` in the first commit
-- [ ] Bun installed on the demo laptop; VoiceOS installed and signed in; C has access
-- [ ] Demo laptop owner: ______ · Video owner: ______
+- [ ] Bun installed on the demo laptop; VoiceOS installed and signed in on it
+- [ ] Demo laptop: Yusuf's (VoiceOS runs there) · Video owner: Yusuf
+- [ ] Ayaan has the old Day One Figma file open and a new page for today's screens
 - [ ] Old `PLAN.md` (HALO) marked superseded once the team agrees on this plan
