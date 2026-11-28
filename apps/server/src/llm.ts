@@ -32,19 +32,27 @@ export async function chatJson<T>(opts: {
   system: string;
   user: string;
   timeoutMs: number;
+  /** Ultra is a reasoning model, so give it room (BUILD_PLAN 3, Models). */
+  maxTokens?: number;
+  /**
+   * Nemotron reasoning on/off. Off by default: on the sample sheet it roughly halves latency with the
+   * same answer, and every fact is re-checked by code anyway. Turn it on for judgement calls (Safety).
+   */
+  thinking?: boolean;
 }): Promise<T> {
-  const res = await llm().chat.completions.create(
-    {
-      model: opts.model,
-      temperature: 0,
-      response_format: { type: "json_object" },
-      messages: [
-        { role: "system", content: opts.system },
-        { role: "user", content: opts.user },
-      ],
-    },
-    { signal: AbortSignal.timeout(opts.timeoutMs) },
-  );
+  const body = {
+    model: opts.model,
+    temperature: 0,
+    max_tokens: opts.maxTokens ?? 4000,
+    response_format: { type: "json_object" as const },
+    messages: [
+      { role: "system" as const, content: opts.system },
+      { role: "user" as const, content: opts.user },
+    ],
+    // NVIDIA-specific field, passed through by the OpenAI client.
+    chat_template_kwargs: { enable_thinking: opts.thinking ?? false },
+  };
+  const res = await llm().chat.completions.create(body, { signal: AbortSignal.timeout(opts.timeoutMs) });
   const text = res.choices[0]?.message?.content ?? "";
   // Some models wrap JSON in a code fence or add reasoning first; take the outermost object.
   const start = text.indexOf("{");

@@ -2,9 +2,17 @@
   "name": "terminal-x26",
   "private": true,
   "version": "0.1.0",
-  "workspaces": ["apps/*", "packages/*"],
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
   "scripts": {
     "dev:server": "npm run dev -w apps/server",
-    "typecheck": "npm run typecheck -w apps/server"
+    "typecheck": "npm run typecheck -w apps/server",
+    "build": "npm run build -w apps/web",
+    "start": "npm run start -w apps/server"
+  },
+  "engines": {
+    "node": ">=24"
   }
 }
