@@ -10,7 +10,7 @@ export function Header() {
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 px-6 py-2.5">
         <a href="/" className="flex items-center gap-2 text-ink" aria-label="Halo home">
           <HaloMark className="h-6 w-9 text-sky-700" />
-          <span className="h-display text-3xl leading-none">halo</span>
+          <span className="font-brand text-3xl leading-none">halo</span>
         </a>
 
         {record && (
@@ -96,7 +96,7 @@ function TextSizeMenu() {
           if (e.key === "ArrowDown") { e.preventDefault(); setOpen(true); }
         }}
         className="inline-flex min-h-11 items-center gap-2 rounded-full border border-sky-300 bg-white px-4 text-base font-semibold text-ink hover:bg-sky-100">
-        <span className="h-display text-xl leading-none" aria-hidden="true">Aa</span>
+        <span className="text-base font-semibold leading-none" aria-hidden="true">Aa</span>
         <span className="hidden sm:inline">Text size</span>
         <ChevronIcon className={`transition-transform ${open ? "-rotate-90" : "rotate-90"}`} />
       </button>

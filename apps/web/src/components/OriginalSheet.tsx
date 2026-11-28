@@ -22,7 +22,7 @@ export function OriginalSheet() {
     <section aria-label="Original sheet" className="flex h-full flex-col border-l border-sky-100 bg-white">
       <div className="flex items-center justify-between gap-2 border-b border-sky-100 px-5 py-3">
         <div>
-          <h2 className="h-display text-2xl">Original sheet</h2>
+          <h2 className="h-display text-xl">Original sheet</h2>
           <p className="text-sm text-ink/75">Exactly as written. Lines glow when an answer uses them.</p>
         </div>
         <button type="button" onClick={() => dispatch({ type: "sheet", open: false })}

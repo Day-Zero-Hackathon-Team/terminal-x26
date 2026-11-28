@@ -2,7 +2,7 @@ import { useEffect, useMemo, type ReactNode } from "react";
 import { useStore } from "../store";
 import { expandAll, linesFor, overlaps } from "../lib/sources";
 import { SLOTS } from "../lib/schedule";
-import { SourceToggle } from "../components/Sources";
+import { SourceRow } from "../components/Sources";
 import { ConflictTag, StatusTag } from "../components/Tags";
 import { ReadAloud } from "../components/Speak";
 import { AlertIcon, CalendarIcon, ChatIcon, CheckIcon, DocIcon, PhoneIcon, PillIcon } from "../components/icons";
@@ -23,17 +23,23 @@ function Glow({ sources, children, className = "" }: { sources: SourceId[]; chil
   );
 }
 
-function Section({ id, title, children, action }: { id: string; title: string; children: ReactNode; action?: ReactNode }) {
+/** Dashboard card: title, one short line, optional action on the right. */
+function Section({ id, title, sub, children, action, className = "" }: { id: string; title: string; sub?: ReactNode; children: ReactNode; action?: ReactNode; className?: string }) {
   return (
-    <section id={id} aria-labelledby={`${id}-h`} className="scroll-mt-24">
-      <div className="mb-3 flex flex-wrap items-end justify-between gap-x-3 gap-y-1">
-        <h2 id={`${id}-h`} className="h-display text-3xl @3xl:text-4xl">{title}</h2>
+    <section id={id} aria-labelledby={`${id}-h`} className={`card scroll-mt-24 space-y-5 p-6 @3xl:p-7 ${className}`}>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div>
+          <h2 id={`${id}-h`} className="h-display text-2xl">{title}</h2>
+          {sub && <p className="mt-1 text-ink/75">{sub}</p>}
+        </div>
         {action}
       </div>
       {children}
     </section>
   );
 }
+
+const ROW = "rounded-2xl bg-paper p-4";
 
 export function SummaryView() {
   const { record, focusSection } = useStore();
@@ -47,62 +53,77 @@ export function SummaryView() {
   if (!record) return null;
   const { patient, hospital, discharged, attending, check } = record;
   const meds = [...record.meds].sort((a, b) => rank(a) - rank(b));
+  const toTake = meds.filter((m) => m.status !== "stopped").length;
+  const col = "contents @5xl:flex @5xl:flex-col @5xl:gap-6";
 
   return (
-    <div className="space-y-10">
-      <header>
-        <h1 className="h-display text-5xl leading-none @3xl:text-6xl">{patient.name}</h1>
-        <p className="mt-2 font-body text-lg text-ink/75">
-          {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
-        </p>
+    <div className="space-y-6">
+      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+        <div>
+          <h1 className="h-display text-4xl">{patient.name}</h1>
+          <p className="mt-1 text-ink/75">
+            {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
+          </p>
+        </div>
         {check.pass && (
-          <p className="mt-1 inline-flex items-center gap-1.5 text-sm font-medium text-sky-900">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-white px-3 py-1.5 text-sm font-medium text-sky-900 ring-1 ring-sky-100">
             <CheckIcon /> Checked against your papers
           </p>
         )}
       </header>
 
-      <GetHelp />
-
-      <Section id="why" title="Why you were there">
-        <ItemList items={record.diagnoses} />
-      </Section>
-
-      <Section id="medicines" title="Your medicines"
-        action={<span className="text-ink/75">{meds.filter((m) => m.status !== "stopped").length} to take</span>}>
-        <div className="grid gap-3">
-          {meds.map((m) => <MedCard key={m.generic} med={m} />)}
+      {/* Wide: two balanced columns. Narrow: one column in safety order (help, medicines, then the rest). */}
+      <div className="flex flex-col gap-6 @5xl:grid @5xl:grid-cols-2 @5xl:items-start">
+        <div className={col}>
+          <GetHelp />
+          <Section className="order-3 @5xl:order-none" id="why" title="Why you were there" action={<ReadAloud text={record.diagnoses.map((d) => d.plain).join(" ")} />}>
+            <ItemList items={record.diagnoses} />
+          </Section>
+          <Section className="order-5 @5xl:order-none" id="followups" title="Follow-ups">
+            <ul className="space-y-2.5">
+              {record.followUps.map((f) => (
+                <li key={f.text}>
+                  <Glow sources={f.sources} className={ROW}>
+                    <SourceRow ids={f.sources}>
+                      <div className="flex items-start gap-3">
+                        <span className="bubble h-10 w-10 bg-white text-sky-700"><CalendarIcon /></span>
+                        <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                          <p className="font-semibold">{f.who}</p>
+                          <p className="text-sm font-medium text-sky-700">{fmtDate(f.dueDate) ?? f.when}</p>
+                          <p className="mt-1 text-ink/75">{f.plain}</p>
+                        </div>
+                      </div>
+                    </SourceRow>
+                  </Glow>
+                </li>
+              ))}
+            </ul>
+          </Section>
+          {record.questionsForDoctor.length > 0 && (
+            <Section className="order-6 @5xl:order-none" id="questions" title="Questions for your doctor" sub="Bring these to your next visit">
+              <ol className="space-y-2.5">
+                {record.questionsForDoctor.map((q, i) => (
+                  <li key={q} className={`${ROW} flex gap-3`}>
+                    <span className="bubble h-7 w-7 bg-white text-sm font-semibold text-sky-700">{i + 1}</span>
+                    <span>{q}</span>
+                  </li>
+                ))}
+              </ol>
+            </Section>
+          )}
         </div>
-      </Section>
 
-      <Section id="home" title="At home">
-        <ItemList items={record.homeCare} />
-      </Section>
-
-      <Section id="followups" title="Follow-ups">
-        <ul className="card divide-y divide-sky-100 py-2">
-          {record.followUps.map((f) => (
-            <li key={f.text}>
-              <Glow sources={f.sources} className="flex gap-4 rounded-2xl py-4">
-                <span className="bubble h-11 w-11 bg-sky-100 text-sky-700"><CalendarIcon /></span>
-                <div className="min-w-0 flex-1">
-                  <p className="text-lg font-semibold">{f.who} <span className="font-medium text-sky-700">· {fmtDate(f.dueDate) ?? f.when}</span></p>
-                  <p className="mt-1 font-body text-lg leading-relaxed">{f.plain}</p>
-                  <SourceToggle ids={f.sources} />
-                </div>
-              </Glow>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      {record.questionsForDoctor.length > 0 && (
-        <Section id="questions" title="Questions for your doctor">
-          <ol className="card list-decimal space-y-2 pl-10 font-body text-lg">
-            {record.questionsForDoctor.map((q) => <li key={q}>{q}</li>)}
-          </ol>
-        </Section>
-      )}
+        <div className={col}>
+          <Section className="order-2 @5xl:order-none" id="medicines" title="Your medicines" sub={`${toTake} to take · checked against your hospital record`}>
+            <ul className="space-y-2.5">
+              {meds.map((m) => <li key={m.generic}><MedCard med={m} /></li>)}
+            </ul>
+          </Section>
+          <Section className="order-4 @5xl:order-none" id="home" title="At home" sub="Your daily routine" action={<ReadAloud text={record.homeCare.map((d) => d.plain).join(" ")} />}>
+            <ItemList items={record.homeCare} />
+          </Section>
+        </div>
+      </div>
     </div>
   );
 }
@@ -111,15 +132,13 @@ const rank = (m: Med) => (m.conflict ? 0 : { new: 1, changed: 2, continued: 3, s
 
 function ItemList({ items }: { items: Item[] }) {
   return (
-    <ul className="card divide-y divide-sky-100 py-2">
+    <ul className="space-y-2.5">
       {items.map((item) => (
         <li key={item.text}>
-          <Glow sources={item.sources} className="rounded-2xl py-3">
-            <p className="font-body text-lg leading-relaxed">{item.plain}</p>
-            <div className="-ml-1 flex flex-wrap items-center gap-x-4">
-              <SourceToggle ids={item.sources} />
-              <ReadAloud text={item.plain} />
-            </div>
+          <Glow sources={item.sources} className={ROW}>
+            <SourceRow ids={item.sources}>
+              <p className="leading-relaxed">{item.plain}</p>
+            </SourceRow>
           </Glow>
         </li>
       ))}
@@ -127,100 +146,93 @@ function ItemList({ items }: { items: Item[] }) {
   );
 }
 
-/** Figma "Medicines" row: white 20px row, round icon bubble, name + dose, status pill. Conflict = lime row with ink edge. */
+/** Medicine row: icon bubble, name + dose, status pill; lime with an Ink edge when the dose conflicts. */
 function MedCard({ med }: { med: Med }) {
   const stopped = med.status === "stopped";
   const when = SLOTS.filter((s) => med.times.includes(s.slot)).map((s) => s.label.toLowerCase());
   return (
-    <Glow sources={med.sources}
-      className={`space-y-3 rounded-row p-4 shadow-glass ${med.conflict ? "border-[1.5px] border-ink bg-lime" : "border border-sky-100 bg-white"}`}>
-      <div className="flex flex-wrap items-center gap-3">
-        <span className={`bubble h-11 w-11 ${med.conflict ? "bg-white text-ink" : "bg-sky-100 text-sky-700"}`}>
-          {med.conflict ? <AlertIcon /> : <PillIcon />}
-        </span>
-        <div className="min-w-0 flex-1">
-          <h3 className={`break-words text-xl font-semibold first-letter:uppercase ${stopped ? "line-through decoration-2" : ""}`}>{med.generic}</h3>
-          <p className="text-ink/75">
-            {[
-              med.name !== med.generic ? med.name.charAt(0).toUpperCase() + med.name.slice(1) : null,
-              stopped ? "Don’t take this anymore" : med.dose,
-              !stopped && when.length > 0 ? when.join(" + ") : null,
-              !stopped ? med.note : null,
-            ].filter(Boolean).join(" · ")}
-          </p>
+    <Glow sources={med.sources} className={`rounded-2xl p-4 ${med.conflict ? "border-[1.5px] border-ink bg-lime" : "bg-paper"}`}>
+      <SourceRow ids={med.sources} detailsLabel={`More about ${med.generic}: side effects and where this comes from`}
+        details={med.sideEffects.length > 0 && (
+          <p><span className="font-semibold">Common side effects:</span> {med.sideEffects.join(", ")}</p>
+        )}>
+        <div className="flex items-start gap-3">
+          <span className={`bubble h-10 w-10 ${med.conflict ? "bg-white text-ink" : "bg-white text-sky-700"}`}>
+            {med.conflict ? <AlertIcon /> : <PillIcon />}
+          </span>
+          <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+            <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+              <h3 className={`min-w-0 text-lg font-semibold first-letter:uppercase ${stopped ? "line-through decoration-2" : ""}`}>{med.generic}</h3>
+              {med.conflict ? <ConflictTag /> : <StatusTag status={med.status} />}
+            </div>
+            <p className="text-sm text-ink/75">
+              {[
+                med.name !== med.generic ? med.name.charAt(0).toUpperCase() + med.name.slice(1) : null,
+                stopped ? "Don’t take this anymore" : med.dose,
+                !stopped && when.length > 0 ? when.join(" + ") : null,
+                !stopped ? med.note : null,
+              ].filter(Boolean).join(" · ")}
+            </p>
+            <p className="mt-2 leading-relaxed">{med.plain}</p>
+            {med.keyWarning && (
+              <p className="mt-1.5 flex gap-2 text-sm font-medium"><AlertIcon className="mt-0.5 shrink-0 text-sky-900" /> {med.keyWarning}</p>
+            )}
+          </div>
         </div>
-        <div className="flex flex-wrap gap-2">
-          {med.conflict ? <ConflictTag /> : <StatusTag status={med.status} />}
-        </div>
-      </div>
-
+      </SourceRow>
       {med.conflict && (
-        <p className="flex gap-3 rounded-2xl bg-sky-100 px-4 py-3 font-body text-lg leading-relaxed">
-          <ChatIcon className="mt-1 shrink-0 text-sky-900" />
+        <p className="mt-3 flex gap-3 rounded-xl bg-white/80 px-3.5 py-3 leading-relaxed">
+          <ChatIcon className="mt-0.5 shrink-0 text-sky-900" />
           <span>
             Your papers say <strong>{med.conflict.paper}</strong>, but your hospital record says <strong>{med.conflict.record}</strong>.
             Please check with your care team before your next dose.
           </span>
         </p>
       )}
-
-      <p className="font-body text-lg leading-relaxed">{med.plain}</p>
-      {med.keyWarning && (
-        <p className="flex gap-2 font-body leading-relaxed"><AlertIcon className="mt-1 shrink-0 text-sky-900" /> {med.keyWarning}</p>
-      )}
-      <SourceToggle ids={med.sources} label="Details">
-        {med.sideEffects.length > 0 && (
-          <p className="font-body"><span className="font-semibold">Common side effects:</span> {med.sideEffects.join(", ")}</p>
-        )}
-        <p className="label">From your papers</p>
-      </SourceToggle>
     </Glow>
   );
 }
 
-/** Figma "Get help" screen: Ink panel, Deep Sky warning rows with lime alert bubbles, lime Call 911, one source line. */
+/** When to get help: first card. Lime alert bubbles, Ink "Call 911", one source line for the whole card. */
 function GetHelp() {
   const { record } = useStore();
   if (!record) return null;
   const urgent = record.warningSigns.filter((w) => w.action !== "call_doctor");
   const doctor = record.warningSigns.filter((w) => w.action === "call_doctor");
   return (
-    <section aria-labelledby="help-h" className="rounded-glass bg-ink p-6 text-white shadow-lift @3xl:p-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.08em] text-lime">When to get help</p>
-          <h2 id="help-h" className="h-display mt-1 text-3xl @3xl:text-4xl">Call 911 or go to the ER if you have:</h2>
-        </div>
-        <a href="tel:911" className="btn min-h-14 bg-lime px-8 text-xl font-bold text-ink hover:bg-white">
+    <Section className="order-1 @5xl:order-none" id="help" title="When to get help" sub="Call 911 or go to the ER if you have:"
+      action={
+        <a href="tel:911" className="btn-ink min-h-12 px-6 text-base">
           <PhoneIcon /> Call 911
         </a>
-      </div>
-      <ul className="mt-5 grid grid-cols-1 gap-2.5 @3xl:grid-cols-2">
+      }>
+      <ul className="space-y-2.5">
         {urgent.map((w) => (
-          <li key={w.text} className="min-w-0">
-            <Glow sources={w.sources} className="flex h-full items-center gap-3 rounded-[1.125rem] bg-sky-900 p-3.5">
+          <li key={w.text}>
+            <Glow sources={w.sources} className={`${ROW} flex items-center gap-3`}>
               <span className="bubble h-9 w-9 bg-lime text-ink"><AlertIcon /></span>
-              <p className="min-w-0 break-words font-body text-lg leading-snug">{w.plain}</p>
+              <p className="min-w-0 break-words font-medium leading-snug">{w.plain}</p>
             </Glow>
           </li>
         ))}
       </ul>
       {doctor.length > 0 && (
-        <>
-          <h3 className="mt-6 text-lg font-semibold">Call your doctor if:</h3>
-          <ul className="mt-2.5 grid grid-cols-1 gap-2.5 @3xl:grid-cols-2">
+        <div className="space-y-2.5">
+          <h3 className="font-semibold">Call your doctor if:</h3>
+          <ul className="space-y-2.5">
             {doctor.map((w) => (
-              <li key={w.text} className="min-w-0">
-                <Glow sources={w.sources} className="h-full rounded-[1.125rem] border-[1.5px] border-white/70 p-3.5">
-                  <p className="font-body text-lg leading-snug">{w.plain}</p>
+              <li key={w.text}>
+                <Glow sources={w.sources} className={`${ROW} flex items-center gap-3`}>
+                  <span className="bubble h-9 w-9 bg-white text-sky-700"><PhoneIcon /></span>
+                  <p className="min-w-0 break-words leading-snug">{w.plain}</p>
                 </Glow>
               </li>
             ))}
           </ul>
-        </>
+        </div>
       )}
       <HelpSource ids={record.warningSigns.flatMap((w) => w.sources)} />
-    </section>
+    </Section>
   );
 }
 
@@ -236,7 +248,7 @@ function HelpSource({ ids }: { ids: SourceId[] }) {
   return (
     <button type="button" onClick={() => showSources(ids)}
       aria-label={`From page ${pages}, ${where} of your papers. Show them on the original sheet.`}
-      className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full text-left text-sm text-white/80 underline-offset-4 hover:text-white hover:underline">
+      className="inline-flex min-h-11 items-center gap-2 rounded-full text-left text-sm text-ink/75 underline-offset-4 hover:text-sky-700 hover:underline">
       <DocIcon /> From page {pages}, {where} of your papers
     </button>
   );

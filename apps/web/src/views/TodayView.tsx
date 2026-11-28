@@ -32,7 +32,7 @@ export function TodayView() {
     <div className="space-y-8">
       <header>
         <p className="label">{now.toLocaleDateString([], { weekday: "long", month: "long", day: "numeric" })}</p>
-        <h1 className="h-display text-6xl leading-none">Today</h1>
+        <h1 className="h-display text-4xl">Today</h1>
       </header>
 
       <div className="grid grid-cols-1 gap-4 @4xl:grid-cols-[1.4fr_1fr]">
@@ -43,7 +43,7 @@ export function TodayView() {
                 <ClockIcon /> Next · {next.label} · {next.at.toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}
                 {next.at.getDate() !== now.getDate() && " tomorrow"}
               </p>
-              <p className="h-display mt-2 text-6xl leading-none @2xl:whitespace-nowrap @2xl:text-7xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
+              <p className="mt-2 text-5xl font-semibold leading-none tracking-[-0.02em] tabular-nums @2xl:whitespace-nowrap @2xl:text-6xl" aria-live="off">in {fmtLeft(next.at.getTime() - now.getTime())}</p>
               <ul className="mt-6 flex flex-wrap gap-2">
                 {next.meds.map((m) => (
                   <li key={m.generic} className="rounded-full bg-sky-500 px-4 py-2 font-medium">
@@ -53,7 +53,7 @@ export function TodayView() {
               </ul>
             </>
           ) : (
-            <p className="h-display text-5xl">All done for today.</p>
+            <p className="h-display text-3xl text-white">All done for today.</p>
           )}
         </section>
 
@@ -70,7 +70,7 @@ export function TodayView() {
       </div>
 
       {late.length > 0 && (
-        <p role="status" className="flex items-start gap-3 rounded-2xl border border-ink bg-lime p-4 font-body text-lg">
+        <p role="status" className="flex items-start gap-3 rounded-2xl bg-lime px-4 py-3">
           <AlertIcon className="mt-1 shrink-0" />
           <span>
             Not logged yet: {late.map(({ med, slot }) => `${med.generic} (${slot.label.toLowerCase()})`).join(", ")}.
@@ -79,9 +79,9 @@ export function TodayView() {
         </p>
       )}
 
-      <section aria-labelledby="sched-h">
-        <h2 id="sched-h" className="h-display mb-4 text-4xl">Your schedule</h2>
-        <div className="grid grid-cols-1 gap-4 @2xl:grid-cols-2 @6xl:grid-cols-5">
+      <section aria-labelledby="sched-h" className="card p-6 @3xl:p-7">
+        <h2 id="sched-h" className="h-display mb-4 text-2xl">Your schedule</h2>
+        <div className="grid grid-cols-1 gap-3 @2xl:grid-cols-2 @6xl:grid-cols-5">
           {SLOTS.map((s) => (
             <SlotColumn key={s.slot} slot={s.slot} label={s.label} hour={s.hour}
               meds={medsIn(record.meds, s.slot)} current={next?.slot === s.slot} />
@@ -96,7 +96,7 @@ function SlotColumn({ slot, label, hour, meds, current }: { slot: Slot; label: s
   const { doses, logDose } = useStore();
   const prn = slot === "as_needed";
   return (
-    <div className={`flex min-w-0 flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-white shadow-glass"}`}>
+    <div className={`flex min-w-0 flex-col gap-3 rounded-3xl p-4 ${current ? "bg-sky-100 ring-2 ring-sky-700" : "bg-paper"}`}>
       <p className="flex items-baseline justify-between gap-2">
         <span className="text-xl font-bold">{label}</span>
         {hour !== undefined && <span className="text-ink/75">{slotTime(hour)}</span>}
@@ -144,7 +144,7 @@ function Ring({ taken, due }: { taken: number; due: number }) {
         <circle cx="60" cy="60" r={r} fill="none" stroke="#2457DB" strokeWidth="12" strokeLinecap="round"
           strokeDasharray={c} strokeDashoffset={c * (1 - pct)} className="transition-[stroke-dashoffset] duration-700" />
       </svg>
-      <span className="h-display absolute inset-0 grid place-items-center text-4xl">{taken}/{due}</span>
+      <span className="h-display absolute inset-0 grid place-items-center text-3xl tabular-nums">{taken}/{due}</span>
     </div>
   );
 }
