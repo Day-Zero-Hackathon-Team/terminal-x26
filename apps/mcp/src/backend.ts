@@ -1,6 +1,6 @@
 // Data access for the tools. Tools only talk HTTP to apps/server (BUILD_PLAN 7:
 // "Yusuf's tools only call HTTP; they never import server code").
-// Until Dilan's endpoints exist, DAYONE_DATA_SOURCE=auto falls back to a local
+// Until Dilan's endpoints exist, HALO_DATA_SOURCE=auto falls back to a local
 // fixture engine when the server can't be reached. Set it to "server" for the demo.
 
 import type {
@@ -21,7 +21,7 @@ export interface Backend {
   voiceEvent(e: Omit<VoiceEvent, "id" | "at">): Promise<void>;
 }
 
-/** Thrown when the Day One server can't be reached at all (not for 4xx/5xx). */
+/** Thrown when the Halo server can't be reached at all (not for 4xx/5xx). */
 export class OfflineError extends Error {
   constructor(cause?: unknown) {
     super(OFFLINE);
@@ -39,7 +39,7 @@ export class TimeoutError extends Error {
 
 class HttpStatusError extends Error {
   constructor(public status: number, public body: any, path: string) {
-    super(`Day One server returned ${status} for ${path}`);
+    super(`Halo server returned ${status} for ${path}`);
   }
 }
 
@@ -66,7 +66,7 @@ export class HttpBackend implements Backend {
 
   async record() {
     const r = await this.call<DischargeRecord | null>("/api/discharge");
-    if (!r) throw new Error("No discharge papers are loaded yet. Open Day One and load your papers first.");
+    if (!r) throw new Error("No discharge papers are loaded yet. Open Halo and load your papers first.");
     return r;
   }
 
@@ -130,7 +130,7 @@ class AutoBackend implements Backend {
     } catch (err) {
       if (!(err instanceof OfflineError)) throw err;
       if (!this.warned) {
-        console.error("[dayone] server unreachable, answering from fixture (DAYONE_DATA_SOURCE=auto)");
+        console.error("[halo] server unreachable, answering from fixture (HALO_DATA_SOURCE=auto)");
         this.warned = true;
       }
       return fn(this.fixture);
@@ -152,8 +152,8 @@ class AutoBackend implements Backend {
 }
 
 export function makeBackend(env = process.env): Backend {
-  const base = env.DAYONE_SERVER_URL || "http://localhost:8787";
-  const mode = (env.DAYONE_DATA_SOURCE || "auto").toLowerCase();
+  const base = env.HALO_SERVER_URL || "http://localhost:8787";
+  const mode = (env.HALO_DATA_SOURCE || "auto").toLowerCase();
   const http = new HttpBackend(base);
   if (mode === "server") return http;
   const fixture = new FixtureBackend();

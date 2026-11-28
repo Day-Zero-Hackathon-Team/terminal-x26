@@ -2,7 +2,7 @@
 
 > **Applies to Halo, the discharge-papers voice app** ([`BUILD_PLAN.md`](BUILD_PLAN.md)). It was first written for the HALO concept, so read it with these swaps: *circling* → selecting a section or a line of the original sheet; `circle_element` → not needed (VoiceOS answers already highlight their source lines); `ui.circle` → `ui.highlight`. Everything else (tokens, Comfort settings, reading mode, read aloud, contrast, colour vision, keyboard access, health-safe content, QA) applies as written. **Colour rule:** we use the HALO palette only. Warnings and dose conflicts get **no red**; they use Ink and Lime plus an alert icon and words ("Check dose", "Call 911"), which also satisfies "never colour alone".
 
-> HALO grew out of Day One, a **healthcare app**. Our users include older adults, people with low vision, colour-blind people, people with tremors or limited hand movement, and people who are tired, sick or stressed. Accessibility is **part of the product, not polish**, and it makes a strong demo moment ("Hey, make the text bigger").
+> Halo is a **healthcare app**. Our users include older adults, people with low vision, colour-blind people, people with tremors or limited hand movement, and people who are tired, sick or stressed. Accessibility is **part of the product, not polish**, and it makes a strong demo moment ("Hey, make the text bigger").
 >
 > **Target:** WCAG 2.2 Level AA. (Ontario's AODA points organizations at WCAG AA, so this is also the bar a real Toronto health product would have to meet.)
 

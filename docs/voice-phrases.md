@@ -1,4 +1,4 @@
-# Day One: VoiceOS phrase cheat sheet
+# Halo: VoiceOS phrase cheat sheet
 
 Say these exactly in rehearsal. If a phrase routes to the wrong tool, sharpen that tool's
 description in both `apps/mcp/src/tools.ts` and `voiceos.integration.json` (verify.ts checks that they match).
@@ -18,4 +18,4 @@ description in both `apps/mcp/src/tools.ts` and `voiceos.integration.json` (veri
 | 11 | "Can I take a bath?" | `ask_discharge_papers` | "From your papers" + line 19 |
 
 Backups if ASR mishears a drug: say the brand name ("Lasix", "Coreg").
-`asr.vocabulary` holds the 7 demo generics + "Day One", "BID", "PRN" (the host honours about 10 terms).
+`asr.vocabulary` holds the 7 demo generics + "Halo", "BID", "PRN" (the host honours about 10 terms).

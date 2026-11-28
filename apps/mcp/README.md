@@ -1,4 +1,4 @@
-# apps/mcp — Day One VoiceOS integration
+# apps/mcp — Halo VoiceOS integration
 
 Local-mcp server (bun, stdio) with the 8 tools from `BUILD_PLAN.md` §4.4. Tools only call
 `apps/server` over HTTP; they hold no state.
@@ -27,12 +27,12 @@ bunx @voiceos/integration-sdk validate voiceos.integration.json
 
 Never write to stdout in this folder. stdout is the MCP channel.
 
-## Data source (`DAYONE_DATA_SOURCE` preference)
+## Data source (`HALO_DATA_SOURCE` preference)
 
 | Value | Behaviour |
 |---|---|
-| `auto` (default) | Calls `DAYONE_SERVER_URL`; if it can't connect, answers from the fixture and logs that once |
-| `server` | Server only; if it's down, tools say "Day One isn't running on this computer…" |
+| `auto` (default) | Calls `HALO_SERVER_URL`; if it can't connect, answers from the fixture and logs that once |
+| `server` | Server only; if it's down, tools say "Halo isn't running on this computer…" |
 | `fixture` | Fixture only (used by `verify.ts`) |
 
 **Set it to `server` before rehearsals**, so a dead server can't hide behind fixture answers.

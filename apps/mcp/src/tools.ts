@@ -326,7 +326,7 @@ const askDischargePapers: ToolDef = {
   name: "ask_discharge_papers",
   title: "Ask your papers",
   description:
-    "Use when the user asks any other question about their discharge papers or home care that the other Day One tools don't cover, like 'Can I drink alcohol?', 'Can I shower?', 'Can I drive?', or diet and activity questions. Answers only from the papers, with the source lines." +
+    "Use when the user asks any other question about their discharge papers or home care that the other Halo tools don't cover, like 'Can I drink alcohol?', 'Can I shower?', 'Can I drive?', or diet and activity questions. Answers only from the papers, with the source lines." +
     SAY,
   input: { question: z.string().min(1).describe("The user's question in their own words") },
   async run({ question }, api) {

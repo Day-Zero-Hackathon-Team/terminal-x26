@@ -80,4 +80,4 @@ export function joinOr(items: string[]): string {
 
 export const ASK_CARE_TEAM = "Your papers don't say. Please ask your care team.";
 export const OFFLINE =
-  "Day One isn't running on this computer. Open the Day One app and try again.";
+  "Halo isn't running on this computer. Open the Halo app and try again.";

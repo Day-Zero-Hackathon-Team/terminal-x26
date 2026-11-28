@@ -61,10 +61,10 @@ console.error("\nMCP handshake (fixture data)");
 const transport = new StdioClientTransport({
   command: "bun",
   args: [join(dir, "server.ts")],
-  env: { ...(process.env as Record<string, string>), DAYONE_DATA_SOURCE: "fixture" },
+  env: { ...(process.env as Record<string, string>), HALO_DATA_SOURCE: "fixture" },
   stderr: "ignore",
 });
-const client = new Client({ name: "dayone-verify", version: "0.0.0" });
+const client = new Client({ name: "halo-verify", version: "0.0.0" });
 await client.connect(transport);
 
 const { tools } = await client.listTools();

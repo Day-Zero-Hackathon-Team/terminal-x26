@@ -1,24 +1,24 @@
 {
   "schemaVersion": 1,
-  "id": "com.dayzero.dayone",
+  "id": "com.dayzero.halo",
   "version": "0.1.0",
-  "name": "Day One",
+  "name": "Halo",
   "summary": "Ask about your hospital discharge papers and medicines by voice.",
-  "description": "Day One reads the discharge papers you loaded in the Day One app and answers questions about your medicines, schedule, warning signs and home care. Every answer comes from your own papers. Prototype, not medical advice. Follow your care team.",
+  "description": "Halo reads the discharge papers you loaded in the Halo app and answers questions about your medicines, schedule, warning signs and home care. Every answer comes from your own papers. Prototype, not medical advice. Follow your care team.",
   "categories": ["health"],
   "publisher": { "id": "dayzero", "name": "Day Zero" },
   "runtime": { "kind": "local-mcp", "command": "bun", "args": ["server.ts"] },
   "permissions": [{ "kind": "network", "domains": ["localhost"] }],
   "preferences": [
     {
-      "name": "DAYONE_SERVER_URL",
-      "title": "Day One server",
-      "description": "Where the Day One app's server runs.",
+      "name": "HALO_SERVER_URL",
+      "title": "Halo server",
+      "description": "Where the Halo app's server runs.",
       "type": "text",
       "default": "http://localhost:8787"
     },
     {
-      "name": "DAYONE_DATA_SOURCE",
+      "name": "HALO_DATA_SOURCE",
       "title": "Data source",
       "description": "Auto uses the server and falls back to built-in sample papers if it isn't running. Use Server for the demo.",
       "type": "select",
@@ -31,7 +31,7 @@
     }
   ],
   "asr": {
-    "vocabulary": ["Furosemide", "Carvedilol", "Lisinopril", "Clopidogrel", "Rosuvastatin", "Nitroglycerin", "Naproxen", "Day One", "BID", "PRN"]
+    "vocabulary": ["Furosemide", "Carvedilol", "Lisinopril", "Clopidogrel", "Rosuvastatin", "Nitroglycerin", "Naproxen", "Halo", "BID", "PRN"]
   },
   "tools": [
     {
@@ -110,7 +110,7 @@
     {
       "name": "ask_discharge_papers",
       "title": "Ask your papers",
-      "description": "Use when the user asks any other question about their discharge papers or home care that the other Day One tools don't cover, like 'Can I drink alcohol?', 'Can I shower?', 'Can I drive?', or diet and activity questions. Answers only from the papers, with the source lines. Read the `say` field to the user in plain words; don't add medical advice.",
+      "description": "Use when the user asks any other question about their discharge papers or home care that the other Halo tools don't cover, like 'Can I drink alcohol?', 'Can I shower?', 'Can I drive?', or diet and activity questions. Answers only from the papers, with the source lines. Read the `say` field to the user in plain words; don't add medical advice.",
       "inputSchema": {
         "type": "object",
         "properties": {

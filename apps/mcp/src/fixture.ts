@@ -1,5 +1,5 @@
 // Local stand-in for apps/server, used only until Dilan's endpoints are up
-// (or with DAYONE_DATA_SOURCE=fixture in verify.ts). It reads the shared
+// (or with HALO_DATA_SOURCE=fixture in verify.ts). It reads the shared
 // fixtures/record.json if it exists, else apps/mcp/fixtures/record.dev.json.
 // Deliberately simple: no Claude, keyword matching only, in-memory dose log.
 
