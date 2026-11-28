@@ -23,7 +23,8 @@ function syllables(word: string): number {
 }
 
 export function readingGrade(texts: string[], skip: Set<string> = new Set()): number {
-  const text = texts.join(" ");
+  // Each bullet ends a sentence, even without a full stop; otherwise bullets merge into one huge "sentence".
+  const text = texts.map((t) => (/[.!?]\s*$/.test(t.trim()) ? t.trim() : `${t.trim()}.`)).join(" ");
   const sentences = Math.max(1, text.split(/[.!?]+(?:\s|$)/).filter((s) => s.trim()).length);
   const words = text.split(/\s+/).map((w) => w.replace(/[^A-Za-z'-]/g, "")).filter((w) => w && !skip.has(w.toLowerCase()));
   if (!words.length) return 0;
