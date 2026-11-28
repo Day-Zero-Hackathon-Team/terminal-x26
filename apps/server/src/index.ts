@@ -33,7 +33,7 @@ app.get("/api/health", (_req, res) =>
 app.get("/api/discharge", (_req, res) => res.json(state.record));
 
 app.post("/api/discharge", (_req, res) => {
-  // TODO(dilan): line numbering -> Claude extraction -> enrichment -> safety check (section 5).
+  // TODO(dilan): line numbering -> Nemotron extraction -> enrichment -> safety check (section 5).
   res.status(501).json({ error: "not_implemented" });
 });
 
