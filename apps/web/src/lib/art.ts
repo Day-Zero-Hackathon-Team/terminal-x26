@@ -7,4 +7,7 @@ export const ART = {
   steps: "/img/steps-flow.webp",
   desk: "/img/desk-papers.webp",
   wordmark: "/img/hero-wordmark.webp",
+  /** Landing intro: 7.8 s brand clip (muted MP4, much lighter than the 24 MB GIF) and its first frame. */
+  introVideo: "/video/halo-intro.mp4",
+  introPoster: "/img/halo-intro-poster.webp",
 } as const;
