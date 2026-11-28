@@ -1,0 +1,175 @@
+import "dotenv/config";
+import { createServer } from "node:http";
+import { randomUUID } from "node:crypto";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
+import express, { type RequestHandler } from "express";
+import cors from "cors";
+import type { Bullet, MedNotFound, Sample, ServerStatus, SummaryKey, VoiceEvent } from "@halo/shared";
+import { ROOT, save, state } from "./store.js";
+import { attachWs, broadcast } from "./ws.js";
+import { hasKey, MODELS } from "./llm.js";
+import { ask, CARE_TEAM } from "./qa.js";
+import { checkSymptom } from "./symptoms.js";
+import { adherence, dosesOn, makeDose, nextDose, today } from "./schedule.js";
+import { lookupTerm } from "./terms.js";
+import { localDate, TZ } from "./time.js";
+
+const PORT = Number(process.env.PORT ?? 8787);
+const DEMO_KEY = process.env.HALO_DEMO_KEY ?? "";
+const app = express();
+app.use(cors());
+app.use(express.json({ limit: "20mb" }));
+
+const sample = (id: string, title: string, file: string): Sample => ({
+  id,
+  title,
+  text: readFileSync(resolve(ROOT, "data/samples", file), "utf8"),
+});
+const SAMPLES: Sample[] = [sample("heart-failure", "Heart failure (Margaret Ellis)", "heart-failure.txt")];
+
+const SUMMARY_KEYS: SummaryKey[] = ["stay", "meds", "home", "followups", "warnings", "questions"];
+
+const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+
+/**
+ * If HALO_DEMO_KEY is set, routes only VoiceOS calls must send `x-halo-key` (BUILD_PLAN 5.2).
+ * Routes the web app also uses stay open, since the browser has no way to hold the key.
+ */
+const mcpOnly: RequestHandler = (req, res, next) => {
+  if (!DEMO_KEY || req.get("x-halo-key") === DEMO_KEY) return next();
+  res.status(401).json({ error: "bad_demo_key" });
+};
+
+const noRecord = (res: express.Response) => res.status(404).json({ error: "no_record" });
+
+// ---- 5.2 ----
+
+app.get("/api/health", (_req, res) => res.json({ ok: true }));
+
+app.get("/api/status", (_req, res) => {
+  // TODO(dilan): swap the placeholder for packages/db status() once Yusuf pushes it.
+  const notYet = { ready: false, rows: 0 };
+  const body: ServerStatus = {
+    llm: hasKey(),
+    dbs: { drugs: notYet, terms: notYet, hospital: notYet },
+    vision: hasKey() && Boolean(MODELS.vision),
+  };
+  res.json(body);
+});
+
+app.get("/api/samples", (_req, res) => res.json(SAMPLES));
+
+app.post("/api/jobs", (_req, res) => {
+  // TODO(dilan): Scan -> number lines -> Extract -> Lookup -> Simplify -> Safety (section 6).
+  res.status(501).json({ error: "not_implemented" });
+});
+
+app.get("/api/jobs/:id", (_req, res) => res.status(404).json({ error: "not_found" }));
+
+app.get("/api/discharge", (_req, res) => res.json(state.record));
+
+app.get("/api/summary/:section", mcpOnly, (req, res) => {
+  const key = req.params.section as SummaryKey;
+  const r = state.record;
+  if (!SUMMARY_KEYS.includes(key)) return res.status(404).json({ error: "unknown_section", sections: SUMMARY_KEYS });
+  if (!r) return noRecord(res);
+  // `?readAloud=1` (the read_summary tool): the web app highlights each bullet as VoiceOS reads it.
+  if (req.query.readAloud && key !== "questions") broadcast({ type: "ui.readAloud", section: key });
+  if (key === "warnings") return res.json(r.warnings);
+  if (key === "questions") return res.json(r.questionsForDoctor);
+  const section = r.sections.find((s) => s.key === key);
+  if (section) return res.json(section.bullets satisfies Bullet[]);
+  // Section failed the safety check: hand back the original lines so callers can say "ask your care team".
+  const fallback = r.fallbacks.find((f) => f.key === key);
+  res.json(fallback ? { fallback: true, original: fallback.original, says: CARE_TEAM } : []);
+});
+
+app.get("/api/meds", (req, res) => {
+  const status = String(req.query.status ?? "all");
+  const meds = state.record?.meds ?? [];
+  res.json(status === "all" ? meds : meds.filter((m) => m.status === status));
+});
+
+app.get("/api/meds/:name", (req, res) => {
+  const q = norm(req.params.name);
+  const meds = state.record?.meds ?? [];
+  // TODO(dilan): also match drug_aliases from packages/db (coreg -> carvedilol).
+  const hit =
+    meds.find((m) => norm(m.name) === q || norm(m.generic) === q) ??
+    meds.find((m) => norm(m.name).includes(q) || norm(m.generic).includes(q) || q.includes(norm(m.generic)));
+  if (hit) return res.json(hit);
+  const body: MedNotFound = { error: "not_found", closeMatches: meds.map((m) => m.generic) };
+  res.status(404).json(body);
+});
+
+const nowFrom = (q: unknown) => {
+  const d = q ? new Date(String(q)) : new Date();
+  return Number.isNaN(d.getTime()) ? new Date() : d;
+};
+
+app.get("/api/schedule/next", (req, res) => res.json(nextDose(state.record, state.doses, nowFrom(req.query.now))));
+
+app.get("/api/schedule/today", (req, res) => res.json(today(state.record, state.doses, nowFrom(req.query.now))));
+
+app.get("/api/terms/:term", (req, res) => {
+  const t = lookupTerm(state.record, req.params.term);
+  if (t) return res.json(t);
+  res.status(404).json({ error: "not_found" });
+});
+
+app.post("/api/ask", async (req, res) => {
+  const question = String(req.body?.question ?? "").trim();
+  if (!question) return res.status(400).json({ error: "question is required" });
+  if (!state.record) return noRecord(res);
+  res.json(await ask(state.record, question));
+});
+
+app.post("/api/warnings/check", mcpOnly, async (req, res) => {
+  const symptom = String(req.body?.symptom ?? "").trim();
+  if (!symptom) return res.status(400).json({ error: "symptom is required" });
+  if (!state.record) return noRecord(res);
+  res.json(await checkSymptom(state.record, symptom));
+});
+
+app.post("/api/doses", (req, res) => {
+  const log = makeDose(state.record, req.body ?? {});
+  if (typeof log === "string") return res.status(400).json({ error: log });
+  state.doses.push(log);
+  save();
+  const adh = adherence(state.record, state.doses, new Date(log.takenAt));
+  broadcast({ type: "dose.logged", log, adherence: adh });
+  res.json({ log, adherence: adh });
+});
+
+// Not in 5.2, but apps/web calls it for today's check marks.
+app.get("/api/doses", (req, res) => {
+  const ymd = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? "")) ? String(req.query.date) : localDate(new Date());
+  res.json(dosesOn(state.doses, ymd));
+});
+
+app.post("/api/voice-event", mcpOnly, (req, res) => {
+  const event: VoiceEvent = { ...req.body, id: randomUUID(), at: Date.now() };
+  broadcast({ type: "voice.event", event });
+  if (event.sources?.length) broadcast({ type: "ui.highlight", sources: event.sources });
+  res.json({ ok: true });
+});
+
+app.use("/api", (_req, res) => res.status(404).json({ error: "unknown_route" }));
+
+// ---- The built web app (one Railway service serves everything, BUILD_PLAN 3) ----
+const WEB_DIST = resolve(ROOT, "apps/web/dist");
+if (existsSync(WEB_DIST)) {
+  app.use(express.static(WEB_DIST));
+  // Client-side routes fall back to index.html.
+  app.get(/^\/(?!api\/|ws$).*/, (_req, res) => res.sendFile(resolve(WEB_DIST, "index.html")));
+}
+
+const server = createServer(app);
+attachWs(server);
+server.listen(PORT, () => {
+  console.log(`Halo server on http://localhost:${PORT} (ws at /ws), record: ${state.record?.id ?? "none"}, tz: ${TZ}`);
+  if (existsSync(WEB_DIST)) console.log(`Serving the web app from ${WEB_DIST}`);
+  if (!hasKey()) console.warn("NVIDIA_API_KEY not set: Nemotron calls (jobs, /api/ask) will fail until you add it to apps/server/.env");
+  if (DEMO_KEY) console.log("HALO_DEMO_KEY set: VoiceOS-only routes require x-halo-key");
+});

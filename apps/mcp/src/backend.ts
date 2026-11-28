@@ -101,7 +101,7 @@ export class HttpBackend implements Backend {
     }
   }
 
-  // Server caps Claude at 8 s; give the round trip a little headroom.
+  // Server caps the model call at 8 s; give the round trip a little headroom.
   ask(question: string) {
     return this.call<AskResult>("/api/ask", { method: "POST", body: JSON.stringify({ question }) }, 9500);
   }

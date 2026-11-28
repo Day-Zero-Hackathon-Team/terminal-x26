@@ -101,11 +101,11 @@ The lasso is a drag gesture, which is hard with tremors, arthritis or a switch d
 - Board = `<section aria-label="Board">` with an `aria-live="polite"` region: *"New answer: Focus jumped after deep work moved to mornings."*
 - Cards are `<article>` with real `<h3>` headings. Buttons are `<button>` with text, and icon-only buttons get an `aria-label`.
 - The lasso `<canvas>` is `aria-hidden`; the selection tray announces *"Circled: Focus hours chart."*
-- Circled images get **AI alt text** from the Claude vision call (add `altText` to the `/api/ask` response).
+- Circled images get **AI alt text** from the Nemotron Super VL vision call (add `altText` to the `/api/ask` response).
 - **Captions:** the toast shows the transcript of what VoiceOS heard and the spoken answer as text, for Deaf and hard-of-hearing users. Toasts don't auto-dismiss in under 10s and pause on hover or focus (WCAG 2.2.1).
 
 ### 3.8 Health-safe content (MUST for a healthcare app)
-- Claude system prompt: *"Use plain language (grade 6–8 reading level), short sentences, define medical terms. Never diagnose; suggest talking to a clinician for medical decisions."*
+- Model system prompt: *"Use plain language (grade 6–8 reading level), short sentences, define medical terms. Never diagnose; suggest talking to a clinician for medical decisions."*
 - A persistent small footer reads "Halo explains, it doesn't diagnose."
 - Confirm before anything destructive ("Delete this card?") by voice and on screen.
 - Health info stays local (localhost, `data.json`). Never put patient text in URLs or logs.

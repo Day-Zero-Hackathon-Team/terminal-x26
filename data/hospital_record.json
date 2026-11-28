@@ -1,0 +1,13 @@
+{
+  "_note": "Synthetic prior medication list for the demo patient. Not a real person. Carvedilol is 25 mg here on purpose (the paper says 12.5 mg) so the conflict demo works.",
+  "patient": { "name": "Margaret Ellis", "dob": "1951-03-14", "mrn": "SYN-000417" },
+  "asOf": "2026-09-10",
+  "meds": [
+    { "generic": "carvedilol", "dose": "25 mg", "freq": "BID" },
+    { "generic": "lisinopril", "dose": "10 mg", "freq": "daily" },
+    { "generic": "clopidogrel", "dose": "75 mg", "freq": "daily" },
+    { "generic": "rosuvastatin", "dose": "20 mg", "freq": "qHS" },
+    { "generic": "nitroglycerin", "dose": "0.4 mg", "freq": "PRN chest pain" },
+    { "generic": "naproxen", "dose": "500 mg", "freq": "BID" }
+  ]
+}

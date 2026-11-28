@@ -1,7 +1,7 @@
 // Local stand-in for apps/server, used only until Dilan's endpoints are up
 // (or with HALO_DATA_SOURCE=fixture in verify.ts). It reads the shared
 // fixtures/record.json if it exists, else apps/mcp/fixtures/record.dev.json.
-// Deliberately simple: no Claude, keyword matching only, in-memory dose log.
+// Deliberately simple: no model calls, keyword matching only, in-memory dose log.
 
 import { existsSync, readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";

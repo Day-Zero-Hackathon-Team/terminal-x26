@@ -25,8 +25,8 @@ Nothing is said without a source. Anything the papers don't cover gets *"Your pa
 | In (built today) | Out |
 |---|---|
 | **Photo-first input** (phone camera, 1–10 pages), paste text, sample picker, PDF with a text layer | Accounts, auth, multi-patient history |
-| **The pipeline:** Scan → Extract → Lookup → Simplify → Safety checker → Read-aloud, with a live progress screen, **under 60 s** with parallel Claude calls | A full agent-conversation log, signed receipts, per-call model lists |
-| Source ids on everything (`p1:L14`, `drug:furosemide`, `term:BID`, `record:carvedilol`) | Local or GPU models: Claude through the Anthropic API only |
+| **The pipeline:** Scan → Extract → Lookup → Simplify → Safety checker → Read-aloud, with a live progress screen, **under 60 s** with parallel Nemotron calls | A full agent-conversation log, signed receipts, per-call model lists |
+| Source ids on everything (`p1:L14`, `drug:furosemide`, `term:BID`, `record:carvedilol`) | Local or GPU models: Nemotron through NVIDIA's hosted API only |
 | Safety checker with retries (max 2, only failing sections), then **fallback to the original** | Docker images, replaying recorded responses |
 | Summary sections, "Where does this come from?" panel, "When to get help" card, med schedule, **"Compared with your hospital record" table**, questions for the doctor | |
 | **Read-aloud** with bullet and word highlighting (browser speech) | |
@@ -34,7 +34,7 @@ Nothing is said without a source. Anything the papers don't cover gets *"Your pa
 | A short **agent activity feed** (handoff, critique, retry, fallback) on the progress screen | |
 | The **Halo brand**: HALO palette, Instrument Serif + Geist, the Halo Figma screens (README → Design), Larger-text toggle and the rest of `ACCESSIBILITY.md` | |
 
-> **Ask the organisers at 10:00:** can we reuse synthetic sample discharge sheets, a medical-terms CSV (~200 terms) and a common-drugs list (~220 drugs) that we wrote before today, since they are data, not code? If not, write two new sheets, a ~60-term CSV and a ~40-drug list today (30 min with Claude). The seed scripts in section 4.3 are written today.
+> **Ask the organisers at 10:00:** can we reuse synthetic sample discharge sheets, a medical-terms CSV (~200 terms) and a common-drugs list (~220 drugs) that we wrote before today, since they are data, not code? If not, write two new sheets, a ~60-term CSV and a ~40-drug list today (30 min with an AI assistant). The seed scripts in section 4.3 are written today.
 
 ---
 
@@ -44,7 +44,7 @@ Nothing is said without a source. Anything the papers don't cover gets *"Your pa
  Phone / laptop browser ──HTTPS + WSS──▶  Railway service "halo"
    (apps/web, served by the server)        apps/server (Node 24, Express + ws, $PORT)
                                             • job pipeline: Scan → Extract → Lookup → Simplify → Safety
-                                            • Claude (Sonnet for ingest, Haiku for voice Q&A)
+                                            • Nemotron (Ultra for text, Super VL for photos, Lightning for voice Q&A)
                                             • serves apps/web/dist as static files
                                             • reads 3 SQLite DBs + writes state, all on the volume
                                                       │
@@ -72,13 +72,13 @@ Nothing is said without a source. Anything the papers don't cover gets *"Your pa
 | Piece | Choice | Why |
 |---|---|---|
 | Monorepo | npm workspaces, TypeScript everywhere | |
-| `apps/server` | Node 24, Express + `ws`, `@anthropic-ai/sdk`, run with `tsx` | |
+| `apps/server` | Node 24, Express + `ws`, `openai` client pointed at `https://integrate.api.nvidia.com/v1`, run with `tsx` | NVIDIA's hosted API is OpenAI-compatible and free for developers |
 | `packages/db` | **`node:sqlite`** (built into Node 24, `DatabaseSync`) + `fflate` (unzip Synthea) | No native build step on Railway. If `node:sqlite` misbehaves, swap in `better-sqlite3`; the API is nearly identical |
-| Models | `claude-sonnet-5-5` for Scan / Extract / Simplify / Safety, `claude-haiku-5-5` for voice Q&A and symptom matching | Voice answers have to fit a voice turn |
+| Models | `nvidia/nemotron-3.5-super-vl-120b-a12b` for Scan (photos only), `nvidia/nemotron-3-ultra-550b-a55b` for Extract / Simplify / Safety, `nvidia/nemotron-3.5-lightning-30b-a3b` for voice Q&A and symptom matching. All three set in `.env` | Ultra is text-only, so photos go through Super VL first. Ultra is a reasoning model: give it a generous `max_tokens`. Voice answers have to fit a voice turn |
 | `apps/mcp` | **bun**, `bunx @voiceos/integration-sdk init "Halo" --template fetch-and-show-list`, `@modelcontextprotocol/sdk`, `zod` | All VoiceOS examples use bun |
 | `apps/web` | Vite + React + TS + Tailwind, built to `apps/web/dist` | |
 | Deploy | Railway, one service, one volume, `railway.json` in the repo | |
-| Secrets | `ANTHROPIC_API_KEY` in Railway variables and in a gitignored `apps/server/.env` | The MCP process never needs it |
+| Secrets | `NVIDIA_API_KEY` (build.nvidia.com; one key covers all three models) in Railway variables and in a gitignored `apps/server/.env` | The MCP process never needs it |
 
 ---
 
@@ -108,7 +108,7 @@ CREATE TABLE drugs (
   boxed_warning  TEXT,
   route          TEXT,
   openfda_set_id TEXT,
-  plain_purpose  TEXT,                     -- one plain sentence, written by Claude on first use, then cached
+  plain_purpose  TEXT,                     -- one plain sentence, written by the model on first use, then cached
   fetched_at     TEXT
 );
 CREATE TABLE drug_aliases (                -- brand and spelling variants → generic
@@ -197,7 +197,7 @@ Rules:
 }
 ```
 
-Railway variables: `ANTHROPIC_API_KEY`, `DB_DIR=/data`, `OPENFDA_API_KEY` (optional), `HALO_DEMO_KEY` (optional shared header for the MCP → server calls). Node 24 comes from `"engines": { "node": "24.x" }` in the root `package.json`. Generate a `*.up.railway.app` domain and put it in the MCP manifest (section 5.5).
+Railway variables: `NVIDIA_API_KEY`, `DB_DIR=/data`, `OPENFDA_API_KEY` (optional), `HALO_DEMO_KEY` (optional shared header for the MCP → server calls). Node 24 comes from `"engines": { "node": "24.x" }` in the root `package.json`. Generate a `*.up.railway.app` domain and put it in the MCP manifest (section 5.5).
 
 ---
 
@@ -257,7 +257,7 @@ type VoiceEvent = { id: string; at: number; tool: string; question?: string; ans
 | Method | Path | Body → Response | Used by |
 |---|---|---|---|
 | GET | `/api/health` | → `200 { ok: true }` as soon as the server listens | Railway |
-| GET | `/api/status` | → `{ claude: bool, dbs: status(), vision: bool }` | web |
+| GET | `/api/status` | → `{ llm: bool, dbs: status(), vision: bool }` | web |
 | GET | `/api/samples` | → `{ id, title, text }[]` | web |
 | POST | `/api/jobs` | `{ text } \| { images: string[] } \| { sample }` → `{ id }` (progress over WS) | web |
 | GET | `/api/jobs/:id` | → `{ status, steps, messages, record? , rescan? }` | web (reconnect) |
@@ -268,7 +268,7 @@ type VoiceEvent = { id: string; at: number; tool: string; question?: string; ans
 | GET | `/api/schedule/next?now=ISO` | → `{ slot, at, meds, overdue }` | mcp, web |
 | GET | `/api/schedule/today` | → slots with meds and taken / not taken | web |
 | GET | `/api/terms/:term` | → `{ term, meaning, plain }` from `medical_terms.db`, or 404 | mcp, web |
-| POST | `/api/ask` | `{ question }` → `{ answered, answer, sources }` (Haiku, 8 s cap) | mcp, web |
+| POST | `/api/ask` | `{ question }` → `{ answered, answer, sources }` (Lightning, 8 s cap) | mcp, web |
 | POST | `/api/warnings/check` | `{ symptom }` → `{ matched: Warning[], action, says }` | mcp |
 | POST | `/api/doses` | `{ generic, takenAt?, slot? }` → `{ log, adherence: { taken, due } }` | mcp, web |
 | POST | `/api/voice-event` | `VoiceEvent` minus id/at → `{ ok }` (broadcast) | mcp |
@@ -346,17 +346,17 @@ The manifest in `apps/mcp` today allows only `localhost`; add the real Railway d
 
 | # | Step | How | Notes |
 |---|---|---|---|
-| 1 | **Scan** (photos only) | One Sonnet vision call per page, in parallel → transcribed text + `unreadable?: reason` | Unreadable page → `job.rescan` "please retake page 2 (blurry)". Text and text-layer PDFs skip this step |
+| 1 | **Scan** (photos only) | One Super VL vision call per page, in parallel → transcribed text + `unreadable?: reason` | Unreadable page → `job.rescan` "please retake page 2 (blurry)". Text and text-layer PDFs skip this step |
 | 2 | **Number lines** (code) | Split pages (`--- page 2 ---` or form feed) and lines → `Line[]` with `pN:LX` | |
-| 3 | **Extract** | One Sonnet call, forced tool use → patient, dates, diagnoses, meds (dose copied exactly), follow-ups, warning signs, restrictions, unknown terms, each with `sources` | Code check: every med's dose string appears on its source line, otherwise one re-extract of that med |
+| 3 | **Extract** | One Ultra call, JSON output → patient, dates, diagnoses, meds (dose copied exactly), follow-ups, warning signs, restrictions, unknown terms, each with `sources` | Code check: every med's dose string appears on its source line, otherwise one re-extract of that med |
 | 4 | **Lookup** (code + SQL, no LLM) | `lookupDrugs`, `lookupTerms`, `findPatient` + `activeMeds` → `lookups`, `recordStatus`, `conflict`, `recordOnlyMeds`. `times` from `freq` (daily → morning, BID → morning + evening, TID → + midday, qHS → bedtime, PRN → as needed; slots 08:00 / 13:00 / 18:00 / 21:00) | Unknown drug → `job.message` critique back to Extract to re-check the name once (often a misread) |
-| 5 | **Simplify** | Sonnet, **4 parallel calls** (stay + follow-ups · meds · home · warnings + questions). Grade 6, ≤ 20 words per sentence, every bullet sourced, doses copied exactly, conflicts phrased as "check with your care team". `plain_purpose` for each drug is written here if not cached, then saved with `setPlainPurpose` | |
-| 6 | **Safety checker** | Code: every paper dose appears unchanged, every warning line maps to a `Warning`, every bullet has a valid source, Flesch-Kincaid ≤ 7. Then a **separate** Sonnet call that flags added advice or changed meaning, bullet by bullet, against its sources | Fail → back to Simplify for **only the failing sections**, max 2 retries → still failing → `Fallback` with the original lines |
+| 5 | **Simplify** | Ultra, **4 parallel calls** (stay + follow-ups · meds · home · warnings + questions). Grade 6, ≤ 20 words per sentence, every bullet sourced, doses copied exactly, conflicts phrased as "check with your care team". `plain_purpose` for each drug is written here if not cached, then saved with `setPlainPurpose` | |
+| 6 | **Safety checker** | Code: every paper dose appears unchanged, every warning line maps to a `Warning`, every bullet has a valid source, Flesch-Kincaid ≤ 7. Then a **separate** Ultra call that flags added advice or changed meaning, bullet by bullet, against its sources | Fail → back to Simplify for **only the failing sections**, max 2 retries → still failing → `Fallback` with the original lines |
 | 7 | Save + broadcast | Write `state.json`, emit `discharge.ready` | **Preload the heart-failure sample at boot** so the demo never waits on ingest |
 
-**Q&A** (`/api/ask`): Haiku, with these rules: plain words, ≤ 3 sentences, only from the given lines, cite line ids, `answered: false` if not covered, no new advice. The numbered sheet goes first and is marked for prompt caching. `AbortSignal.timeout(8000)`; on timeout, "I couldn't check your papers in time. Please try again."
+**Q&A** (`/api/ask`): Lightning, with these rules: plain words, ≤ 3 sentences, only from the given lines, cite line ids, `answered: false` if not covered, no new advice. The numbered sheet goes first, since it's identical every call. `AbortSignal.timeout(8000)`; on timeout, "I couldn't check your papers in time. Please try again."
 
-**Symptom match** (`/api/warnings/check`): keyword and number match first (weight + pound/lb, breath, chest pain, faint), then a Haiku fallback that can only *pick from* the existing warnings, never write new ones.
+**Symptom match** (`/api/warnings/check`): keyword and number match first (weight + pound/lb, breath, chest pain, faint), then a Lightning fallback that can only *pick from* the existing warnings, never write new ones.
 
 ---
 
@@ -366,7 +366,7 @@ Design and build in the **Halo Figma file** (<https://www.figma.com/design/5gJBB
 
 | View | Contents |
 |---|---|
-| **Add your papers** | Photo / Text tabs. Photo opens the phone camera, 1–10 pages, thumbnails "Page N", shrunk to 1800 px before upload. Text box (`--- page 2 ---` for a new page), sample picker, **Make it plain**. Rescan message per page. Status pills: Claude, the three DBs (seeding / ready), photo reading |
+| **Add your papers** | Photo / Text tabs. Photo opens the phone camera, 1–10 pages, thumbnails "Page N", shrunk to 1800 px before upload. Text box (`--- page 2 ---` for a new page), sample picker, **Make it plain**. Rescan message per page. Status pills: model, the three DBs (seeding / ready), photo reading |
 | **Working on it** | The five steps (Scan, Extract, Lookup, Simplify, Safety checker) with waiting / running / done / failed / "revision 1", plus a short readable **agent activity feed** from `job.message` ("Safety checker → Simplify: dose changed in 'Your medicines', rewriting") |
 | **Your summary** | Safety banner (passed, or partial with fallback sections) + reading grade · **Read aloud / Stop** (browser speech, highlights the current bullet and word) · the four sections with a **"Where does this come from?"** toggle on every bullet (paper line, FDA label summary, term meaning, hospital-record entry) · fallback cards · questions for your doctor |
 | **Home** | Ask bar · up-next medicines · shortcuts · schedule grid (morning / midday / evening / bedtime / as needed) with check marks from `dose.logged`, adherence ring, next-dose countdown |
@@ -452,7 +452,7 @@ Each person owns their own folders. Section 5 is how the pieces plug together.
 ## 12. Setup checklist (10:00)
 
 - [ ] Organisers: reuse the old synthetic sheets, `medical_terms.csv` and `common_drugs.txt`? yes / no
-- [ ] `ANTHROPIC_API_KEY` shared privately; `.env` in `.gitignore` in the first commit
+- [ ] `NVIDIA_API_KEY` shared privately; `.env` in `.gitignore` in the first commit
 - [ ] Railway project created, GitHub repo connected, **volume attached at `/data`**, `DB_DIR=/data` set
 - [ ] Node 24 on every laptop; Bun on the demo laptop; VoiceOS installed and signed in there
 - [ ] Demo laptop: Yusuf's · Demo phone: ______ · Video owner: Yusuf
