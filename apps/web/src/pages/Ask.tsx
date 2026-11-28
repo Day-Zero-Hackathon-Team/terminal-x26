@@ -51,10 +51,11 @@ export function Ask() {
             <p role="status" className="ai-shimmer-text font-body text-lg">Checking your papers…</p>
           ) : (
             <div key={question} className="space-y-3">
-              <p className="font-body text-lg leading-relaxed">{answer && <StreamText text={answer} animate={fresh} />}</p>
+              {answered && sources.length > 0 && <p className="font-body text-lg leading-relaxed">{answer && <StreamText text={answer} animate={fresh} />}</p>}
+              {/* Not covered: one clear badge, not the same sentence twice. */}
               {!answered || sources.length === 0 ? (
-                <p className="inline-flex items-center gap-2 rounded-full border border-ink bg-lime px-4 py-2 font-semibold motion-safe:animate-fadeup [animation-delay:.7s]">
-                  <AlertIcon /> Your papers don’t say this. Please ask your care team.
+                <p className="inline-flex items-center gap-2 rounded-2xl border border-ink bg-lime px-4 py-2 font-semibold">
+                  <AlertIcon className="shrink-0" /> Your papers don’t say this. Please ask your care team.
                 </p>
               ) : (
                 <>
