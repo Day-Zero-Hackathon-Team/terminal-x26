@@ -4,6 +4,7 @@ import { AskBar } from "../components/AskBar";
 import { OriginalSheet } from "../components/OriginalSheet";
 import { SourceChips } from "../components/Sources";
 import { ReadAloud } from "../components/Speak";
+import { StreamText, isFresh } from "../components/StreamText";
 import { AlertIcon, MicIcon } from "../components/icons";
 
 /** The question, the answer, and the papers with the source line glowing. */
@@ -17,6 +18,7 @@ export function Ask() {
   const answer = typed ? typed.result?.answer : v?.answer;
   const sources = (typed ? typed.result?.sources : v?.sources) ?? [];
   const answered = typed ? typed.result?.answered ?? true : sources.length > 0;
+  const fresh = isFresh(typed ? typed.at : v?.at);
 
   return (
     <div>
@@ -32,19 +34,19 @@ export function Ask() {
             <span className="h-display text-3xl italic leading-tight @3xl:text-4xl">“{question}”</span>
           </p>
           {pending ? (
-            <p role="status" className="font-body text-xl text-ink/75">Checking your papers…</p>
+            <p role="status" className="ai-shimmer-text font-body text-xl">Checking your papers…</p>
           ) : (
-            <>
-              <p className="font-body text-xl leading-relaxed">{answer}</p>
+            <div key={question} className="space-y-4">
+              <p className="font-body text-xl leading-relaxed">{answer && <StreamText text={answer} animate={fresh} />}</p>
               {!answered || sources.length === 0 ? (
-                <p className="inline-flex items-center gap-2 rounded-full border border-ink bg-lime px-4 py-2 font-semibold">
+                <p className="inline-flex items-center gap-2 rounded-full border border-ink bg-lime px-4 py-2 font-semibold motion-safe:animate-fadeup [animation-delay:.7s]">
                   <AlertIcon /> Your papers don’t say this. Please ask your care team.
                 </p>
               ) : (
-                <SourceChips ids={sources} />
+                <div className="motion-safe:animate-fadeup [animation-delay:.7s]"><SourceChips ids={sources} /></div>
               )}
-              {answer && <ReadAloud text={answer} label="Hear the answer" />}
-            </>
+              {answer && <div className="motion-safe:animate-fadeup [animation-delay:.8s]"><ReadAloud text={answer} label="Hear the answer" /></div>}
+            </div>
           )}
         </section>
       )}

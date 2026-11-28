@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { useScrollReveal } from "../lib/reveal";
 import { Link } from "react-router-dom";
 import { useStore } from "../store";
 import { PageHeader } from "../components/Layout";
@@ -34,6 +35,7 @@ export function Summary() {
   const texts = useMemo(() => queue.map((q) => q.text), [queue]);
   const speech = useReadAloud(texts);
 
+  const revealRef = useScrollReveal([!!record]);
   if (!record) return null;
   const { patient, hospital, discharged, attending, check, fallbacks } = record;
   const speakingId = speech.pos ? queue[speech.pos.item]?.id : null;
@@ -48,7 +50,7 @@ export function Summary() {
   const partial = fallbacks.length > 0 || !check.pass;
 
   return (
-    <div>
+    <div ref={revealRef}>
       <PageHeader title="Your summary" eyebrow={patient.name}>
         <p className="mt-3 font-body text-lg text-ink/75">
           {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
@@ -99,7 +101,7 @@ export function Summary() {
         )}
 
         {record.questionsForDoctor.length > 0 && (
-          <section aria-labelledby="q-h">
+          <section data-reveal aria-labelledby="q-h">
             <h2 id="q-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Questions for your doctor</h2>
             <ol className="card list-decimal space-y-2 pl-10 font-body text-lg">
               {record.questionsForDoctor.map((q) => <li key={q}>{q}</li>)}
@@ -113,7 +115,7 @@ export function Summary() {
 
 function SectionBlock({ section, speakingId, word, voiceId }: { section: Section; speakingId: string | null; word: [number, number] | null; voiceId: string | null }) {
   return (
-    <section aria-labelledby={`${section.key}-h`}>
+    <section data-reveal aria-labelledby={`${section.key}-h`}>
       <div className="mb-3 flex flex-wrap items-end justify-between gap-2">
         <h2 id={`${section.key}-h`} className="h-display text-3xl @3xl:text-4xl">{section.title}</h2>
         {section.key === "meds" && <Link to="/medicines" className="font-semibold text-sky-700 underline underline-offset-4">Compare with your hospital record</Link>}
@@ -141,7 +143,7 @@ function BulletRow({ bullet, speaking, word, voice }: { bullet: Bullet; speaking
 
 function FallbackBlock({ fallback, speakingId }: { fallback: Fallback; speakingId: string | null }) {
   return (
-    <section aria-labelledby={`${fallback.key}-h`}>
+    <section data-reveal aria-labelledby={`${fallback.key}-h`}>
       <h2 id={`${fallback.key}-h`} className="h-display mb-3 text-3xl @3xl:text-4xl">{fallback.title}</h2>
       <div className="card border-2 border-ink">
         <p className="mb-4 flex items-start gap-3 rounded-2xl bg-lime p-4 font-body text-lg">

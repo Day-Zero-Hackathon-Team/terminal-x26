@@ -55,7 +55,7 @@ export function AppLayout() {
       <div className={`lg:grid ${showSheet ? "lg:grid-cols-[minmax(0,1fr)_min(26rem,30vw)_min(22rem,24vw)]" : "lg:grid-cols-[minmax(0,1fr)_min(22rem,26vw)]"}`}>
         <main id="main" ref={mainRef} tabIndex={-1} className="@container min-w-0 pb-28 focus:outline-none lg:pb-0">
           <div className="mx-auto max-w-5xl px-4 py-8 sm:px-6 lg:px-10">
-            <Outlet />
+            <div key={pathname} className="motion-safe:animate-fadeup"><Outlet /></div>
             <Footer />
           </div>
         </main>

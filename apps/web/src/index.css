@@ -29,7 +29,7 @@
   .h-display { @apply font-display font-normal tracking-tight; }
   .label { @apply text-sm font-semibold uppercase tracking-[0.08em] text-ink/75; }
   /* Large touch targets: at least 44px tall. */
-  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-colors; }
+  .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-[color,background-color,border-color,transform] duration-150 active:scale-[0.97]; }
   .btn-primary { @apply btn bg-ink text-white hover:bg-sky-900; }
   .btn-sky { @apply btn bg-sky-700 text-white hover:bg-sky-900; }
   .btn-ghost { @apply btn border border-sky-300 bg-white text-ink hover:bg-sky-100; }
@@ -52,8 +52,47 @@
 [data-reveal="fade"] { translate: none; }
 [data-reveal][data-revealed] { opacity: 1; translate: none; scale: none; }
 
+/* "Thinking" text: a soft highlight sweeps across while Halo checks the papers. */
+.ai-shimmer-text {
+  background: linear-gradient(90deg, rgb(13 23 71 / 0.6) 0%, rgb(13 23 71 / 0.6) 35%, #2457db 50%, rgb(13 23 71 / 0.6) 65%, rgb(13 23 71 / 0.6) 100%) 0 0 / 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ai-shimmer 1.6s linear infinite;
+}
+@keyframes ai-shimmer { from { background-position: 100% 0; } to { background-position: -150% 0; } }
+
+/* Work in progress: a light sheen passes over the running step and the progress fill. */
+.ai-sheen { position: relative; overflow: hidden; isolation: isolate; }
+.ai-sheen::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: linear-gradient(100deg, transparent 25%, rgb(255 255 255 / 0.6) 50%, transparent 75%);
+  transform: translateX(-100%);
+  animation: ai-sheen 1.8s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+}
+@keyframes ai-sheen { to { transform: translateX(100%); } }
+
+/* Ask bar: a slowly moving halo-palette ring while you type. */
+.ai-ring {
+  border: 1.5px solid transparent;
+  background: linear-gradient(#fff, #fff) padding-box, linear-gradient(90deg, #a8bff5, #a8bff5) border-box;
+}
+.ai-ring:focus-within {
+  background: linear-gradient(#fff, #fff) padding-box,
+    linear-gradient(90deg, #2457db, #a8bff5, #eef8b4, #5b83ea, #2457db) border-box;
+  background-size: 100% 100%, 300% 100%;
+  box-shadow: 0 0 0 4px rgb(36 87 219 / 0.12), 0 20px 50px -20px rgba(10, 53, 184, 0.35);
+  animation: ai-ring 4s linear infinite;
+}
+@keyframes ai-ring { from { background-position: 0 0, 0% 0; } to { background-position: 0 0, 150% 0; } }
+
 /* Reduced motion: no animation or smooth scrolling at all, and revealed content is simply there. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; }
+  .ai-shimmer-text { background: none; color: rgb(13 23 71 / 0.75); }
 }

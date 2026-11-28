@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useStore } from "../store";
 import { SourceChips } from "./Sources";
+import { StreamText, isFresh } from "./StreamText";
 import { ReadAloud } from "./Speak";
 import { AlertIcon, ChevronIcon, MicIcon, VoiceOSMark } from "./icons";
 import type { VoiceEvent } from "../types";
@@ -95,21 +96,22 @@ function TrySaying() {
 function VoiceCard({ v, latest }: { v: VoiceEvent; latest: boolean }) {
   // No source = the papers don't cover it: show that plainly (never a guessed answer).
   const notCovered = v.sources.length === 0 && v.tool !== "log_dose";
+  const fresh = latest && isFresh(v.at);
   return (
-    <article className={`rounded-3xl border bg-white p-4 shadow-glass motion-safe:animate-slidein ${latest ? "border-sky-700 ring-2 ring-sky-700/20" : "border-white"}`}>
+    <article className={`rounded-3xl border bg-white p-4 shadow-glass transition-colors duration-300 ${fresh ? "motion-safe:animate-arrive" : "motion-safe:animate-slidein"} ${latest ? "border-sky-700 ring-2 ring-sky-700/20" : "border-white"}`}>
       {v.question && (
         <p className="flex items-start gap-2">
           <span className="mt-1 grid h-7 w-7 shrink-0 place-items-center rounded-full bg-ink text-lime"><MicIcon /></span>
           <span className="h-display text-xl italic leading-snug">“{v.question}”</span>
         </p>
       )}
-      <p className="mt-2 font-body text-base leading-relaxed">{v.answer}</p>
+      <p className="mt-2 font-body text-base leading-relaxed"><StreamText text={v.answer} animate={fresh} /></p>
       {notCovered ? (
-        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">
+        <p className="mt-3 inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold motion-safe:animate-fadeup [animation-delay:.6s]">
           <AlertIcon /> Not in your papers · ask your care team
         </p>
       ) : (
-        <div className="mt-3"><SourceChips ids={v.sources} /></div>
+        <div className="mt-3 motion-safe:animate-fadeup [animation-delay:.6s]"><SourceChips ids={v.sources} /></div>
       )}
       <div className="mt-2 flex items-center justify-between text-sm text-ink/75">
         <span>{toolLabel[v.tool] ?? v.tool} · {new Date(v.at).toLocaleTimeString([], { hour: "numeric", minute: "2-digit" })}</span>
