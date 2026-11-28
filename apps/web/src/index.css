@@ -36,7 +36,21 @@
   .chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-2.5 text-sm font-medium text-sky-700 hover:bg-sky-100; }
 }
 
-/* Reduced motion: no animation or smooth scrolling at all. */
+/* Scroll reveal (src/lib/reveal.ts). Uses the separate `translate`/`scale` properties so it never
+   fights Tailwind `transform` utilities on the same element. */
+[data-reveal] {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), translate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="scale"] { translate: 0 0.75rem; scale: 0.96; }
+[data-reveal="fade"] { translate: none; }
+[data-reveal][data-revealed] { opacity: 1; translate: none; scale: none; }
+
+/* Reduced motion: no animation or smooth scrolling at all, and revealed content is simply there. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; }
 }
