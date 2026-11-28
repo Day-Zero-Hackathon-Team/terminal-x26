@@ -70,6 +70,35 @@
   100% { opacity: 0; transform: scale(1.06); }
 }
 
+/* Landing "Why it matters": a lime highlighter sweeps under key words, jargon gets struck through,
+   and the plain version slides in. All one-shot, triggered by data-revealed on the parent. */
+.marker {
+  background: linear-gradient(#eef8b4, #eef8b4) no-repeat 0 88% / 0% 38%;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.9s cubic-bezier(0.22, 0.61, 0.36, 1) 0.45s;
+}
+[data-revealed] .marker { background-size: 100% 38%; }
+/* Drawn as a background on each line fragment, so wrapped text is struck on every line. */
+.strike {
+  background: linear-gradient(currentColor, currentColor) no-repeat 0 55% / 0% 2px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  transition: background-size 0.5s cubic-bezier(0.4, 0, 0.2, 1) var(--strike-delay, 0.3s);
+}
+[data-revealed] .strike { background-size: 100% 2px; }
+.plain-in {
+  opacity: 0;
+  translate: 0.75rem 0;
+  transition: opacity 0.5s ease-out var(--plain-delay, 0.75s), translate 0.5s cubic-bezier(0.16, 1, 0.3, 1) var(--plain-delay, 0.75s);
+}
+[data-revealed] .plain-in { opacity: 1; translate: none; }
+@media (prefers-reduced-motion: reduce) {
+  .marker { background-size: 100% 38% !important; }
+  .strike { background-size: 100% 2px !important; }
+  .plain-in { opacity: 1 !important; translate: none !important; }
+}
+
 /* Scroll reveal (src/lib/reveal.ts). Uses the separate `translate`/`scale` properties so it never
    fights Tailwind `transform` utilities on the same element. */
 [data-reveal] {
