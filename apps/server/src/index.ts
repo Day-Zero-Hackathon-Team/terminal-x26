@@ -6,7 +6,7 @@ import { resolve } from "node:path";
 import express, { type RequestHandler } from "express";
 import cors from "cors";
 import type { Bullet, MedNotFound, Sample, ServerStatus, SummaryKey, VoiceEvent } from "@halo/shared";
-import { ROOT, save, state } from "./store.js";
+import { DB_DIR, ROOT, save, state } from "./store.js";
 import { attachWs, broadcast } from "./ws.js";
 import { hasKey, MODELS } from "./llm.js";
 import { ask, CARE_TEAM } from "./qa.js";
@@ -16,6 +16,7 @@ import { lookupTerm } from "./terms.js";
 import { localDate, TZ } from "./time.js";
 import { jobs, startJob, type JobInput } from "./pipeline/run.js";
 import { datedFollowUps, toIcs } from "./calendar.js";
+import * as db from "@halo/db";
 
 const PORT = Number(process.env.PORT ?? 8787);
 const DEMO_KEY = process.env.HALO_DEMO_KEY ?? "";
@@ -53,11 +54,9 @@ const noRecord = (res: express.Response) => res.status(404).json({ error: "no_re
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
 
 app.get("/api/status", (_req, res) => {
-  // TODO(dilan): swap the placeholder for packages/db status() once Yusuf pushes it.
-  const notYet = { ready: false, rows: 0 };
   const body: ServerStatus = {
     llm: hasKey(),
-    dbs: { drugs: notYet, terms: notYet, hospital: notYet },
+    dbs: db.status(),
     vision: hasKey() && Boolean(MODELS.vision),
   };
   res.json(body);
@@ -230,4 +229,26 @@ server.listen(PORT, () => {
   if (existsSync(WEB_DIST)) console.log(`Serving the web app from ${WEB_DIST}`);
   if (!hasKey()) console.warn("NVIDIA_API_KEY not set: Nemotron calls (jobs, /api/ask) will fail until you add it to apps/server/.env");
   if (DEMO_KEY) console.log("HALO_DEMO_KEY set: VoiceOS-only routes require x-halo-key");
+  seedInBackground();
 });
+
+/**
+ * BUILD_PLAN 4.4: the Railway volume is only mounted at runtime, so seed any missing DB after listen()
+ * (the healthcheck passes meanwhile). Later deploys find the DBs on the volume and skip this.
+ * DB_RESEED=drugs|terms|hospital|all (comma-separated) rebuilds those; remove the variable afterwards.
+ */
+function seedInBackground() {
+  db.openDbs(DB_DIR);
+  const reseed = (process.env.DB_RESEED ?? "").split(",").map((s) => s.trim()).filter(Boolean);
+  const force = reseed.includes("all") ? [...db.DB_KEYS] : db.DB_KEYS.filter((k) => reseed.includes(k));
+  const log = (m: string) => console.log(`[db] ${m}`);
+  (async () => {
+    if (force.length) {
+      await db.seedMissing({ dir: DB_DIR, only: force, force: true, log });
+      force.forEach(db.reopen);
+    }
+    await db.seedMissing({ dir: DB_DIR, log });
+    const s = db.status();
+    log(db.DB_KEYS.map((k) => `${k}: ${s[k].ready ? `${s[k].rows} rows` : "NOT READY"}`).join(", "));
+  })().catch((e) => console.error("[db] seed failed:", e));
+}
