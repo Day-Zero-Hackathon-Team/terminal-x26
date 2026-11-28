@@ -58,7 +58,7 @@ export function SourcePanel({ id, ids, children }: { id?: string; ids: SourceId[
         <div className="space-y-1.5">
           <p className="label">From your papers</p>
           {quoted.map((l) => (
-            <p key={l.id} className="flex gap-3 text-[0.9375rem] leading-relaxed">
+            <p key={l.id} className="flex gap-3 font-body leading-relaxed">
               <span className="shrink-0 text-ink/75">L{l.n}</span>
               <span>“{l.text}”</span>
             </p>
@@ -70,7 +70,7 @@ export function SourcePanel({ id, ids, children }: { id?: string; ids: SourceId[
         return (
           <div key={x} className="rounded-xl bg-paper p-3">
             <p className="label">{l ? kindLabel[l.kind] : sourceLabel(x)}</p>
-            <p className="mt-1">{l ? l.text : "No details for this source yet."}</p>
+            <p className="mt-1 font-body">{l ? l.text : "No details for this source yet."}</p>
             {l?.kind === "drug" && <p className="mt-1 text-sm text-ink/75">General information from the FDA label, not your doctor’s instructions.</p>}
           </div>
         );

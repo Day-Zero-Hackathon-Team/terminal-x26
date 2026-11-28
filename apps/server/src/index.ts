@@ -124,9 +124,11 @@ app.get("/api/meds/:name", (req, res) => {
   const q = norm(req.params.name);
   const meds = state.record?.meds ?? [];
   // TODO(dilan): also match drug_aliases from packages/db (coreg -> carvedilol).
-  const hit =
-    meds.find((m) => norm(m.name) === q || norm(m.generic) === q) ??
-    meds.find((m) => norm(m.name).includes(q) || norm(m.generic).includes(q) || q.includes(norm(m.generic)));
+  // Loose matches must be unambiguous prefixes ("carv", "furosemide 40 mg"), never a fragment from
+  // the middle of a name: log_dose trusts this, and "lol" must not become carvedilol.
+  const keys = (m: (typeof meds)[number]) => [norm(m.name), norm(m.generic)];
+  const loose = q.length >= 4 ? meds.filter((m) => keys(m).some((k) => k.startsWith(q) || q.startsWith(k))) : [];
+  const hit = meds.find((m) => keys(m).includes(q)) ?? (loose.length === 1 ? loose[0] : undefined);
   if (hit) return res.json(hit);
   const body: MedNotFound = { error: "not_found", closeMatches: meds.map((m) => m.generic) };
   res.status(404).json(body);

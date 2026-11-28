@@ -7,7 +7,8 @@ export const SERVER_URL: string =
 export const WS_URL: string = SERVER_URL.replace(/^http/, "ws") + "/ws";
 
 export class HttpError extends Error {
-  constructor(public status: number, message: string) {
+  /** `detail`: the server's own `{ error }` text, when it sent one. */
+  constructor(public status: number, message: string, public detail?: string) {
     super(message);
   }
 }
@@ -18,7 +19,10 @@ async function call<T>(path: string, init?: RequestInit, timeoutMs = 25_000): Pr
     headers: { "Content-Type": "application/json", ...(init?.headers ?? {}) },
     signal: AbortSignal.timeout(timeoutMs),
   });
-  if (!res.ok) throw new HttpError(res.status, `${init?.method ?? "GET"} ${path} → ${res.status}`);
+  if (!res.ok) {
+    const body = (await res.json().catch(() => null)) as { error?: unknown } | null;
+    throw new HttpError(res.status, `${init?.method ?? "GET"} ${path} → ${res.status}`, typeof body?.error === "string" ? body.error : undefined);
+  }
   if (res.status === 204) return null as T;
   return (await res.json()) as T;
 }

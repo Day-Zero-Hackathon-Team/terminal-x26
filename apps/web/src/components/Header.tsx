@@ -140,8 +140,7 @@ function ConnectionStatus({ live, demo, offline }: { live: boolean; demo: boolea
   const label = offline ? "Sample data" : live ? <><VoiceOSMark className="text-sm text-ink" /> live</> : "Connecting…";
   const title = offline ? "Server offline, showing the built-in sample" : undefined;
   return (
-    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status"
-      aria-label={offline ? "Sample data: the server is offline, so Halo is showing the built-in sample" : undefined}>
+    <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75" title={title} role="status">
       <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-sky-700 motion-safe:animate-pulse" : "border-2 border-ink/50"}`} aria-hidden="true" />
       {label}
       {offline && <span className="sr-only">: the server is offline, so Halo is showing the built-in sample</span>}

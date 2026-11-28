@@ -168,11 +168,17 @@ export async function runPipeline(r: Reporter, inp: JobInput): Promise<Discharge
   let retries = 0;
   let issues: PartIssue[] = [];
   let grade = 0;
+  let reviewError: string | undefined;
   for (;;) {
     r.step("safety", "running", retries ? `revision ${retries}` : undefined);
     const code = codeChecks(s, ex.data, look.meds, lines, look.lookups);
-    const review = await modelReview(s, lines, look.lookups);
-    if (review.error) r.msg("safety", "safety", "info", `Model review skipped: ${review.error}`);
+    let review = await modelReview(s, lines, look.lookups);
+    if (review.error) {
+      r.msg("safety", "safety", "retry", `Model review failed (${review.error}); trying once more`);
+      review = await modelReview(s, lines, look.lookups);
+    }
+    reviewError = review.error;
+    if (reviewError) r.msg("safety", "safety", "critique", `Model review could not run: ${reviewError}`);
     issues = [...code.issues, ...review.issues];
     grade = code.grade;
     if (!issues.length || retries >= MAX_RETRIES) break;
@@ -190,8 +196,14 @@ export async function runPipeline(r: Reporter, inp: JobInput): Promise<Discharge
 
   const failed = new Set(issues.map((i) => i.part));
   for (const p of failed) r.msg("safety", "web", "fallback", `${p} still failing after ${retries} retries; showing the original text with "Ask your care team"`);
-  const check = { pass: failed.size === 0, readingGrade: grade, retries, issues: issues.map(({ part: _p, ...i }) => i) };
-  r.step("safety", failed.size ? "failed" : "done", failed.size ? `partial: ${[...failed].join(", ")} fell back to the original` : `passed, grade ${grade}`);
+  // An unreviewed draft is never reported as checked: code checks alone don't catch added advice.
+  const skipped = reviewError ? [{ bullet: "all", type: "review_skipped", fix: `The model review could not run (${reviewError}).` }] : [];
+  const check = { pass: failed.size === 0 && !reviewError, readingGrade: grade, retries, issues: [...issues.map(({ part: _p, ...i }) => i), ...skipped] };
+  r.step(
+    "safety",
+    failed.size || reviewError ? "failed" : "done",
+    failed.size ? `partial: ${[...failed].join(", ")} fell back to the original` : reviewError ? "partial: model review could not run" : `passed, grade ${grade}`,
+  );
 
   const record = assemble(inp.sampleId ? `sample-${inp.sampleId}` : `rec-${randomUUID().slice(0, 8)}`, ex.data, lines, look, s, failed, check);
   r.msg("safety", "web", "info", `Done in ${((Date.now() - t0) / 1000).toFixed(1)} s`);

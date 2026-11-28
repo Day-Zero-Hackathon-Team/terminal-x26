@@ -51,7 +51,7 @@ export function VoiceSheet() {
       </button>
       <Announcer />
       {!open && latest && (
-        <p className="truncate px-5 pb-4 text-base"><span className="font-semibold">“{latest.question}”</span> {latest.answer}</p>
+        <p className="truncate px-5 pb-4 font-body text-base"><span className="font-semibold">“{latest.question}”</span> {latest.answer}</p>
       )}
       {open && (
         <div className="max-h-[65vh] space-y-3 overflow-y-auto px-4 pb-6">
@@ -109,7 +109,7 @@ function VoiceCard({ v, latest }: { v: VoiceEvent; latest: boolean }) {
           <span className="pt-1 text-lg font-semibold leading-snug">“{v.question}”</span>
         </p>
       )}
-      <p className="leading-relaxed">{v.answer}</p>
+      <p className="font-body text-lg leading-relaxed">{v.answer}</p>
       {notCovered && (
         <p className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">
           <AlertIcon /> Not in your papers · ask your care team

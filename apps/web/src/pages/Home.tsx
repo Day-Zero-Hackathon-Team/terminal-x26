@@ -25,7 +25,7 @@ const fmtLeft = (ms: number) => {
 };
 
 export function Home() {
-  const { record, doses, adherence } = useStore();
+  const { record, doses, adherence, doseError } = useStore();
   const now = useNow();
   const revealRef = useScrollReveal([!!record]);
   if (!record) return null;
@@ -89,6 +89,12 @@ export function Home() {
           </Link>
         ))}
       </nav>
+
+      {doseError && (
+        <p role="alert" className="mb-6 flex items-start gap-3 rounded-2xl border border-ink bg-lime px-4 py-3 font-body">
+          <AlertIcon className="mt-1 shrink-0" /> <span>{doseError}</span>
+        </p>
+      )}
 
       {late.length > 0 && (
         <p data-reveal role="status" className="mb-6 flex items-start gap-3 rounded-2xl bg-lime px-4 py-3">

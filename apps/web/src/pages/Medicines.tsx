@@ -65,7 +65,7 @@ export function Medicines() {
             </thead>
             <tbody>
               {meds.map((m) => (
-                <Glow as="tr" key={m.generic} sources={m.sources} className={`border-b border-sky-100 last:border-0 ${m.conflict ? "bg-lime/40" : ""}`}>
+                <Glow as="tr" key={m.generic} sources={m.sources} className="border-b border-sky-100 last:border-0" rest={m.conflict ? "bg-lime/40" : ""}>
                   <th scope="row" className="px-5 py-4 text-lg font-semibold">{cap(m.generic)}<span className="block text-sm font-normal text-ink/75">{m.name}</span></th>
                   <td className="px-5 py-4 font-body text-lg">{m.status === "stopped" ? "Stop taking" : m.dose || "—"}</td>
                   <td className="px-5 py-4 font-body text-lg">{recordDose(m)}</td>
@@ -106,7 +106,7 @@ export function MedCard({ med }: { med: Med }) {
   const stopped = med.status === "stopped";
   const when = SLOTS.filter((s) => med.times.includes(s.slot)).map((s) => s.label.toLowerCase());
   return (
-    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-[1.5px] border-ink bg-lime" : ""} ${stopped ? "bg-paper" : ""}`}>
+    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-[1.5px] border-ink" : ""}`} rest={med.conflict ? "bg-lime" : stopped ? "bg-paper" : ""}>
       <div className="flex flex-wrap items-start gap-3">
         <span className={`bubble h-10 w-10 ${med.conflict ? "bg-white text-ink" : "bg-sky-100 text-sky-700"}`}>
           {med.conflict ? <AlertIcon /> : <PillIcon />}

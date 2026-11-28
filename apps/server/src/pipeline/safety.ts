@@ -59,9 +59,10 @@ export function codeChecks(
     if (!b.sources.some((id) => byLine.has(id)))
       issues.push({ part: partOf(b.id), bullet: b.id, type: "no_source", fix: "Cite the paper line(s) this comes from." });
     // No number appears that isn't in its sources (catches changed doses, times and limits).
-    const src = sourceText(b, byLine, lookups);
+    // Whole numbers only: "4" must not pass because the source says "40 mg".
+    const srcNums = new Set(sourceText(b, byLine, lookups).match(NUM) ?? []);
     for (const n of b.text.match(NUM) ?? [])
-      if (!src.includes(n))
+      if (!srcNums.has(n))
         issues.push({ part: partOf(b.id), bullet: b.id, type: "new_number", fix: `"${n}" is not in the cited lines. Copy numbers exactly from the papers.` });
   }
 

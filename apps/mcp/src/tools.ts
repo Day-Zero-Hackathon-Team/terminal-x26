@@ -417,6 +417,12 @@ const logDose: ToolDef = {
       throw new Error(`${medication} isn't on your papers, so I didn't log it.${hit.matches.length ? ` Did you mean ${joinOr(hit.matches.map(titleCase))}?` : ""}`);
     }
     const m = hit.med;
+    // Writing to the dose log needs a confident match, not a fuzzy guess ("lol" -> carvedilol).
+    const asked = medication.toLowerCase().replace(/[^a-z0-9]/g, "");
+    const keys = [m.generic, m.name].map((k) => k.toLowerCase().replace(/[^a-z0-9]/g, ""));
+    if (!keys.some((k) => k === asked || (asked.length >= 4 && (k.startsWith(asked) || asked.startsWith(k))))) {
+      throw new Error(`I'm not sure which medicine "${medication}" is, so I didn't log it. Did you mean ${titleCase(m.generic)}?`);
+    }
     if (m.status === "stopped") {
       throw new Error(`Your papers say ${titleCase(m.generic)} was stopped, so I didn't log it. Please check with your care team before taking it.`);
     }

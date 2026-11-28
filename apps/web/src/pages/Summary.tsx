@@ -18,7 +18,7 @@ const keyOf = (b: Block) => (b.kind === "section" ? b.section.key : b.fallback.k
 const LEFT: SectionKey[] = ["stay", "followups"];
 const RIGHT: SectionKey[] = ["meds", "home"];
 const ORDER_CLS: Record<SectionKey, string> = { stay: "order-1", meds: "order-2", home: "order-3", followups: "order-4" };
-const ROW = "rounded-2xl bg-paper p-4";
+const ROW = "rounded-2xl p-4";
 
 export function Summary() {
   const { record, reading } = useStore();
@@ -56,7 +56,7 @@ export function Summary() {
   return (
     <div>
       <PageHeader title="Your summary" eyebrow={patient.name}>
-        <p className="mt-3 text-lg text-ink/75">
+        <p className="mt-3 font-body text-lg text-ink/75">
           {[hospital, discharged && `home since ${fmtDate(discharged)}`, attending].filter(Boolean).join(" · ")}
         </p>
       </PageHeader>
@@ -69,7 +69,9 @@ export function Summary() {
               <strong>Partly checked.</strong>{" "}
               {fallbacks.length > 0
                 ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} couldn’t be simplified safely, so ${fallbacks.length > 1 ? "they are" : "it is"} shown exactly as written.`
-                : "Some bullets didn’t pass the safety check."}
+                : check.issues.some((i) => i.type === "review_skipped")
+                  ? "The second safety review couldn’t run, so check anything that seems unclear with your care team."
+                  : "Some bullets didn’t pass the safety check."}
             </span>
           </p>
         ) : (
@@ -117,7 +119,7 @@ export function Summary() {
                   {record.questionsForDoctor.map((q, n) => (
                     <li key={q} className="flex gap-3 rounded-2xl bg-paper p-4">
                       <span className="bubble h-7 w-7 bg-white text-sm font-semibold text-sky-700">{n + 1}</span>
-                      <span>{q}</span>
+                      <span className="font-body text-lg">{q}</span>
                     </li>
                   ))}
                 </ol>
@@ -149,8 +151,8 @@ function SectionBlock({ section, speakingId, word, voiceId, className = "" }: { 
 
 function BulletRow({ bullet, speaking, word, voice }: { bullet: Bullet; speaking: boolean; word: [number, number] | null; voice: boolean }) {
   return (
-    <Glow as="li" sources={bullet.sources} active={speaking || voice} className={ROW}>
-      <p className="text-lg leading-relaxed" aria-current={speaking || voice ? "true" : undefined}>
+    <Glow as="li" sources={bullet.sources} active={speaking || voice} className={ROW} rest="bg-paper">
+      <p className="font-body text-lg leading-relaxed" aria-current={speaking || voice ? "true" : undefined}>
         <SpokenText text={bullet.text} word={word} />
       </p>
       <SourceToggle ids={bullet.sources} />
@@ -163,7 +165,7 @@ function FallbackBlock({ fallback, speakingId, className = "" }: { fallback: Fal
     <section aria-labelledby={`${fallback.key}-h`} className={`card space-y-4 border-2 border-ink p-6 @3xl:p-7 @5xl:order-none ${className}`}>
       <h2 id={`${fallback.key}-h`} className="h-display text-2xl">{fallback.title}</h2>
       <div>
-        <p className="mb-4 flex items-start gap-3 rounded-2xl bg-lime p-4 text-lg">
+        <p className="mb-4 flex items-start gap-3 rounded-2xl bg-lime p-4 font-body text-lg">
           <AlertIcon className="mt-1 shrink-0" />
           <span><strong>Ask your care team.</strong> We couldn’t rewrite this part safely, so here it is exactly as your papers say it.</span>
         </p>

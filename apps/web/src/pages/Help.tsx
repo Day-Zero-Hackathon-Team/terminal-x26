@@ -1,4 +1,5 @@
 import { useStore } from "../store";
+import { linesFor } from "../lib/sources";
 import { PageHeader } from "../components/Layout";
 import { Glow } from "../components/Glow";
 import { SourceToggle } from "../components/Sources";
@@ -19,7 +20,7 @@ export function Help() {
   return (
     <div>
       <PageHeader title="Get help" eyebrow="When to get help">
-        <p className="mt-3 text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
+        <p className="mt-3 font-body text-xl text-ink/75">Word for word from your papers. If you’re not sure, call. In an emergency, always call 911.</p>
       </PageHeader>
 
       <a href="tel:911" className="btn-ink mb-8 min-h-20 w-full rounded-[1.5rem] text-2xl shadow-lift">
@@ -41,15 +42,22 @@ export function Help() {
                 )}
               </div>
               <ul className="space-y-2.5">
-                {list.map((w) => (
-                  <Glow as="li" key={w.id} sources={w.sources} active={voiceId === w.id} className="rounded-2xl bg-paper p-4">
-                    <p className="flex items-start gap-3 text-lg leading-relaxed" aria-current={voiceId === w.id ? "true" : undefined}>
-                      <span className={`bubble h-9 w-9 ${g.urgent ? "bg-lime text-ink" : "bg-white text-sky-700"}`}>{g.urgent ? <AlertIcon /> : <PhoneIcon />}</span>
-                      <span className="min-w-0 pt-1 [overflow-wrap:anywhere]">{w.text}</span>
-                    </p>
-                    <div className="pl-12"><SourceToggle ids={w.sources} /></div>
-                  </Glow>
-                ))}
+                {list.map((w) => {
+                  // Word for word: the warning's own lines on the papers; the plain rewrite only as a helper.
+                  const paper = linesFor(w.sources, record.lines).map((l) => l.text).join(" ");
+                  return (
+                    <Glow as="li" key={w.id} sources={w.sources} active={voiceId === w.id} className="rounded-2xl p-4" rest="bg-paper">
+                      <div className="flex items-start gap-3" aria-current={voiceId === w.id ? "true" : undefined}>
+                        <span className={`bubble h-9 w-9 ${g.urgent ? "bg-lime text-ink" : "bg-white text-sky-700"}`}>{g.urgent ? <AlertIcon /> : <PhoneIcon />}</span>
+                        <div className="min-w-0 pt-1 [overflow-wrap:anywhere]">
+                          <p className="font-body text-lg leading-relaxed">{paper || w.text}</p>
+                          {paper && paper !== w.text && <p className="mt-1 font-body text-ink/75"><span className="font-semibold">In plain words:</span> {w.text}</p>}
+                        </div>
+                      </div>
+                      <div className="pl-12"><SourceToggle ids={w.sources} /></div>
+                    </Glow>
+                  );
+                })}
               </ul>
             </section>
           );

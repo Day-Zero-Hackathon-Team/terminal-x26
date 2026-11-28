@@ -13,10 +13,11 @@ export default {
         paper: "#F5F7FE",
       },
       fontFamily: {
-        // Inter everywhere: a clean web sans that stays legible for patients.
+        // Inter for headings and UI chrome.
         display: ['"Inter"', "system-ui", "sans-serif"],
         sans: ['"Inter"', "system-ui", "sans-serif"],
-        body: ['"Inter"', "system-ui", "sans-serif"],
+        // Patient reading text (bullets, warnings, answers): Atkinson Hyperlegible, ACCESSIBILITY.md §3.
+        body: ['"Atkinson Hyperlegible"', "system-ui", "sans-serif"],
         // Instrument Serif only for the "halo" wordmark.
         brand: ['"Instrument Serif"', "Georgia", "serif"],
         // ACCESSIBILITY.md §3: Atkinson Hyperlegible is for reading mode.
