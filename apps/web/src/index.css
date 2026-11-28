@@ -1,9 +1,8 @@
 @import "@fontsource/instrument-serif/400.css";
-@import "@fontsource/instrument-serif/400-italic.css";
-@import "@fontsource/geist-sans/400.css";
-@import "@fontsource/geist-sans/500.css";
-@import "@fontsource/geist-sans/600.css";
-@import "@fontsource/geist-sans/700.css";
+@import "@fontsource/inter/400.css";
+@import "@fontsource/inter/500.css";
+@import "@fontsource/inter/600.css";
+@import "@fontsource/inter/700.css";
 @import "@fontsource/atkinson-hyperlegible/400.css";
 @import "@fontsource/atkinson-hyperlegible/700.css";
 
@@ -19,24 +18,51 @@
 
 @layer base {
   html, body, #root { min-height: 100%; }
-  body { @apply bg-paper font-sans text-ink antialiased; }
+  body { @apply bg-paper font-sans text-[1.0625rem] text-ink antialiased; }
   /* Visible focus everywhere: Deep Sky ring with a white gap (9.5:1 on white). */
   :focus-visible { outline: 3px solid #0A35B8; outline-offset: 2px; border-radius: 0.5rem; }
 }
 
 @layer components {
   .card { @apply rounded-card border border-sky-100 bg-white p-6 shadow-glass; }
-  .h-display { @apply font-display font-normal tracking-tight; }
+  /* Figma glass widget: white at 68% with background blur, 1.5px white edge, 32px corners. */
+  .glass { @apply rounded-glass border-[1.5px] border-white bg-white/[.68] shadow-glass backdrop-blur-md; }
+  /* Figma background: Mist → Cloud → Haze → Sky. */
+  .bg-sky-gradient { background-image: linear-gradient(153deg, #E3EBFD 14%, #A8BFF5 43%, #5B83EA 68%, #2457DB 86%); }
+  /* Figma "Up next" card. */
+  .bg-sky-deep { background-image: linear-gradient(158deg, #0A35B8 0%, #2457DB 43%, #5B83EA 71%); }
+  /* Figma icon bubble: round, icon centred. */
+  .bubble { @apply grid shrink-0 place-items-center rounded-full; }
+  .h-display { @apply font-display font-semibold tracking-[-0.02em] text-ink; }
   .label { @apply text-sm font-semibold uppercase tracking-[0.08em] text-ink/75; }
+  .font-reading { font-family: "Atkinson Hyperlegible", system-ui, sans-serif; }
   /* Large touch targets: at least 44px tall. */
   .btn { @apply inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-5 text-base font-semibold transition-colors; }
-  .btn-primary { @apply btn bg-ink text-white hover:bg-sky-900; }
+  .btn-primary { @apply btn bg-sky-700 text-white hover:bg-sky-900; }
+  .btn-ink { @apply btn bg-ink text-white hover:bg-sky-900; }
   .btn-sky { @apply btn bg-sky-700 text-white hover:bg-sky-900; }
   .btn-ghost { @apply btn border border-sky-300 bg-white text-ink hover:bg-sky-100; }
+  /* Swipeable rows (phone nav): scroll without a visible bar. */
+  .no-scrollbar { scrollbar-width: none; }
+  .no-scrollbar::-webkit-scrollbar { display: none; }
   .chip { @apply inline-flex min-h-9 items-center gap-1.5 rounded-lg border border-sky-300 bg-white px-2.5 text-sm font-medium text-sky-700 hover:bg-sky-100; }
 }
 
-/* Reduced motion: no animation or smooth scrolling at all. */
+/* Scroll reveal (src/lib/reveal.ts). Uses the separate `translate`/`scale` properties so it never
+   fights Tailwind `transform` utilities on the same element. */
+[data-reveal] {
+  opacity: 0;
+  translate: 0 1.5rem;
+  transition: opacity 0.7s cubic-bezier(0.22, 0.61, 0.36, 1), translate 0.7s cubic-bezier(0.22, 0.61, 0.36, 1),
+    scale 0.7s cubic-bezier(0.22, 0.61, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+}
+[data-reveal="scale"] { translate: 0 0.75rem; scale: 0.96; }
+[data-reveal="fade"] { translate: none; }
+[data-reveal][data-revealed] { opacity: 1; translate: none; scale: none; }
+
+/* Reduced motion: no animation or smooth scrolling at all, and revealed content is simply there. */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+  [data-reveal] { opacity: 1 !important; translate: none !important; scale: none !important; }
 }

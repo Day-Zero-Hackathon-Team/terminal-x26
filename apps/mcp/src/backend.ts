@@ -44,14 +44,15 @@ class HttpStatusError extends Error {
 }
 
 export class HttpBackend implements Backend {
-  constructor(private base: string) {}
+  /** `key`: the server's HALO_DEMO_KEY, sent as `x-halo-key` (the VoiceOS-only routes require it when set). */
+  constructor(private base: string, private key = "") {}
 
   private async call<T>(path: string, init: RequestInit = {}, timeoutMs = 8000): Promise<T> {
     let res: Response;
     try {
       res = await fetch(this.base.replace(/\/$/, "") + path, {
         ...init,
-        headers: { "content-type": "application/json", ...(init.headers ?? {}) },
+        headers: { "content-type": "application/json", ...(this.key ? { "x-halo-key": this.key } : {}), ...(init.headers ?? {}) },
         signal: AbortSignal.timeout(timeoutMs),
       });
     } catch (err: any) {
@@ -154,7 +155,7 @@ class AutoBackend implements Backend {
 export function makeBackend(env = process.env): Backend {
   const base = env.HALO_SERVER_URL || "http://localhost:8787";
   const mode = (env.HALO_DATA_SOURCE || "auto").toLowerCase();
-  const http = new HttpBackend(base);
+  const http = new HttpBackend(base, env.HALO_DEMO_KEY ?? "");
   if (mode === "server") return http;
   const fixture = new FixtureBackend();
   if (mode === "fixture") return fixture;

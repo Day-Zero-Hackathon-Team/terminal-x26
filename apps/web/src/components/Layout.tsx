@@ -93,7 +93,7 @@ export function PageHeader({ title, eyebrow, children }: { title: string; eyebro
   return (
     <header className="mb-8">
       {eyebrow && <p className="label">{eyebrow}</p>}
-      <h1 className="h-display text-5xl leading-none @3xl:text-6xl">{title}</h1>
+      <h1 className="h-display text-4xl leading-tight @3xl:text-5xl">{title}</h1>
       {children}
     </header>
   );

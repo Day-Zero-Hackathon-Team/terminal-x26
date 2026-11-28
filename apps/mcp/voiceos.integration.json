@@ -18,6 +18,13 @@
       "default": "http://localhost:8787"
     },
     {
+      "name": "HALO_DEMO_KEY",
+      "title": "Demo key",
+      "description": "Only if the Halo server sets HALO_DEMO_KEY: the same value, sent as x-halo-key.",
+      "type": "text",
+      "default": ""
+    },
+    {
       "name": "HALO_DATA_SOURCE",
       "title": "Data source",
       "description": "Auto uses the server and falls back to built-in sample papers if it isn't running. Use Server for the demo.",

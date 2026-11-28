@@ -28,8 +28,8 @@ export function Ask() {
       {question && (
         <section aria-live="polite" aria-label="Answer" className="card mb-8 space-y-4">
           <p className="flex items-start gap-3">
-            <span className="mt-1 grid h-9 w-9 shrink-0 place-items-center rounded-full bg-ink text-lime"><MicIcon /></span>
-            <span className="h-display text-3xl italic leading-tight @3xl:text-4xl">“{question}”</span>
+            <span className="bubble mt-0.5 h-9 w-9 bg-ink text-white"><MicIcon /></span>
+            <span className="text-2xl font-semibold leading-snug @3xl:text-3xl">“{question}”</span>
           </p>
           {pending ? (
             <p role="status" className="font-body text-xl text-ink/75">Checking your papers…</p>

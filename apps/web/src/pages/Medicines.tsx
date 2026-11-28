@@ -51,28 +51,27 @@ export function Medicines() {
       )}
 
       <section aria-labelledby="cmp-h" className="mb-10">
-        <h2 id="cmp-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Compared with your hospital record</h2>
+        <h2 id="cmp-h" className="h-display mb-3 text-2xl">Compared with your hospital record</h2>
         <div className="card overflow-x-auto p-0">
           <table className="w-full min-w-[36rem] border-collapse text-left">
             <caption className="sr-only">Each medicine on your papers next to your hospital record</caption>
             <thead>
-              <tr className="border-b border-sky-100 text-sm text-ink/75">
-                <th scope="col" className="px-5 py-3 font-semibold">Medicine</th>
-                <th scope="col" className="px-5 py-3 font-semibold">On your papers</th>
-                <th scope="col" className="px-5 py-3 font-semibold">In your hospital record</th>
-                <th scope="col" className="px-5 py-3 font-semibold">What changed</th>
+              <tr className="border-b border-sky-100">
+                <th scope="col" className="label px-5 py-3 text-xs">Medicine</th>
+                <th scope="col" className="label px-5 py-3 text-xs">On your papers</th>
+                <th scope="col" className="label px-5 py-3 text-xs">In your hospital record</th>
+                <th scope="col" className="label px-5 py-3 text-xs">What changed</th>
               </tr>
             </thead>
             <tbody>
               {meds.map((m) => (
-                <Glow as="tr" key={m.generic} sources={m.sources} className={`border-b border-sky-100 last:border-0 ${m.conflict ? "bg-lime/40" : ""}`}>
+                <Glow as="tr" key={m.generic} sources={m.sources} className="border-b border-sky-100 last:border-0" rest={m.conflict ? "bg-lime/40" : ""}>
                   <th scope="row" className="px-5 py-4 text-lg font-semibold">{cap(m.generic)}<span className="block text-sm font-normal text-ink/75">{m.name}</span></th>
                   <td className="px-5 py-4 font-body text-lg">{m.status === "stopped" ? "Stop taking" : m.dose || "—"}</td>
                   <td className="px-5 py-4 font-body text-lg">{recordDose(m)}</td>
                   <td className="px-5 py-4">
                     <div className="flex flex-wrap gap-2">
-                      {m.conflict && <ConflictTag />}
-                      <StatusTag status={m.status} />
+                      {m.conflict ? <ConflictTag /> : <StatusTag status={m.status} />}
                       {m.recordStatus && !m.conflict && m.recordStatus !== statusAsRecord(m.status) && (
                         <span className="text-sm text-ink/75">Record: {recordWord[m.recordStatus]}</span>
                       )}
@@ -94,7 +93,7 @@ export function Medicines() {
       </section>
 
       <section aria-labelledby="each-h">
-        <h2 id="each-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Each medicine</h2>
+        <h2 id="each-h" className="h-display mb-3 text-2xl">Each medicine</h2>
         <div className="grid gap-3">{meds.map((m) => <MedCard key={m.generic} med={m} />)}</div>
       </section>
     </div>
@@ -107,13 +106,13 @@ export function MedCard({ med }: { med: Med }) {
   const stopped = med.status === "stopped";
   const when = SLOTS.filter((s) => med.times.includes(s.slot)).map((s) => s.label.toLowerCase());
   return (
-    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-2 border-ink" : ""} ${stopped ? "bg-paper" : ""}`}>
+    <Glow sources={med.sources} className={`card space-y-3 p-5 ${med.conflict ? "border-[1.5px] border-ink" : ""}`} rest={med.conflict ? "bg-lime" : stopped ? "bg-paper" : ""}>
       <div className="flex flex-wrap items-start gap-3">
-        <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ${med.conflict ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>
+        <span className={`bubble h-10 w-10 ${med.conflict ? "bg-white text-ink" : "bg-sky-100 text-sky-700"}`}>
           {med.conflict ? <AlertIcon /> : <PillIcon />}
         </span>
         <div className="min-w-0 flex-1">
-          <h3 className={`text-2xl font-bold ${stopped ? "line-through decoration-2" : ""}`}>{cap(med.generic)}</h3>
+          <h3 className={`text-xl font-semibold [overflow-wrap:anywhere] ${stopped ? "line-through decoration-2" : ""}`}>{cap(med.generic)}</h3>
           <p className="text-ink/75">
             {med.name !== med.generic && med.name}
             {med.dose && ` · ${med.dose}`}
@@ -122,8 +121,7 @@ export function MedCard({ med }: { med: Med }) {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
-          {med.conflict && <ConflictTag />}
-          <StatusTag status={med.status} />
+          {med.conflict ? <ConflictTag /> : <StatusTag status={med.status} />}
         </div>
       </div>
       <p className="font-body text-lg leading-relaxed">{med.plain}</p>
