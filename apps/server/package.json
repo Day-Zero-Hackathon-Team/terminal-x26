@@ -12,6 +12,7 @@
     "try:pipeline": "tsx src/try-pipeline.ts"
   },
   "dependencies": {
+    "@halo/db": "*",
     "@halo/shared": "*",
     "cors": "^2.8.5",
     "dotenv": "^16.4.5",
