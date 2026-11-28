@@ -10,7 +10,7 @@ const id = process.argv[2] ?? "heart-failure";
 const text = readFileSync(resolve(ROOT, "data/samples", `${id}.txt`), "utf8");
 const t0 = Date.now();
 const rec = await new Promise<DischargeRecord | null>((done) => {
-  const jobId = startJob({ sampleText: text, sampleId: id }, (r) => done(r));
+  const jobId = startJob({ sampleText: text, sampleId: id }, "demo", (r) => done(r));
   let shown = 0;
   const tick = setInterval(() => {
     const j = jobs.get(jobId)!;

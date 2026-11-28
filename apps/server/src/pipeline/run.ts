@@ -37,19 +37,21 @@ const TITLES: Record<SectionKey, string> = {
 };
 
 export const jobs = new Map<string, Job>();
+/** Which user started each job: GET /api/jobs/:id only answers its owner. */
+export const jobOwner = new Map<string, string>();
 
 class Reporter {
-  constructor(public id: string, public job: Job) {}
+  constructor(public id: string, public job: Job, public user: string) {}
   step(agent: AgentName, status: JobStep["status"], detail?: string) {
     const s = this.job.steps.find((x) => x.agent === agent)!;
     s.status = status;
     s.detail = detail;
-    broadcast({ type: "job.step", jobId: this.id, step: { ...s } });
+    broadcast(this.user, { type: "job.step", jobId: this.id, step: { ...s } });
   }
   msg(from: string, to: string, kind: AgentMsg["kind"], text: string) {
     const m: AgentMsg = { at: Date.now(), from, to, kind, text };
     this.job.messages.push(m);
-    broadcast({ type: "job.message", jobId: this.id, msg: m });
+    broadcast(this.user, { type: "job.message", jobId: this.id, msg: m });
   }
 }
 
@@ -133,7 +135,7 @@ export async function runPipeline(r: Reporter, inp: JobInput): Promise<Discharge
     if (bad.length) {
       r.job.rescan = bad;
       r.job.status = "rescan";
-      broadcast({ type: "job.rescan", jobId: r.id, pages: bad });
+      broadcast(r.user, { type: "job.rescan", jobId: r.id, pages: bad });
       r.step("scan", "failed", `Please retake page ${bad.map((b) => b.page).join(", ")}`);
       throw new Error("rescan");
     }
@@ -211,11 +213,12 @@ export async function runPipeline(r: Reporter, inp: JobInput): Promise<Discharge
 }
 
 /** Starts a job in the background and returns its id. `onDone` saves and broadcasts the record. */
-export function startJob(inp: JobInput, onDone: (rec: DischargeRecord) => void): string {
+export function startJob(inp: JobInput, user: string, onDone: (rec: DischargeRecord) => void): string {
   const id = randomUUID();
   const job: Job = { status: "running", steps: AGENTS.map((agent) => ({ agent, status: "waiting" })), messages: [] };
   jobs.set(id, job);
-  const r = new Reporter(id, job);
+  jobOwner.set(id, user);
+  const r = new Reporter(id, job, user);
   runPipeline(r, inp)
     .then((rec) => {
       job.record = rec;

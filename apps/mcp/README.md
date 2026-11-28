@@ -35,6 +35,8 @@ Never write to stdout in this folder. stdout is the MCP channel.
 | `server` | Server only; if it's down, tools say "Halo isn't running on this computer…" |
 | `fixture` | Fixture only (used by `verify.ts`) |
 
+**Per-user (`HALO_USER_CODE` preference).** Each browser gets its own pairing code (Halo app → **Connect**). Paste that code into the `HALO_USER_CODE` preference: it is sent as `x-halo-user`, so VoiceOS answers from that user's papers and the matching browser tabs react. Empty = the shared demo record. To use the deployed server, set `HALO_SERVER_URL` to `https://halo-production-6a8a0409.up.railway.app` (already allowed in `permissions`).
+
 If the server sets `HALO_DEMO_KEY`, set the same value in the `HALO_DEMO_KEY` preference: it is sent as `x-halo-key`, which the server requires on `/api/warnings/check`, `/api/voice-event` and `/api/summary`.
 
 **Set it to `server` before rehearsals**, so a dead server can't hide behind fixture answers.

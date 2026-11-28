@@ -6,7 +6,8 @@ import { resolve } from "node:path";
 import express, { type RequestHandler } from "express";
 import cors from "cors";
 import type { Bullet, MedNotFound, Sample, ServerStatus, SummaryKey, VoiceEvent } from "@halo/shared";
-import { DB_DIR, ROOT, save, state } from "./store.js";
+import { DB_DIR, ROOT, save, stateFor } from "./store.js";
+import { DEMO_USER, newCode, withUser } from "./users.js";
 import { attachWs, broadcast } from "./ws.js";
 import { hasKey, MODELS } from "./llm.js";
 import { ask, CARE_TEAM } from "./qa.js";
@@ -14,7 +15,7 @@ import { checkSymptom } from "./symptoms.js";
 import { adherence, dosesOn, makeDose, nextDose, today } from "./schedule.js";
 import { lookupTerm } from "./terms.js";
 import { localDate, TZ } from "./time.js";
-import { jobs, startJob, type JobInput } from "./pipeline/run.js";
+import { jobOwner, jobs, startJob, type JobInput } from "./pipeline/run.js";
 import { datedFollowUps, toIcs } from "./calendar.js";
 import * as db from "@halo/db";
 
@@ -49,6 +50,12 @@ const mcpOnly: RequestHandler = (req, res, next) => {
 
 const noRecord = (res: express.Response) => res.status(404).json({ error: "no_record" });
 
+/** This request's user (see users.ts): their record and dose log. */
+const S = (res: express.Response) => stateFor(res.locals.user);
+
+// Every /api route knows its user: `x-halo-user` / `?u=` pairing code, or the shared demo user.
+app.use("/api", withUser);
+
 // ---- 5.2 ----
 
 app.get("/api/health", (_req, res) => res.json({ ok: true }));
@@ -63,6 +70,9 @@ app.get("/api/status", (_req, res) => {
 });
 
 app.get("/api/samples", (_req, res) => res.json(SAMPLES));
+
+// A new pairing code. The web app shows it; the same code goes into the Halo VoiceOS preference.
+app.post("/api/pair", (_req, res) => res.json({ code: newCode() }));
 
 // Section 6: the pipeline. Returns { id } at once; progress goes out over the WebSocket.
 app.post("/api/jobs", (req, res) => {
@@ -81,30 +91,32 @@ app.post("/api/jobs", (req, res) => {
     return res.status(400).json({ error: "send { text }, { images } or { sample }" });
   }
   if (!hasKey()) return res.status(503).json({ error: "NVIDIA_API_KEY is not set on the server" });
-  const id = startJob(input, (record) => {
-    state.record = record;
-    state.doses = []; // new papers, new dose log
-    save();
-    broadcast({ type: "discharge.ready", record });
+  const user = res.locals.user;
+  const id = startJob(input, user, (record) => {
+    const st = stateFor(user);
+    st.record = record;
+    st.doses = []; // new papers, new dose log
+    save(user);
+    broadcast(user, { type: "discharge.ready", record });
   });
   res.json({ id });
 });
 
 app.get("/api/jobs/:id", (req, res) => {
-  const job = jobs.get(req.params.id);
+  const job = jobOwner.get(req.params.id) === res.locals.user ? jobs.get(req.params.id) : undefined;
   if (!job) return res.status(404).json({ error: "not_found" });
   res.json(job);
 });
 
-app.get("/api/discharge", (_req, res) => res.json(state.record));
+app.get("/api/discharge", (_req, res) => res.json(S(res).record));
 
 app.get("/api/summary/:section", mcpOnly, (req, res) => {
   const key = req.params.section as SummaryKey;
-  const r = state.record;
+  const r = S(res).record;
   if (!SUMMARY_KEYS.includes(key)) return res.status(404).json({ error: "unknown_section", sections: SUMMARY_KEYS });
   if (!r) return noRecord(res);
   // `?readAloud=1` (the read_summary tool): the web app highlights each bullet as VoiceOS reads it.
-  if (req.query.readAloud && key !== "questions") broadcast({ type: "ui.readAloud", section: key });
+  if (req.query.readAloud && key !== "questions") broadcast(res.locals.user, { type: "ui.readAloud", section: key });
   if (key === "warnings") return res.json(r.warnings);
   if (key === "questions") return res.json(r.questionsForDoctor);
   const section = r.sections.find((s) => s.key === key);
@@ -116,13 +128,13 @@ app.get("/api/summary/:section", mcpOnly, (req, res) => {
 
 app.get("/api/meds", (req, res) => {
   const status = String(req.query.status ?? "all");
-  const meds = state.record?.meds ?? [];
+  const meds = S(res).record?.meds ?? [];
   res.json(status === "all" ? meds : meds.filter((m) => m.status === status));
 });
 
 app.get("/api/meds/:name", (req, res) => {
   const q = norm(req.params.name);
-  const meds = state.record?.meds ?? [];
+  const meds = S(res).record?.meds ?? [];
   // TODO(dilan): also match drug_aliases from packages/db (coreg -> carvedilol).
   // Loose matches must be unambiguous prefixes ("carv", "furosemide 40 mg"), never a fragment from
   // the middle of a name: log_dose trusts this, and "lol" must not become carvedilol.
@@ -139,14 +151,15 @@ const nowFrom = (q: unknown) => {
   return Number.isNaN(d.getTime()) ? new Date() : d;
 };
 
-app.get("/api/schedule/next", (req, res) => res.json(nextDose(state.record, state.doses, nowFrom(req.query.now))));
+app.get("/api/schedule/next", (req, res) => res.json(nextDose(S(res).record, S(res).doses, nowFrom(req.query.now))));
 
-app.get("/api/schedule/today", (req, res) => res.json(today(state.record, state.doses, nowFrom(req.query.now))));
+app.get("/api/schedule/today", (req, res) => res.json(today(S(res).record, S(res).doses, nowFrom(req.query.now))));
 
 // Follow-up visits as dates, and as calendar files (Google / Apple / Outlook import .ics).
 app.get("/api/followups", (_req, res) => {
-  if (!state.record) return noRecord(res);
-  res.json(datedFollowUps(state.record));
+  const rec = S(res).record;
+  if (!rec) return noRecord(res);
+  res.json(datedFollowUps(rec));
 });
 
 const sendIcs = (res: express.Response, filename: string, body: string) => {
@@ -156,21 +169,23 @@ const sendIcs = (res: express.Response, filename: string, body: string) => {
 };
 
 app.get("/api/followups.ics", (_req, res) => {
-  if (!state.record) return noRecord(res);
-  const { visits } = datedFollowUps(state.record);
+  const rec = S(res).record;
+  if (!rec) return noRecord(res);
+  const { visits } = datedFollowUps(rec);
   if (!visits.length) return res.status(404).json({ error: "no_dated_followups" });
-  sendIcs(res, "halo-follow-ups.ics", toIcs(state.record, visits));
+  sendIcs(res, "halo-follow-ups.ics", toIcs(rec, visits));
 });
 
 app.get("/api/followups/:id.ics", (req, res) => {
-  if (!state.record) return noRecord(res);
-  const v = datedFollowUps(state.record).visits.find((x) => x.id === req.params.id);
+  const rec = S(res).record;
+  if (!rec) return noRecord(res);
+  const v = datedFollowUps(rec).visits.find((x) => x.id === req.params.id);
   if (!v) return res.status(404).json({ error: "not_found" });
-  sendIcs(res, `halo-${v.id}.ics`, toIcs(state.record, [v]));
+  sendIcs(res, `halo-${v.id}.ics`, toIcs(rec, [v]));
 });
 
 app.get("/api/terms/:term", (req, res) => {
-  const t = lookupTerm(state.record, req.params.term);
+  const t = lookupTerm(S(res).record, req.params.term);
   if (t) return res.json(t);
   res.status(404).json({ error: "not_found" });
 });
@@ -178,37 +193,39 @@ app.get("/api/terms/:term", (req, res) => {
 app.post("/api/ask", async (req, res) => {
   const question = String(req.body?.question ?? "").trim();
   if (!question) return res.status(400).json({ error: "question is required" });
-  if (!state.record) return noRecord(res);
-  res.json(await ask(state.record, question));
+  const rec = S(res).record;
+  if (!rec) return noRecord(res);
+  res.json(await ask(rec, question));
 });
 
 app.post("/api/warnings/check", mcpOnly, async (req, res) => {
   const symptom = String(req.body?.symptom ?? "").trim();
   if (!symptom) return res.status(400).json({ error: "symptom is required" });
-  if (!state.record) return noRecord(res);
-  res.json(await checkSymptom(state.record, symptom));
+  const rec = S(res).record;
+  if (!rec) return noRecord(res);
+  res.json(await checkSymptom(rec, symptom));
 });
 
 app.post("/api/doses", (req, res) => {
-  const log = makeDose(state.record, req.body ?? {});
+  const log = makeDose(S(res).record, req.body ?? {});
   if (typeof log === "string") return res.status(400).json({ error: log });
-  state.doses.push(log);
-  save();
-  const adh = adherence(state.record, state.doses, new Date(log.takenAt));
-  broadcast({ type: "dose.logged", log, adherence: adh });
+  S(res).doses.push(log);
+  save(res.locals.user);
+  const adh = adherence(S(res).record, S(res).doses, new Date(log.takenAt));
+  broadcast(res.locals.user, { type: "dose.logged", log, adherence: adh });
   res.json({ log, adherence: adh });
 });
 
 // Not in 5.2, but apps/web calls it for today's check marks.
 app.get("/api/doses", (req, res) => {
   const ymd = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date ?? "")) ? String(req.query.date) : localDate(new Date());
-  res.json(dosesOn(state.doses, ymd));
+  res.json(dosesOn(S(res).doses, ymd));
 });
 
 app.post("/api/voice-event", mcpOnly, (req, res) => {
   const event: VoiceEvent = { ...req.body, id: randomUUID(), at: Date.now() };
-  broadcast({ type: "voice.event", event });
-  if (event.sources?.length) broadcast({ type: "ui.highlight", sources: event.sources });
+  broadcast(res.locals.user, { type: "voice.event", event });
+  if (event.sources?.length) broadcast(res.locals.user, { type: "ui.highlight", sources: event.sources });
   res.json({ ok: true });
 });
 
@@ -225,7 +242,7 @@ if (existsSync(WEB_DIST)) {
 const server = createServer(app);
 attachWs(server);
 server.listen(PORT, () => {
-  console.log(`Halo server on http://localhost:${PORT} (ws at /ws), record: ${state.record?.id ?? "none"}, tz: ${TZ}`);
+  console.log(`Halo server on http://localhost:${PORT} (ws at /ws), demo record: ${stateFor(DEMO_USER).record?.id ?? "none"}, tz: ${TZ}`);
   if (existsSync(WEB_DIST)) console.log(`Serving the web app from ${WEB_DIST}`);
   if (!hasKey()) console.warn("NVIDIA_API_KEY not set: Nemotron calls (jobs, /api/ask) will fail until you add it to apps/server/.env");
   if (DEMO_KEY) console.log("HALO_DEMO_KEY set: VoiceOS-only routes require x-halo-key");

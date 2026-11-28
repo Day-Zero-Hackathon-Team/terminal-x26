@@ -1,5 +1,5 @@
 import type { WsEvent } from "../types";
-import { WS_URL } from "./api";
+import { wsUrl } from "./api";
 import { normalizeEvent } from "./normalize";
 
 export type WsStatus = "connecting" | "open" | "closed";
@@ -14,7 +14,7 @@ export function connectWs(onEvent: (e: WsEvent) => void, onStatus: (s: WsStatus)
   const open = () => {
     if (stopped) return;
     onStatus("connecting");
-    ws = new WebSocket(WS_URL);
+    ws = new WebSocket(wsUrl());
     ws.onopen = () => {
       retry = 0;
       onStatus("open");

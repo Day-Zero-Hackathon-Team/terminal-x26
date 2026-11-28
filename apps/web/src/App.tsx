@@ -9,6 +9,7 @@ import { Medicines } from "./pages/Medicines";
 import { Ask } from "./pages/Ask";
 import { Help } from "./pages/Help";
 import { NotFound } from "./pages/NotFound";
+import { Connect } from "./pages/Connect";
 
 export function App() {
   return (
@@ -19,6 +20,7 @@ export function App() {
         <Route element={<AppLayout />}>
           <Route path="/add" element={<AddPapers />} />
           <Route path="/working" element={<Working />} />
+          <Route path="/connect" element={<Connect />} />
           <Route path="/summary" element={<RequireRecord><Summary /></RequireRecord>} />
           <Route path="/home" element={<RequireRecord><Home /></RequireRecord>} />
           <Route path="/medicines" element={<RequireRecord><Medicines /></RequireRecord>} />
