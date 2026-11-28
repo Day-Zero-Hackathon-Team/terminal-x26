@@ -5,6 +5,7 @@ import { CheckIcon, HaloMark, MicIcon, SpeakerIcon, VoiceOSMark } from "../compo
 import { CountUp } from "../components/CountUp";
 import { revealDelay, useScrollReveal } from "../lib/reveal";
 import { ART } from "../lib/art";
+import { HeroIntro, useHeroIntro } from "../components/HeroIntro";
 
 const STEPS = [
   { img: ART.scan, title: "Snap your papers", text: "A photo of each page, or paste the text." },
@@ -36,11 +37,16 @@ export function Landing() {
     document.title = "Halo · your discharge papers, spoken plainly";
   }, []);
   const start = record ? "/home" : "/add";
+  // First visit this session: the hero plays the brand intro, then cross-fades into the content below.
+  const intro = useHeroIntro();
+  const content = `transition-opacity duration-700 ease-out ${intro.phase === "playing" ? "opacity-0" : "opacity-100"}`;
   return (
     <div ref={revealRef} className="min-h-screen bg-paper p-3 sm:p-5">
       {/* Hero */}
       <section className="relative flex min-h-[calc(100vh-2.5rem)] flex-col overflow-hidden rounded-[2rem] bg-sky-700 bg-cover bg-center text-white"
         style={{ backgroundImage: `linear-gradient(170deg, rgba(10,53,184,.55), rgba(10,53,184,.35) 60%, rgba(13,23,71,.35)), url(${ART.sky})` }}>
+        <HeroIntro phase={intro.phase} onFinish={intro.finish} />
+        <div className={`relative z-10 flex flex-1 flex-col ${content}`}>
         <header data-reveal="fade" className="relative z-10 flex flex-wrap items-center justify-between gap-4 px-6 py-5 sm:px-10">
           <span className="flex items-center gap-2">
             <HaloMark className="h-7 w-10 text-lime" />
@@ -69,6 +75,7 @@ export function Landing() {
             <img src={ART.orbit} alt="" aria-hidden="true"
               className="mx-auto w-full max-w-md rotate-3 rounded-[2.5rem] shadow-lift ring-1 ring-white/40 motion-safe:animate-float" />
           </div>
+        </div>
         </div>
       </section>
 
