@@ -94,14 +94,49 @@ Everything we submit must be built during the **10:00 AM to 4:00 PM** window. Li
 
 ## Running it
 
-To be filled in once the apps exist. Expected shape:
+Needs Node 24+, and Bun for the VoiceOS tools.
 
 ```bash
 npm install
 ```
 
 ```bash
-npm run dev            # server on :8787 + web on :5173
+cp apps/server/.env.example apps/server/.env
 ```
 
-VoiceOS: Settings → Agent Mode → Integrations → **Install from folder** → `apps/mcp`. See `apps/mcp/README.md` for `bun verify.ts`.
+Put the NVIDIA key in `apps/server/.env` (`NVIDIA_API_KEY=`); never commit it. Without it the app still runs, but making a new summary and typed questions are off (`/api/status` shows `"llm": false`).
+
+```bash
+npm run dev:server
+```
+
+```bash
+npm run dev -w apps/web
+```
+
+Server on http://localhost:8787, web on http://localhost:5173. With no server the web app shows the bundled sample ("Sample data"); `?demo=1` plays scripted voice events for rehearsal (never record the video in that mode).
+
+Production (what Railway runs, see `railway.json`):
+
+```bash
+npm run build && npm start
+```
+
+VoiceOS: Settings → Agent Mode → Integrations → **Install from folder** → `apps/mcp`. Check the tools first:
+
+```bash
+cd apps/mcp && bun verify.ts
+```
+
+## Data and licences
+
+Synthetic patients only; no real health information goes in.
+
+| Data | Source | Notes |
+|---|---|---|
+| Drug labels (`drug_reference`) | openFDA drug label API, `api.fda.gov/drug/label.json` | U.S. FDA open data; see open.fda.gov terms. Shown as "general information from the FDA label, not your doctor’s instructions" |
+| Hospital records (`hospital_record`) | Synthea synthetic sample data, `synthetichealth.github.io/synthea-sample-data`, plus `data/hospital_record*.json` | Synthetic patients; see the Synthea project for its licence |
+| Medical terms (`medical_terms`) | `data/medical_terms.csv`, written by the team | |
+| Drug list | `data/common_drugs.txt`, written by the team | Generic names looked up in openFDA |
+| Discharge sheets | `data/samples/*.txt`, written by the team | Synthetic |
+| Animation skills | `.claude/skills/`, from `iart-ai/web-animation-skills` | MIT |
