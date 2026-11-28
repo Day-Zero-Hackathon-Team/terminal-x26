@@ -4,7 +4,8 @@ import { useStore } from "../store";
 import { PageHeader } from "../components/Layout";
 import { AskBar } from "../components/AskBar";
 import { SLOTS, isTaken, medsIn, nextDose, overdue, slotTime } from "../lib/schedule";
-import { AlertIcon, CheckIcon, ClockIcon, DocIcon, MicIcon, PillIcon } from "../components/icons";
+import { AlertIcon, CheckIcon, ClockIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import type { Med, Slot } from "../types";
 
 function useNow(ms = 15_000) {
@@ -40,7 +41,8 @@ export function Home() {
       <div className="mb-6"><AskBar /></div>
 
       <div className="grid gap-4 @4xl:grid-cols-[1.4fr_1fr]">
-        <section aria-label="Up next" className="rounded-[2rem] bg-gradient-to-br from-sky-900 via-sky-700 to-sky-500 p-6 text-white shadow-lift @3xl:p-8">
+        <section aria-label="Up next" className="rounded-[2rem] bg-sky-900 bg-cover bg-left-top p-6 text-white shadow-lift @3xl:p-8"
+          style={{ backgroundImage: `linear-gradient(100deg, rgba(10,53,184,.85), rgba(10,53,184,.35)), url(${ART.sky})` }}>
           {next ? (
             <>
               <p className="flex items-center gap-2 text-sm font-semibold uppercase tracking-[0.08em] text-lime">
@@ -68,32 +70,34 @@ export function Home() {
             <p className="mt-1 font-body text-lg text-ink/75">
               {adherence.due - adherence.taken === 0 ? "Everything is done." : `${adherence.due - adherence.taken} still to take.`}
             </p>
-            <p className="mt-2 text-sm text-ink/75">Tap a medicine below, or tell VoiceOS “I just took my…”.</p>
           </div>
         </section>
       </div>
 
       <nav aria-label="Shortcuts" className="my-8 grid grid-cols-2 gap-3 @3xl:grid-cols-4">
         {[
-          { to: "/summary", label: "Your summary", icon: <DocIcon /> },
-          { to: "/medicines", label: "Medicines", icon: <PillIcon /> },
-          { to: "/ask", label: "Ask your papers", icon: <MicIcon /> },
-          { to: "/help", label: "Get help", icon: <AlertIcon />, urgent: true },
+          { to: "/summary", label: "Your summary", img: ART.scan },
+          { to: "/medicines", label: "Medicines", img: ART.pills },
+          { to: "/ask", label: "Ask your papers", img: ART.desk },
         ].map((s) => (
           <Link key={s.to} to={s.to}
-            className={`flex min-h-24 flex-col items-start justify-between gap-3 rounded-3xl p-4 text-lg font-semibold shadow-glass ${s.urgent ? "bg-ink text-white hover:bg-sky-900" : "bg-white hover:bg-sky-100"}`}>
-            <span className={`grid h-11 w-11 place-items-center rounded-full ${s.urgent ? "bg-lime text-ink" : "bg-sky-100 text-sky-700"}`}>{s.icon}</span>
-            {s.label}
+            className="group overflow-hidden rounded-3xl bg-white text-lg font-semibold shadow-glass ring-sky-700 hover:ring-2">
+            <img src={s.img} alt="" aria-hidden="true" className="aspect-[16/10] w-full object-cover transition-transform duration-500 group-hover:scale-105" />
+            <span className="block px-4 py-3">{s.label}</span>
           </Link>
         ))}
+        <Link to="/help" className="flex flex-col justify-between gap-3 rounded-3xl bg-ink p-4 text-lg font-semibold text-white hover:bg-sky-900">
+          <span className="grid h-12 w-12 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
+          <span>Get help<span className="block font-body text-base font-normal text-white/80">When to call 911</span></span>
+        </Link>
       </nav>
 
       {late.length > 0 && (
         <p role="status" className="mb-6 flex items-start gap-3 rounded-2xl border border-ink bg-lime p-4 font-body text-lg">
           <AlertIcon className="mt-1 shrink-0" />
           <span>
-            Not logged yet: {late.map(({ med, slot }) => `${med.generic} (${slot.label.toLowerCase()})`).join(", ")}.
-            If you took them, tap to mark them. If you missed a dose, check your papers or ask your care team.
+            <strong>Not logged yet:</strong> {late.map(({ med }) => cap(med.generic)).filter((g, i, a) => a.indexOf(g) === i).join(", ")}.
+            Took them? Tap below.
           </span>
         </p>
       )}

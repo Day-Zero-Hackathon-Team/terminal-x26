@@ -4,6 +4,7 @@ import { SourceChips } from "./Sources";
 import { ReadAloud } from "./Speak";
 import { AlertIcon, ChevronIcon, MicIcon, VoiceOSMark } from "./icons";
 import type { VoiceEvent } from "../types";
+import { ART } from "../lib/art";
 
 const TRY = ["Why was I in the hospital?", "What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
 
@@ -84,9 +85,10 @@ function Announcer() {
 function TrySaying() {
   return (
     <div>
+      <img src={ART.orbit} alt="" aria-hidden="true" className="mb-5 aspect-square w-full rounded-3xl object-cover shadow-glass" />
       <p className="label mb-2">Try saying</p>
-      <ul className="space-y-2">
-        {TRY.map((t) => <li key={t} className="font-body text-lg text-ink/75">“{t}”</li>)}
+      <ul className="flex flex-wrap gap-2">
+        {TRY.map((t) => <li key={t} className="rounded-full border border-sky-300 bg-white px-3 py-1.5 font-display text-lg italic leading-snug">“{t}”</li>)}
       </ul>
     </div>
   );

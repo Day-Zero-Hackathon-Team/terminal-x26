@@ -2,6 +2,7 @@ import { Link, Navigate } from "react-router-dom";
 import { AGENTS, useStore } from "../store";
 import { PageHeader } from "../components/Layout";
 import { AlertIcon, CheckIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import type { Agent, AgentMsg, JobStep } from "../types";
 
 const STEP_INFO: Record<Agent, { title: string; what: string }> = {
@@ -28,8 +29,8 @@ export function Working() {
 
   return (
     <div>
-      <PageHeader title="Working on it" eyebrow="Step 2 of 2">
-        <p className="mt-3 font-body text-xl text-ink/75">Usually under a minute. Every step checks the one before it.</p>
+      <PageHeader title="Working on it" eyebrow="Step 2 of 2" art={ART.steps}>
+        <p className="mt-3 font-body text-xl text-ink/75">Usually under a minute.</p>
       </PageHeader>
 
       {job.rescan.length > 0 && (

@@ -5,7 +5,8 @@ import { PageHeader } from "../components/Layout";
 import { Glow } from "../components/Glow";
 import { SourceToggle } from "../components/Sources";
 import { SpokenText, canSpeak, useReadAloud } from "../components/Speak";
-import { AlertIcon, CheckIcon, PhoneIcon, SpeakerIcon } from "../components/icons";
+import { AlertIcon, CheckIcon, SpeakerIcon } from "../components/icons";
+import { ART } from "../lib/art";
 import type { Bullet, Fallback, Section, SectionKey } from "../types";
 
 const ORDER: SectionKey[] = ["stay", "meds", "home", "followups"];
@@ -55,41 +56,43 @@ export function Summary() {
         </p>
       </PageHeader>
 
-      <div className="mb-8 flex flex-wrap items-center gap-3">
-        {partial ? (
-          <p className="inline-flex items-start gap-2 rounded-2xl border border-ink bg-lime px-4 py-3 font-body">
-            <AlertIcon className="mt-0.5 shrink-0" />
-            <span>
-              <strong>Partly checked.</strong>{" "}
-              {fallbacks.length > 0
-                ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} couldn’t be simplified safely, so ${fallbacks.length > 1 ? "they are" : "it is"} shown exactly as written.`
-                : "Some bullets didn’t pass the safety check."}
+      {/* One banner: safety status, reading level, read aloud and the way to get help. */}
+      <div className="relative mb-10 overflow-hidden rounded-[2rem] bg-sky-700 bg-cover bg-center p-6 text-white shadow-lift @3xl:p-8"
+        style={{ backgroundImage: `linear-gradient(100deg, rgba(10,53,184,.9), rgba(10,53,184,.25)), url(${ART.sky})` }}>
+        <div className="flex flex-wrap items-center gap-3">
+          {partial ? (
+            <span className="inline-flex items-center gap-2 rounded-full bg-lime px-4 py-2 font-semibold text-ink">
+              <AlertIcon /> Partly checked
             </span>
-          </p>
-        ) : (
-          <p className="inline-flex items-center gap-2 rounded-full bg-sky-100 px-4 py-2 font-semibold text-sky-900">
-            <CheckIcon /> Every bullet checked against your papers
+          ) : (
+            <span className="inline-flex items-center gap-2 rounded-full bg-white/20 px-4 py-2 font-semibold backdrop-blur">
+              <CheckIcon /> Every line checked against your papers
+            </span>
+          )}
+          {check.readingGrade > 0 && <span className="rounded-full bg-white/20 px-4 py-2 font-semibold backdrop-blur">Grade {Math.round(check.readingGrade)} reading</span>}
+        </div>
+        {partial && (
+          <p className="mt-3 max-w-2xl font-body text-white/95">
+            {fallbacks.length > 0
+              ? `${fallbacks.map((f) => `“${f.title}”`).join(" and ")} ${fallbacks.length > 1 ? "are" : "is"} shown exactly as written.`
+              : "Some lines didn’t pass the safety check."}
           </p>
         )}
-        {check.readingGrade > 0 && <span className="rounded-full border border-sky-300 px-4 py-2 font-semibold">Reading level: grade {Math.round(check.readingGrade)}</span>}
-        {canSpeak() && (
-          <button type="button" onClick={speech.speaking ? speech.stop : speech.start} aria-pressed={speech.speaking}
-            className={speech.speaking ? "btn-primary" : "btn-sky"}>
-            <SpeakerIcon /> {speech.speaking ? "Stop" : "Read aloud"}
-          </button>
-        )}
+        <div className="mt-6 flex flex-wrap gap-3">
+          {canSpeak() && (
+            <button type="button" onClick={speech.speaking ? speech.stop : speech.start} aria-pressed={speech.speaking}
+              className="btn min-h-12 bg-white px-6 text-ink hover:bg-lime">
+              <SpeakerIcon /> {speech.speaking ? "Stop" : "Read it to me"}
+            </button>
+          )}
+          <Link to="/help" className="btn min-h-12 bg-ink px-6 text-white hover:bg-sky-900">
+            <AlertIcon className="text-lime" /> When to get help
+            <span className="rounded-full bg-lime px-2 text-sm text-ink">{record.warnings.filter((w) => w.action !== "call_doctor").length}</span>
+          </Link>
+        </div>
       </div>
 
-      <Link to="/help" className="mb-10 flex flex-wrap items-center gap-4 rounded-[1.5rem] bg-ink p-5 text-white hover:bg-sky-900">
-        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-full bg-lime text-ink"><AlertIcon /></span>
-        <span className="min-w-0 flex-1">
-          <span className="block text-xl font-semibold">When to get help</span>
-          <span className="block font-body text-white/90">{record.warnings.filter((w) => w.action !== "call_doctor").length} signs that mean call 911 or go to the ER</span>
-        </span>
-        <span className="btn bg-lime text-ink"><PhoneIcon /> See them</span>
-      </Link>
-
-      <div className="space-y-10">
+      <div className="grid gap-x-8 gap-y-10 @5xl:grid-cols-2">
         {blocks.map((b) =>
           b.kind === "section" ? (
             <SectionBlock key={b.section.key} section={b.section} speakingId={speakingId} word={speech.pos?.word ?? null} voiceId={voiceId} />
@@ -99,12 +102,15 @@ export function Summary() {
         )}
 
         {record.questionsForDoctor.length > 0 && (
-          <section aria-labelledby="q-h">
-            <h2 id="q-h" className="h-display mb-3 text-3xl @3xl:text-4xl">Questions for your doctor</h2>
-            <ol className="card list-decimal space-y-2 pl-10 font-body text-lg">
+          <details className="card group @5xl:col-span-2">
+            <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3">
+              <h2 className="h-display text-3xl @3xl:text-4xl">Questions for your doctor</h2>
+              <span className="rounded-full bg-sky-100 px-3 py-1 font-semibold text-sky-900">{record.questionsForDoctor.length} <span className="group-open:hidden">· Show</span><span className="hidden group-open:inline">· Hide</span></span>
+            </summary>
+            <ol className="mt-4 list-decimal space-y-2 pl-8 font-body text-lg">
               {record.questionsForDoctor.map((q) => <li key={q}>{q}</li>)}
             </ol>
-          </section>
+          </details>
         )}
       </div>
     </div>
