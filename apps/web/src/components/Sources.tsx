@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useId, useState, type ReactNode } from "react";
 import { useStore } from "../store";
 import { isLine, linesFor, sourceLabel } from "../lib/sources";
 import type { SourceId } from "../types";
@@ -25,8 +25,8 @@ export function SourceChips({ ids }: { ids: SourceId[] }) {
   );
 }
 
-/** "Where does this come from?" — quotes the original lines and links them to the sheet. */
-export function SourceToggle({ ids, dark = false }: { ids: SourceId[]; dark?: boolean }) {
+/** "Source" toggle: quotes the original lines and links them to the sheet. `children` go above the quotes. */
+export function SourceToggle({ ids, dark = false, label = "Source", children }: { ids: SourceId[]; dark?: boolean; label?: string; children?: ReactNode }) {
   const { record, showSources } = useStore();
   const [open, setOpen] = useState(false);
   const panel = useId();
@@ -36,11 +36,13 @@ export function SourceToggle({ ids, dark = false }: { ids: SourceId[]; dark?: bo
   return (
     <div>
       <button type="button" aria-expanded={open} aria-controls={panel} onClick={() => setOpen(!open)}
-        className={`inline-flex min-h-11 items-center gap-1.5 rounded-full text-left text-sm font-semibold ${dark ? "text-lime hover:text-white" : "text-sky-700 hover:text-sky-900"}`}>
-        <ChevronIcon className={`transition-transform ${open ? "rotate-90" : ""}`} /> Where does this come from?
+        className={`inline-flex min-h-11 items-center gap-1 rounded-full text-left text-sm font-semibold ${dark ? "text-lime hover:text-white" : "text-sky-700 hover:text-sky-900"}`}>
+        <ChevronIcon className={`transition-transform ${open ? "rotate-90" : ""}`} /> {label}
+        <span className="sr-only">: where does this come from?</span>
       </button>
       {open && (
         <div id={panel} className="mt-1 space-y-3 rounded-2xl bg-sky-100 p-4 text-ink">
+          {children}
           {quoted.map((l) => (
             <p key={l.id} className="flex gap-3 font-mono text-sm leading-relaxed">
               <span className="shrink-0 text-ink/75">L{l.n}</span>

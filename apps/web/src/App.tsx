@@ -34,7 +34,7 @@ export function App() {
   ) : !record ? (
     <LoadView />
   ) : (
-    <div className="mx-auto max-w-6xl px-6 py-8 lg:px-10">
+    <div className="mx-auto max-w-4xl px-6 py-8 lg:px-10">
       {view === "summary" ? <SummaryView /> : <TodayView />}
       <Footer />
     </div>
@@ -50,7 +50,7 @@ export function App() {
       </a>
       <div ref={hdr} className="sticky top-0 z-30"><Header /></div>
 
-      <div className={`lg:grid ${showSheet ? "lg:grid-cols-[minmax(0,1fr)_min(26rem,30vw)_min(24rem,27vw)]" : "lg:grid-cols-[minmax(0,1fr)_min(24rem,30vw)]"}`}>
+      <div className={`lg:grid ${showSheet ? "lg:grid-cols-[minmax(0,1fr)_min(26rem,30vw)_min(20rem,24vw)]" : "lg:grid-cols-[minmax(0,1fr)_min(20rem,26vw)]"}`}>
         <main id="main" tabIndex={-1} className="@container min-w-0 focus:outline-none">{main}</main>
 
         {showSheet && (

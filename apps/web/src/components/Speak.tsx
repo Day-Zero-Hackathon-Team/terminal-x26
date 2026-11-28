@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { SpeakerIcon } from "./icons";
 
 /** Read aloud with the browser's own speech (no key, works offline). */
-export function ReadAloud({ text, label = "Read aloud" }: { text: string; label?: string }) {
+export function ReadAloud({ text, label = "Listen" }: { text: string; label?: string }) {
   const [speaking, setSpeaking] = useState(false);
   useEffect(() => () => window.speechSynthesis?.cancel(), []);
   if (!("speechSynthesis" in window)) return null;

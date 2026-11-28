@@ -7,7 +7,7 @@ import type { Adherence, DischargeRecord, DoseLog, ProgressStep, Slot, SourceId,
 
 export const FIXTURE = fixture as DischargeRecord;
 
-type TextSize = "100" | "125" | "150";
+export type TextSize = "100" | "125" | "150" | "200";
 
 type State = {
   record: DischargeRecord | null;
@@ -45,7 +45,7 @@ type Action =
 const savedSize = (): TextSize => {
   try {
     const v = localStorage.getItem("halo.textSize");
-    return v === "125" || v === "150" ? v : "100";
+    return v === "125" || v === "150" || v === "200" ? v : "100";
   } catch {
     return "100";
   }

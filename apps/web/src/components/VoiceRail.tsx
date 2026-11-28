@@ -21,11 +21,11 @@ export function VoiceRail() {
   const listening = demo || (ws === "open" && !offline);
   const latest = voice[0];
   return (
-    <aside aria-label="Voice" className="flex h-full flex-col gap-4 overflow-y-auto bg-sky-100 p-5">
-      <div className="flex items-center justify-between gap-3">
+    <aside aria-label="Voice" className="flex h-full flex-col gap-4 overflow-y-auto border-l border-sky-100 bg-paper p-5">
+      <div className="flex flex-wrap items-center justify-between gap-2">
         <h2 className="h-display text-3xl">Voice</h2>
-        <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${listening ? "bg-ink text-white" : "border border-sky-300 bg-white text-ink/75"}`}>
-          <Wave active={listening} /> {listening ? "Listening through VoiceOS" : "VoiceOS not connected"}
+        <span className="inline-flex items-center gap-2 text-sm font-medium text-ink/75">
+          <Wave active={listening} /> {listening ? "Listening" : "Not connected"}
         </span>
       </div>
 
@@ -33,11 +33,11 @@ export function VoiceRail() {
       <p className="sr-only" aria-live="polite">{latest ? `New answer: ${latest.answer}` : ""}</p>
 
       {voice.length === 0 ? (
-        <div className="rounded-3xl border border-white bg-white/70 p-5">
-          <p className="label mb-3">Try saying to VoiceOS</p>
+        <div>
+          <p className="label mb-2">Try saying</p>
           <ul className="space-y-2">
             {TRY.map((t) => (
-              <li key={t} className="h-display text-xl italic">“{t}”</li>
+              <li key={t} className="font-body text-lg text-ink/75">“{t}”</li>
             ))}
           </ul>
         </div>
