@@ -27,6 +27,11 @@ export function setUserCode(code: string) {
   }
 }
 
+/** The MCP server URL to paste into VoiceOS ("Tell VoiceOS what to build"): answers come from this code's papers. */
+export function voiceosUrl(serverUrl: string, code: string): string {
+  return `${serverUrl}/mcp/${encodeURIComponent(code)}`;
+}
+
 /** A link that opens Halo on another device (e.g. the phone that photographs the papers) as the same user. */
 export function pairLink(code: string): string {
   return `${location.origin}/?pair=${encodeURIComponent(code)}`;
