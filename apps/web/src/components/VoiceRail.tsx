@@ -1,7 +1,7 @@
 import { useStore } from "../store";
 import { SourceChips } from "./Sources";
 import { ReadAloud } from "./Speak";
-import { MicIcon } from "./icons";
+import { MicIcon, VoiceOSMark } from "./icons";
 
 const TRY = ["What medicines am I on now?", "What's furosemide for?", "What's due tonight?", "I gained 3 pounds today. Is that bad?"];
 
@@ -25,7 +25,7 @@ export function VoiceRail() {
       <div className="flex items-center justify-between gap-3">
         <h2 className="h-display text-3xl">Voice</h2>
         <span className={`inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-sm font-semibold ${listening ? "bg-ink text-white" : "border border-sky-300 bg-white text-ink/75"}`}>
-          <Wave active={listening} /> {listening ? "Listening through VoiceOS" : "VoiceOS not connected"}
+          <Wave active={listening} /> {listening ? <>Listening through <VoiceOSMark className="text-base" /></> : <><VoiceOSMark className="text-base" /> not connected</>}
         </span>
       </div>
 
@@ -34,7 +34,7 @@ export function VoiceRail() {
 
       {voice.length === 0 ? (
         <div className="rounded-3xl border border-white bg-white/70 p-5">
-          <p className="label mb-3">Try saying to VoiceOS</p>
+          <p className="label mb-3 flex items-center gap-1.5">Try saying to <VoiceOSMark className="text-base normal-case tracking-normal text-ink" /></p>
           <ul className="space-y-2">
             {TRY.map((t) => (
               <li key={t} className="h-display text-xl italic">“{t}”</li>

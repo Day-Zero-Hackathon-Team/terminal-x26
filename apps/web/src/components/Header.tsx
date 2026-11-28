@@ -1,5 +1,5 @@
 import { useStore } from "../store";
-import { DocIcon, HaloMark } from "./icons";
+import { DocIcon, HaloMark, VoiceOSMark } from "./icons";
 
 export function Header() {
   const { record, view, dispatch, sheetOpen, textSize, ws, offline, demo } = useStore();
@@ -55,7 +55,7 @@ function ConnectionPill({ live, demo, offline }: { live: boolean; demo: boolean;
   return (
     <span className={`inline-flex items-center gap-2 rounded-full px-4 py-2 text-sm font-semibold ${live ? "bg-lime text-ink" : "bg-sky-100 text-ink/75"}`}>
       <span className={`h-2.5 w-2.5 rounded-full ${live ? "bg-sky-700 motion-safe:animate-pulse" : "border-2 border-ink/50"}`} />
-      {live ? "VoiceOS link live" : "Connecting…"}
+      {live ? <><VoiceOSMark className="text-base" /> link live</> : "Connecting…"}
     </span>
   );
 }

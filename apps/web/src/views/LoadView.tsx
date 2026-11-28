@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useStore } from "../store";
 import { api } from "../lib/api";
-import { CheckIcon, DocIcon, HaloMark, UploadIcon } from "../components/icons";
+import { CheckIcon, DocIcon, HaloMark, UploadIcon, VoiceOSMark } from "../components/icons";
 import type { ProgressStep } from "../types";
 
 type Tab = "sample" | "paste" | "photo";
@@ -49,7 +49,7 @@ export function LoadView() {
       <form onSubmit={submit} className="card space-y-5 p-8">
         <div>
           <h2 className="h-display text-4xl">Load your papers</h2>
-          <p className="mt-1 font-body text-lg text-ink/75">Do this once. After that, just ask VoiceOS.</p>
+          <p className="mt-1 flex flex-wrap items-center gap-1.5 font-body text-lg text-ink/75">Do this once. After that, just ask <VoiceOSMark className="text-lg text-ink" /></p>
         </div>
 
         <div role="tablist" aria-label="How to load" className="flex rounded-full bg-sky-100 p-1">
@@ -113,7 +113,7 @@ function Intro() {
     <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-sky-900 via-sky-700 to-sky-500 p-10 text-white shadow-lift">
       <HaloMark className="absolute -right-16 -top-10 h-72 w-96 text-white/15" />
       <span className="inline-flex items-center gap-2 rounded-full border border-white/70 px-4 py-2 text-sm font-medium">
-        <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Works with VoiceOS
+        <span className="h-2.5 w-2.5 rounded-full bg-lime" /> Works with <VoiceOSMark className="text-lg" />
       </span>
       <h1 className="h-display mt-8 text-6xl leading-[0.95] lg:text-7xl">Going home,<br /><em>made clear.</em></h1>
       <p className="mt-6 max-w-md font-body text-xl leading-relaxed text-white">
