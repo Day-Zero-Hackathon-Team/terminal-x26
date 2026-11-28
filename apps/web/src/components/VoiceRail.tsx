@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useStore } from "../store";
 import { isLine, linesLabel } from "../lib/sources";
 import { SourceChips } from "./Sources";
+import { StreamText, isFresh } from "./StreamText";
 import { ReadAloud } from "./Speak";
 import { AlertIcon, ChevronIcon, DocIcon, MicIcon, VoiceOSMark } from "./icons";
 import type { VoiceEvent } from "../types";
@@ -101,22 +102,23 @@ function VoiceCard({ v, latest }: { v: VoiceEvent; latest: boolean }) {
   const other = v.sources.filter((id) => !isLine(id));
   // No source = the papers don't cover it: show that plainly (never a guessed answer).
   const notCovered = v.sources.length === 0 && v.tool !== "log_dose";
+  const fresh = latest && isFresh(v.at);
   return (
-    <article className={`card space-y-3.5 p-5 motion-safe:animate-slidein ${latest ? "border-sky-700 ring-1 ring-sky-700" : ""}`}>
+    <article className={`card space-y-3.5 p-5 ${fresh ? "motion-safe:animate-arrive" : "motion-safe:animate-slidein"} ${latest ? "border-sky-700 ring-1 ring-sky-700" : ""}`}>
       {v.question && (
         <p className="flex items-start gap-2.5">
           <span className="bubble h-9 w-9 bg-ink text-white"><MicIcon /></span>
           <span className="pt-1 text-lg font-semibold leading-snug">“{v.question}”</span>
         </p>
       )}
-      <p className="font-body text-lg leading-relaxed">{v.answer}</p>
+      <p className="font-body text-lg leading-relaxed"><StreamText text={v.answer} animate={fresh} /></p>
       {notCovered && (
-        <p className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold">
+        <p className="inline-flex items-center gap-1.5 rounded-full border border-ink bg-lime px-3 py-1 text-sm font-semibold motion-safe:animate-fadeup [animation-delay:.6s]">
           <AlertIcon /> Not in your papers · ask your care team
         </p>
       )}
       {lineIds.length > 0 && (
-        <div className="flex items-center gap-2.5 rounded-2xl bg-lime px-3.5 py-2.5">
+        <div className="flex items-center gap-2.5 rounded-2xl bg-lime px-3.5 py-2.5 motion-safe:animate-fadeup [animation-delay:.6s]">
           <DocIcon className="shrink-0" />
           <span className="leading-tight">
             <span className="block text-sm font-semibold">From your papers</span>
@@ -124,7 +126,7 @@ function VoiceCard({ v, latest }: { v: VoiceEvent; latest: boolean }) {
           </span>
         </div>
       )}
-      {other.length > 0 && <SourceChips ids={other} />}
+      {other.length > 0 && <div className="motion-safe:animate-fadeup [animation-delay:.6s]"><SourceChips ids={other} /></div>}
       <div className="flex flex-wrap items-center gap-2.5">
         <ReadAloud text={v.answer} label="Read aloud"
           className="btn min-h-11 border border-sky-300 bg-white px-4 text-sm text-ink hover:bg-sky-100" />
