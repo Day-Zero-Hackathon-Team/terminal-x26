@@ -6,7 +6,7 @@ export function StatusTag({ status }: { status: Med["status"] }) {
   const map = {
     new: { label: "New", cls: "bg-sky-100 text-sky-900" },
     changed: { label: "Changed", cls: "bg-sky-100 text-sky-900" },
-    continued: { label: "Same as before", cls: "border border-sky-300 text-ink" },
+    continued: { label: "Same", cls: "border border-sky-300 text-ink" },
     stopped: { label: "Stopped", cls: "bg-ink text-white" },
   }[status];
   return (

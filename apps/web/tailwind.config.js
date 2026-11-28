@@ -26,8 +26,9 @@ export default {
       keyframes: {
         glow: { "0%": { boxShadow: "0 0 0 0 rgba(36,87,219,.55)" }, "100%": { boxShadow: "0 0 0 10px rgba(36,87,219,0)" } },
         slidein: { "0%": { opacity: 0, transform: "translateY(-8px)" }, "100%": { opacity: 1, transform: "none" } },
+        drift: { "0%": { transform: "translate(0, 0) rotate(0deg)" }, "100%": { transform: "translate(-1.5rem, 1rem) rotate(-4deg)" } },
       },
-      animation: { glow: "glow 1.2s ease-out 3", slidein: "slidein .35s ease-out" },
+      animation: { glow: "glow 1.2s ease-out 3", slidein: "slidein .35s ease-out", drift: "drift 14s ease-in-out infinite alternate" },
     },
   },
   plugins: [require("@tailwindcss/container-queries")],
